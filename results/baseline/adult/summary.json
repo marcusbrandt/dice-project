@@ -14,6 +14,7 @@
       "detector_bk"
     ],
     "threshold": 0.7,
+    "weight_scale": 2.0,
     "final": false
   },
   "model": {
@@ -51,6 +52,7 @@
       "diversity_cont_std": 0.1331,
       "diversity_cat": 0.2442,
       "count_diversity": 0.211,
+      "implausible_frac": 0.1125,
       "actionable_frac": 0.46,
       "has_actionable": 0.63,
       "actionable_frac_c_dice": 0.8275,
@@ -63,7 +65,7 @@
       "has_actionable_mcce": 0.71,
       "actionable_frac_provisional": 0.575,
       "has_actionable_provisional": 0.77,
-      "seconds": 111.4,
+      "seconds": 116.9,
       "constraints": {
         "fixed": [],
         "increase_only": []
@@ -126,6 +128,7 @@
       "diversity_cont_std": 0.0871,
       "diversity_cat": 0.2229,
       "count_diversity": 0.1629,
+      "implausible_frac": 0.3092,
       "actionable_frac": 1.0,
       "has_actionable": 1.0,
       "actionable_frac_c_dice": 0.9625,
@@ -138,7 +141,7 @@
       "has_actionable_mcce": 1.0,
       "actionable_frac_provisional": 0.9225,
       "has_actionable_provisional": 0.93,
-      "seconds": 294.4,
+      "seconds": 322.1,
       "constraints": {
         "fixed": [
           "age",
@@ -202,6 +205,7 @@
       "diversity_cont_std": 0.3945,
       "diversity_cat": 0.2679,
       "count_diversity": 0.2352,
+      "implausible_frac": 0.5925,
       "actionable_frac": 0.4075,
       "has_actionable": 0.5,
       "actionable_frac_c_dice": 0.7125,
@@ -214,7 +218,7 @@
       "has_actionable_mcce": 0.6,
       "actionable_frac_provisional": 0.4833,
       "has_actionable_provisional": 0.6,
-      "seconds": 934.8,
+      "seconds": 834.4,
       "constraints": {
         "fixed": [
           "relationship",
@@ -278,6 +282,7 @@
       "diversity_cont_std": 0.1622,
       "diversity_cat": 0.2425,
       "count_diversity": 0.2111,
+      "implausible_frac": 0.1625,
       "actionable_frac": 0.4392,
       "has_actionable": 0.61,
       "actionable_frac_c_dice": 0.8192,
@@ -290,7 +295,7 @@
       "has_actionable_mcce": 0.7,
       "actionable_frac_provisional": 0.6067,
       "has_actionable_provisional": 0.81,
-      "seconds": 175.5,
+      "seconds": 143.1,
       "constraints": {
         "fixed": [
           "native_country"

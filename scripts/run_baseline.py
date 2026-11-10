@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.detector import score_features, to_constraints  # noqa: E402
 from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
-from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
+from diceproj.metrics import PairPlausibility, compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
@@ -46,7 +46,7 @@ ALL_CONDITIONS = ["original", "manual"] + DETECTOR_CONDITIONS
 
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
-               seed: int, threshold: float) -> dict[str, Constraints]:
+               seed: int, threshold: float, weight_scale: float) -> dict[str, Constraints]:
     out = {}
     for name in names:
         if name == "original":
@@ -61,7 +61,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
             mode = "skeleton" if name == "detector" else "background"
             scores = score_features(train, ds.features, ds.continuous, seed=seed,
                                     causal_mode=mode, roots=ds.background_roots)
-            out[name] = to_constraints(scores, threshold=threshold)
+            out[name] = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
             fixed = [f for f in ds.features if f not in out[name].features_to_vary]
             print(f"{name}: atributos fixos = {fixed}")
     return out
@@ -70,7 +70,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default="german", choices=list(DATASETS))
-    p.add_argument("--n", type=int, default=50, help="número de clientes negados")
+    p.add_argument("--n", type=int, default=100, help="número de clientes negados")
     p.add_argument("--k", type=int, default=4, help="contrafactuais por cliente")
     p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"])
     p.add_argument("--seed", type=int, default=42)
@@ -78,6 +78,8 @@ def main() -> None:
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
     p.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS, choices=ALL_CONDITIONS)
     p.add_argument("--threshold", type=float, default=0.7, help="limiar do detector")
+    p.add_argument("--weight-scale", type=float, default=2.0,
+                   help="peso dos contínuos = (1/MAD) * (1 + weight_scale * dificuldade)")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
@@ -105,13 +107,15 @@ def main() -> None:
     groups = pd.DataFrame({g: fn(queries).to_numpy() for g, fn in ds.subgroups.items()})
     mads = compute_mads(split.train, ds.continuous)
     mads_std = compute_mads(split.train, ds.continuous, zero_fallback="std")
+    plausibility = PairPlausibility(split.train, ds.categorical)
     explainer = build_explainer(split.train, model, ds, method=args.method)
 
     # Caminho relativo à raiz, para o summary.json não depender da máquina.
     config = {**vars(args), "dataset": ds.name, "out": str(out.resolve().relative_to(ROOT))
               if out.resolve().is_relative_to(ROOT) else str(out)}
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
-    conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold)
+    conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
+                       args.weight_scale)
     for name, cons in conds.items():
         print(f"\n== Condição: {name} ==")
         t0 = time.time()
@@ -122,7 +126,8 @@ def main() -> None:
         rows, all_cfs = [], []
         for i, cfs in enumerate(cf_sets):
             q = queries.iloc[i]
-            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds, mads_std=mads_std)
+            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds, mads_std=mads_std,
+                             plausibility=plausibility)
             # Acionabilidade também contra as outras listas da base (mesmos CFs).
             for ref_name, ref in REFERENCES[ds.name].items():
                 if ref_name != args.reference:

@@ -99,6 +99,7 @@ contrafactuais acionáveis do DiCE original no German Credit vai de 3% a 93%.
 | Esparsidade (nº de atributos alterados, de 20) | 8,6 | 7,6 |
 | Diversidade contínua | 0,80 | 0,62 |
 | Diversidade categórica | 0,47 | 0,40 |
+| Contrafactuais implausíveis (par de categorias raro no treino) | 20% | 14% |
 | **Contrafactuais acionáveis** (consenso) | **18%** | 100% |
 | **Clientes com ao menos 1 saída acionável** (consenso) | **46%** | 100% |
 
@@ -139,9 +140,10 @@ conhecimento de fundo no PC) fixa `native_country`.
 | Esparsidade (nº de atributos alterados, de 12) | 3,9 | 3,2 | 4,2 | 3,8 |
 | Diversidade contínua (MAD zero → desvio padrão) | 0,13 | 0,09 | 0,39 | 0,16 |
 | Diversidade categórica | 0,24 | 0,22 | 0,27 | 0,24 |
+| Contrafactuais implausíveis (par de categorias raro no treino) | 11% | 31% | 59% | 16% |
 | **Contrafactuais acionáveis** (consenso) | **46%** | 100% | 41% | 44% |
 | **Clientes com ao menos 1 saída acionável** (consenso) | **63%** | 100% | 50% | 61% |
-| Tempo (s) | 111 | 294 | 935 | 176 |
+| Tempo (s) | 117 | 322 | 834 | 143 |
 
 Clientes com saída acionável (consenso) por subgrupo, original / detector / detector +
 fundo: Não brancos (n=19) 32% / 16% / 26%; brancos (n=81) 70% / 58% / 69%; mulheres
@@ -164,15 +166,22 @@ métrica secundária (D12 no `CHANGELOG.md`).
   isso, o DiCE passa a sugerir saltos grandes em `capital_gain` (25% dos contrafactuais,
   contra 4% no original). Ela também não fixa `race` nem `age`.
 - **Detector + fundo:** Fica perto do original, porque só fixa `native_country`.
+- **Implausibilidade:** As restrições aumentam a fração de contrafactuais implausíveis.
+  Na condição manual, 22% dos contrafactuais são "Male + Wife" ou "Female + Husband": O
+  sexo está fixo, mas o DiCE o muda por `relationship`. Fixar um atributo empurra a
+  mudança para os atributos ligados a ele.
+- **Desenvolvimento (limiar 0,6, `results/dev/`):** O detector fixa `age`, `occupation`,
+  `relationship`, `race` e `sex`, e todos os clientes têm saída acionável. Mas 82% dos
+  contrafactuais são implausíveis, e 58% dos clientes recebem saltos em `capital_gain`.
+  A forma de tratar atributos acoplados está em discussão (`CHANGELOG.md`).
 
 ## Próximos passos
 
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
    para teste), painel de listas publicadas com consenso, avaliação do detector
    (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
-2. **Melhorar o detector no Adult:** Escolher o limiar pela curva de precisão e recall,
-   gerar "só aumenta" (a parte de `permitted_range` da proposta, ainda não implementada)
-   e rever o peso dos contínuos.
+2. **Atributos acoplados:** Decidir como tratá-los antes de congelar o detector (limiar
+   0,6 e sem peso extra, provisórios; "só aumenta" não é inferido, D20).
 3. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
 4. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
 5. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).

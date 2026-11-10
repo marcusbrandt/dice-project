@@ -15,11 +15,74 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Padrão-ouro (D15):** Montar o painel de listas publicadas (German Credit e Adult),
-  cada uma conferida no PDF.
+- **Atributos acoplados:** Decisão do grupo antes de congelar o detector (pendência da
+  entrada "Ajustes do detector no Adult").
 - **Avaliação final no German Credit:** Só depois de congelar o detector (D11), com
   `--final`.
-- **Lista provisória do Adult:** Ainda precisa ser conferida em um artigo (D6).
+- **Lista do grupo:** Complemento ao painel, para depois (D15).
+
+## 2026-11-10: Ajustes do detector no Adult e métrica de plausibilidade
+
+**Corrigido**
+- O padrão de `--n` em `run_baseline.py` era 50, e o protocolo usa 100. Uma rodada do
+  Adult e os primeiros experimentos de desenvolvimento rodaram com 50 clientes por
+  engano. O padrão agora é 100, e o Adult foi rodado de novo. O German Credit não muda,
+  porque só tem 48 negados.
+
+**Adicionado**
+- Opção `--weight-scale` em `run_baseline.py` (peso dos contínuos no detector).
+- Métrica `implausible_frac` (D21) e a classe `PairPlausibility` em `metrics.py`.
+- Experimentos de desenvolvimento em `results/dev/` (só Adult, D11).
+
+**Resultados (Adult, desenvolvimento)**
+- **Limiar:** Contra o consenso, 0,6 é o melhor ponto da curva (precisão 0,6, recall 1,0).
+  O detector fixa `age`, `occupation`, `relationship`, `race` e `sex`, e 100% dos clientes
+  têm saída acionável (original 63%), com validade 0,93. Mas 58% dos clientes recebem
+  mudança em `capital_gain` e 59% em `native_country`. Comando:
+  `run_baseline.py --dataset adult --conditions detector --threshold 0.6 --weight-scale 0
+  --out results/dev/adult_t0.6_w0`.
+- **Pesos:** Com o limiar 0,6, `--weight-scale 2` e `0` deram praticamente o mesmo resultado
+  (validade 0,92 e 0,90; `capital_gain` alterado para 54% e 52% dos clientes). Essa
+  comparação rodou com 50 clientes (ver "Corrigido"). Os saltos em `capital_gain` vêm dos
+  atributos fixados, não dos pesos.
+- **Incoerência na condição manual:** O consenso fixa `sex`, mas deixa `relationship`
+  livre, e o DiCE muda o sexo por esse caminho: 22% dos contrafactuais da condição manual
+  são "Male + Wife" ou "Female + Husband" (38% dos clientes). O "teto" de 100% da condição
+  manual é, em parte, ilusório. O detector fixa `relationship` porque ele é muito
+  previsível a partir dos outros atributos, e nesse ponto está mais certo que as listas.
+- **Atributos acoplados:** Fixar um atributo empurra a mudança para o atributo ligado a
+  ele. Com o detector a 0,6, `relationship` fixo leva a "Married-civ-spouse +
+  Not-in-family" (via `marital_status`), e aparecem trocas de `native_country` para países
+  raros e de `education` sem a `occupation` correspondente.
+- **Plausibilidade (D21), fração de contrafactuais implausíveis:** German Credit: Original
+  20%, manual 14%. Adult: Original 11%, manual 31%, detector (0,7) 59%, detector + fundo
+  16%, detector (0,6) 82%. Ou seja, as restrições, sejam elas da lista ou do detector,
+  aumentam a implausibilidade no Adult.
+
+**Decisões**
+- **D18 (provisória). Limiar 0,6:** Escolhido no Adult pela curva contra o consenso. Só
+  vale como congelado depois da decisão sobre os atributos acoplados.
+- **D19 (provisória). Sem peso extra nos contínuos:** Como o peso não muda o resultado, a
+  versão congelada deve usar `weight_scale=0` (o `inverse_mad` padrão do DiCE), que é mais
+  simples. A ideia da proposta ("peso proporcional à dificuldade") não teve efeito
+  mensurável no método `genetic`.
+- **D20. "Só aumenta" não é inferido:** Com dados transversais, nada nos dados indica a
+  direção em que um atributo pode mudar. O grafo diz quem influencia quem, não que a
+  idade só cresce. Usar a idade como "relógio" exigiria saber qual atributo é a idade
+  (conhecimento de especialista). Fica como limitação do método, comparada à literatura
+  que usa dados longitudinais (Asemota e Hooker; DDAR).
+- **D21. Métrica de plausibilidade:** Um contrafactual é implausível se cria um par de
+  valores categóricos com frequência abaixo de 0,1% no treino que a pessoa original não
+  tinha. Calculada só com os dados, nas duas bases e em todas as condições.
+
+**Pendências**
+- **Atributos acoplados (aguardando o grupo):** Como tratar atributos que andam juntos
+  antes de congelar o detector. Opções: (a) Congelar o limiar 0,6 como está e reportar a
+  implausibilidade; (b) Fixar em grupo, ou seja, ao fixar um atributo, fixar também os
+  muito ligados a ele no grafo, com o risco de sobrar ainda menos alavancas; (c) Filtro de
+  plausibilidade: Gerar mais contrafactuais e descartar os implausíveis, usando só os
+  dados, sem modificar o DiCE, e aplicar o filtro em todas as condições para a comparação
+  continuar justa.
 
 ## 2026-11-10: Padrão-ouro com painel de listas publicadas
 

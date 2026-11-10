@@ -8,6 +8,10 @@ Todas são calculadas por pessoa e depois agregadas. Convenções:
   mudança grande dominaria a média.
 - Proximidade é reportada como distância (menor = mais próximo). O artigo usa o
   negativo dessa distância, então o sentido é o inverso, mas o valor é o mesmo.
+- Plausibilidade (D21 no CHANGELOG): Um contrafactual é implausível se cria um par
+  de valores categóricos que quase não existe no treino (frequência abaixo de
+  `min_frac`) e que a pessoa original não tinha (ex.: sex = Male com relationship =
+  Wife no Adult). Mede incoerências que a acionabilidade por lista não vê.
 - Acionabilidade compara cada contrafactual com uma lista de referência
   (`reference.py`): Ele é acionável se não muda nenhum atributo imutável e não
   diminui nenhum atributo que só pode aumentar.
@@ -15,6 +19,7 @@ Todas são calculadas por pessoa e depois agregadas. Convenções:
 
 from __future__ import annotations
 
+from collections import Counter
 from itertools import combinations
 
 import numpy as np
@@ -34,6 +39,22 @@ def compute_mads(train: pd.DataFrame, continuous: list[str],
             mad = float(col.std()) if zero_fallback == "std" else 1.0
         mads[f] = mad if mad > 0 else 1.0
     return mads
+
+
+class PairPlausibility:
+    """Pares de valores categóricos raros no treino (frequência < `min_frac`)."""
+
+    def __init__(self, train: pd.DataFrame, categorical: list[str], min_frac: float = 0.001):
+        self.pairs = list(combinations(categorical, 2))
+        self.min_count = min_frac * len(train)
+        self.counts = {(a, b): Counter(zip(train[a], train[b])) for a, b in self.pairs}
+
+    def rare_pairs(self, row: pd.Series) -> set:
+        return {(a, b, row[a], row[b]) for a, b in self.pairs
+                if self.counts[(a, b)][(row[a], row[b])] < self.min_count}
+
+    def is_implausible(self, query: pd.Series, cf: pd.Series) -> bool:
+        return bool(self.rare_pairs(cf) - self.rare_pairs(query))
 
 
 def _cont_dist(a: pd.Series, b: pd.Series, mads: dict) -> float:
@@ -71,7 +92,8 @@ def is_actionable(query: pd.Series, cf: pd.Series, reference: dict, ds: Dataset)
 
 def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
                  mads: dict, reference: dict, ds: Dataset,
-                 mads_std: dict | None = None) -> dict:
+                 mads_std: dict | None = None,
+                 plausibility: PairPlausibility | None = None) -> dict:
     """Métricas de um conjunto de contrafactuais de uma pessoa."""
     if cfs is None or len(cfs) == 0:
         return {"found": 0, "validity": 0.0, "n_unique_valid": 0,
@@ -102,6 +124,9 @@ def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
         out["count_diversity"] = float(np.mean([len(_changed(a, b, ds)) / len(ds.features)
                                                 for a, b in pairs]))
 
+    if plausibility is not None:
+        out["implausible_frac"] = float(np.mean([plausibility.is_implausible(query, r) for r in rows]))
+
     act = [is_actionable(query, r, reference, ds) for r in rows]
     out["actionable_frac"] = float(np.mean(act))
     out["has_actionable"] = int(any(act))
@@ -115,6 +140,6 @@ def summarize(per_person: pd.DataFrame) -> dict:
     """Agrega as métricas de todas as pessoas (médias simples)."""
     cols = ["found", "validity", "proximity_cont", "proximity_cont_std", "proximity_cat",
             "sparsity", "diversity_cont", "diversity_cont_std", "diversity_cat", "count_diversity",
-            "actionable_frac", "has_actionable"]
+            "implausible_frac", "actionable_frac", "has_actionable"]
     cols += [c for c in per_person if c.startswith(("actionable_frac_", "has_actionable_"))]
     return {c: round(float(per_person[c].mean()), 4) for c in cols if c in per_person}
