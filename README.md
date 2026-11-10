@@ -23,11 +23,11 @@ src/diceproj/
   explain.py                Chamada ao DiCE; restrições entram só por `Constraints`
   metrics.py                Validade, proximidade, esparsidade, diversidade, acionabilidade
   reference.py              Listas de referência por base (padrão-ouro, só para avaliação)
-  detector/                 Detector automático (versão 1)
-scripts/run_baseline.py     DiCE original vs. DiCE com restrições manuais, por base
-scripts/score_features.py   Pontuações do detector e grafo do PC, por base
+  detector/                 Detector automático (versão 2; modos skeleton, directed, background)
+scripts/run_baseline.py     Condições original, manual, detector e detector_bk, por base
+scripts/run_detector.py     Pontuações, grafo do PC e avaliação do detector, por base
 results/baseline/<base>/    summary.json (versionado) e CSVs (regenerados pelo script)
-results/detector/<base>/    scores.json e graph_edges.json (versionados)
+results/detector/<base>/    scores_<modo>.json, graph_<modo>.json, evaluation.json
 CHANGELOG.md                Registro de mudanças, correções e decisões (D1, D2...)
 ```
 
@@ -39,9 +39,9 @@ Python 3.10 a 3.12.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/run_baseline.py --dataset german --n 100 --k 4   # cerca de 2 minutos
-python scripts/run_baseline.py --dataset adult --n 100 --k 4    # cerca de 6 minutos
-python scripts/score_features.py --dataset german               # detector, cerca de 1 minuto
+python scripts/run_baseline.py --dataset german --conditions original manual  # cerca de 1 minuto
+python scripts/run_baseline.py --dataset adult --n 100 --k 4    # 4 condições, cerca de 27 minutos
+python scripts/run_detector.py --dataset adult                  # detector, cerca de 3 minutos
 ```
 
 Num notebook comum. Não precisa de GPU. O resultado é
@@ -76,8 +76,13 @@ cliente, porque o método `genetic` do DiCE não aceita semente.
 | Esparsidade (nº de atributos alterados) | 8,6 | 7,6 |
 | Diversidade contínua | 0,80 | 0,62 |
 | Diversidade categórica | 0,47 | 0,40 |
-| **Contrafactuais acionáveis** | **18%** | 100% |
-| **Clientes com ao menos 1 saída acionável** | **46%** | 100% |
+| **Contrafactuais acionáveis** (lista provisória) | **18%** | 100% |
+| **Clientes com ao menos 1 saída acionável** (provisória) | **46%** | 100% |
+| Contrafactuais acionáveis (lista do C-DiCE) | 35% | 100% |
+| Clientes com ao menos 1 saída acionável (C-DiCE) | 71% | 100% |
+
+O German Credit é a base de teste do detector (`CHANGELOG.md`, D11): As condições do
+detector só serão rodadas nele uma vez, com o detector congelado.
 
 Recurso acionável por subgrupo, no DiCE original: mulheres 53% (n=15), homens 42% (n=33);
 menores de 25 anos 89% (n=9), 25 anos ou mais 36% (n=39).
@@ -88,7 +93,9 @@ e altera a idade de todos, às vezes para menos. Só 18% dos contrafactuais seri
 de comparação: O objetivo é o detector chegar perto dela sem lista escrita à mão.
 
 **Ressalvas:**
-- A lista de referência ainda é provisória (`reference.py`) e deve ser trocada pela do C-DiCE.
+- A lista do C-DiCE não tem atributos imutáveis, só "idade só aumenta" (D14 no
+  `CHANGELOG.md`). Por isso a lista provisória continua sendo a principal até o grupo
+  decidir o padrão-ouro.
 - Os subgrupos são pequenos (48 clientes). Para o relatório final, rodar com várias sementes
   ou validação cruzada.
 - Todos os 48 negados são trabalhadores estrangeiros (96% da base é), então esse subgrupo não
@@ -96,41 +103,57 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
 - O método genético altera muitos atributos (~8,6 de 20). Vale testar o pós-processamento de
   esparsidade do artigo ou o `proximity_weight` maior.
 
-## Baseline no Adult
+## Adult (base de desenvolvimento do detector)
 
 Modelo: Acurácia 0,85, AUC 0,90. Lista de referência provisória: `sex`, `race` e
-`native_country` imutáveis, `age` só aumenta.
+`native_country` imutáveis, `age` só aumenta. Condições do detector (limiar 0,7):
+`detector` fixa `sex` e `relationship`; `detector_bk` (com conhecimento de fundo no PC)
+fixa `native_country`.
 
-| Métrica (média por cliente) | DiCE original | DiCE + restrições manuais |
-|---|---|---|
-| Validade | 1,00 | 0,98 |
-| Proximidade contínua (dist./MAD, menor = melhor)* | 8,14 | 29,53 |
-| Proximidade categórica (fração alterada) | 0,42 | 0,36 |
-| Esparsidade (nº de atributos alterados, de 12) | 3,9 | 3,2 |
-| Diversidade contínua* | 10,53 | 23,17 |
-| Diversidade categórica | 0,24 | 0,22 |
-| **Contrafactuais acionáveis** | **57%** | 100% |
-| **Clientes com ao menos 1 saída acionável** | **77%** | 100% |
+| Métrica (média por cliente) | Original | Manual | Detector | Detector + fundo |
+|---|---|---|---|---|
+| Validade | 1,00 | 0,98 | 0,88 | 0,99 |
+| Proximidade contínua (dist./MAD)* | 8,14 | 29,53 | 3.258 | 33,14 |
+| Proximidade contínua (MAD zero → desvio padrão) | 0,16 | 0,14 | 0,88 | 0,18 |
+| Proximidade categórica (fração alterada) | 0,42 | 0,36 | 0,39 | 0,41 |
+| Esparsidade (nº de atributos alterados, de 12) | 3,9 | 3,2 | 4,2 | 3,8 |
+| Diversidade contínua (MAD zero → desvio padrão) | 0,13 | 0,09 | 0,39 | 0,16 |
+| Diversidade categórica | 0,24 | 0,22 | 0,27 | 0,24 |
+| **Contrafactuais acionáveis** (provisória) | **57%** | 100% | 48% | 61% |
+| **Clientes com ao menos 1 saída acionável** (provisória) | **77%** | 100% | 60% | 81% |
+| Contrafactuais acionáveis (C-DiCE) | 83% | 96% | 71% | 82% |
+| Clientes com ao menos 1 saída acionável (C-DiCE) | 96% | 99% | 84% | 96% |
+| Tempo (s) | 104 | 306 | 919 | 179 |
 
-Recurso acionável por subgrupo, no DiCE original: Não brancos 32% (n=19), brancos 88%
-(n=81); mulheres 78% (n=40), homens 77% (n=60); menores de 25 anos 89% (n=18), 25 anos ou
-mais 74% (n=82).
+Recurso acionável (lista provisória) por raça: Não brancos 32% (original), 100% (manual),
+11% (detector) e 32% (detector + fundo), com n=19; brancos 88%, 100%, 72% e 93%, com
+n=81. Por sexo, no original: Mulheres 78% (n=40), homens 77% (n=60).
 
 \* `capital_gain` e `capital_loss` têm MAD zero (cerca de 92% de zeros), que vira 1. Uma
-mudança rara e grande nesses atributos domina a média, então esses números não são
-comparáveis com o German Credit. Ver pendência no `CHANGELOG.md`.
+mudança rara e grande nesses atributos domina a média. A linha com desvio padrão é a
+métrica secundária (D12 no `CHANGELOG.md`).
 
-**Leitura:** No Adult, o DiCE sem restrições é menos inviável que no German Credit, mas o
-viés aparece por raça: Para não brancos, a saída sugerida muitas vezes é mudar a raça.
+**Leitura:**
+- **Original:** Sem restrições, o DiCE é menos inviável que no German Credit, mas o viés
+  aparece por raça: Para não brancos, a saída sugerida muitas vezes é mudar a raça.
+- **Detector:** A versão 2 **piora** o resultado em relação ao original. Ela fixa
+  `relationship` (mutável na referência), que é a principal alavanca do DiCE no Adult, e
+  encarece `age` e `hours_per_week`. O DiCE passa a sugerir saltos grandes em
+  `capital_gain` (25% dos contrafactuais, contra 4% no original). Ela não fixa `race` nem
+  impõe "idade só aumenta", então não protege os não brancos. A boa ordenação (precisão
+  média de 0,63, contra 0,33 do aleatório) não se traduz em restrições boas no limiar 0,7.
+- **Detector + fundo:** Fica perto do original, porque só fixa `native_country`.
 
 ## Próximos passos
 
-1. **Semana 2:** Versão 1 do detector feita (grafo causal com PC, R² condicional, custo por
-   percentil). Falta definir o protocolo de ajuste sem usar a lista de referência
-   (`CHANGELOG.md`, D9). Na versão 1, nenhum atributo é fixado no German Credit, e no Adult
-   ele acerta 1 de 3 atributos da lista provisória.
-2. **Semana 3:** Preencher a lista do C-DiCE em `reference.py` e medir precisão e recall do detector.
-3. **Semana 4:** Terceira condição, `detector`, em `run_baseline.py`, e comparação das três.
+1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
+   para teste), lista do C-DiCE, avaliação do detector (`scripts/run_detector.py`) e
+   condições `detector` e `detector_bk` no baseline.
+2. **Decidir o padrão-ouro** (D14 no `CHANGELOG.md`): O C-DiCE não tem imutáveis.
+3. **Melhorar o detector no Adult:** Escolher o limiar pela curva de precisão e recall,
+   gerar "só aumenta" (a parte de `permitted_range` da proposta, ainda não implementada)
+   e rever o peso dos contínuos.
+4. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
 4. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
 
 ## Referências

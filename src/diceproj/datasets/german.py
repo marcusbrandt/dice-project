@@ -92,6 +92,7 @@ DATASET = Dataset(
     features=FEATURES,
     continuous=CONTINUOUS,
     outcome=OUTCOME,
+    background_roots=["age", "personal_status_sex", "foreign_worker"],
     subgroups={
         "sex": sex_group,
         "age_group": lambda df: age_group(df["age"]),

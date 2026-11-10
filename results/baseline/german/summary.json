@@ -6,7 +6,13 @@
     "method": "genetic",
     "seed": 42,
     "reference": "provisional",
-    "out": "results/baseline/german"
+    "out": "results/baseline/german",
+    "conditions": [
+      "original",
+      "manual"
+    ],
+    "threshold": 0.7,
+    "final": false
   },
   "model": {
     "accuracy": 0.71,
@@ -30,14 +36,22 @@
       "found": 1.0,
       "validity": 1.0,
       "proximity_cont": 0.8551,
+      "proximity_cont_std": 0.8756,
       "proximity_cat": 0.4295,
       "sparsity": 8.6042,
       "diversity_cont": 0.803,
+      "diversity_cont_std": 0.8268,
       "diversity_cat": 0.4701,
       "count_diversity": 0.4516,
       "actionable_frac": 0.1823,
       "has_actionable": 0.4583,
-      "seconds": 39.6,
+      "actionable_frac_c_dice": 0.3542,
+      "has_actionable_c_dice": 0.7083,
+      "seconds": 27.5,
+      "constraints": {
+        "fixed": [],
+        "increase_only": []
+      },
       "recourse_by_subgroup": {
         "sex": {
           "female": {
@@ -93,14 +107,27 @@
       "found": 1.0,
       "validity": 1.0,
       "proximity_cont": 0.6491,
+      "proximity_cont_std": 0.6718,
       "proximity_cat": 0.3994,
       "sparsity": 7.5573,
       "diversity_cont": 0.6166,
+      "diversity_cont_std": 0.6433,
       "diversity_cat": 0.4041,
       "count_diversity": 0.3813,
       "actionable_frac": 1.0,
       "has_actionable": 1.0,
-      "seconds": 39.2,
+      "actionable_frac_c_dice": 1.0,
+      "has_actionable_c_dice": 1.0,
+      "seconds": 27.1,
+      "constraints": {
+        "fixed": [
+          "personal_status_sex",
+          "foreign_worker"
+        ],
+        "increase_only": [
+          "age"
+        ]
+      },
       "recourse_by_subgroup": {
         "sex": {
           "female": {

@@ -2,7 +2,10 @@
 
 Todas são calculadas por pessoa e depois agregadas. Convenções:
 
-- Distâncias contínuas usam |a - b| / MAD, com a MAD calculada no treino.
+- Distâncias contínuas usam |a - b| / MAD, com a MAD calculada no treino. Como no
+  DiCE, MAD zero vira 1. As versões `*_std` (D12 no CHANGELOG) trocam MAD zero pelo
+  desvio padrão: Em atributos com muitos zeros (`capital_gain` no Adult), uma única
+  mudança grande dominaria a média.
 - Proximidade é reportada como distância (menor = mais próximo). O artigo usa o
   negativo dessa distância, então o sentido é o inverso, mas o valor é o mesmo.
 - Acionabilidade compara cada contrafactual com uma lista de referência
@@ -20,11 +23,15 @@ import pandas as pd
 from .datasets import Dataset
 
 
-def compute_mads(train: pd.DataFrame, continuous: list[str]) -> dict[str, float]:
+def compute_mads(train: pd.DataFrame, continuous: list[str],
+                 zero_fallback: str = "one") -> dict[str, float]:
+    """MAD por atributo. `zero_fallback`: "one" (como o DiCE) ou "std"."""
     mads = {}
     for f in continuous:
         col = train[f].astype(float)
         mad = float(np.median(np.abs(col - col.median())))
+        if mad <= 0:
+            mad = float(col.std()) if zero_fallback == "std" else 1.0
         mads[f] = mad if mad > 0 else 1.0
     return mads
 
@@ -53,13 +60,18 @@ def is_actionable(query: pd.Series, cf: pd.Series, reference: dict, ds: Dataset)
     if changed & set(reference["immutable"]):
         return False
     for f in reference.get("increase_only", []):
-        if float(cf[f]) < float(query[f]):
+        if f in ds.orders:
+            order = ds.orders[f]
+            if order.index(cf[f]) < order.index(query[f]):
+                return False
+        elif float(cf[f]) < float(query[f]):
             return False
     return True
 
 
 def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
-                 mads: dict, reference: dict, ds: Dataset) -> dict:
+                 mads: dict, reference: dict, ds: Dataset,
+                 mads_std: dict | None = None) -> dict:
     """Métricas de um conjunto de contrafactuais de uma pessoa."""
     if cfs is None or len(cfs) == 0:
         return {"found": 0, "validity": 0.0, "n_unique_valid": 0,
@@ -76,12 +88,16 @@ def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
 
     rows = [valid.iloc[i] for i in range(n)]
     out["proximity_cont"] = float(np.mean([_cont_dist(query, r, mads) for r in rows]))
+    if mads_std is not None:
+        out["proximity_cont_std"] = float(np.mean([_cont_dist(query, r, mads_std) for r in rows]))
     out["proximity_cat"] = float(np.mean([_cat_dist(query, r, ds) for r in rows]))
     out["sparsity"] = float(np.mean([len(_changed(query, r, ds)) for r in rows]))
 
     pairs = list(combinations(rows, 2))
     if pairs:
         out["diversity_cont"] = float(np.mean([_cont_dist(a, b, mads) for a, b in pairs]))
+        if mads_std is not None:
+            out["diversity_cont_std"] = float(np.mean([_cont_dist(a, b, mads_std) for a, b in pairs]))
         out["diversity_cat"] = float(np.mean([_cat_dist(a, b, ds) for a, b in pairs]))
         out["count_diversity"] = float(np.mean([len(_changed(a, b, ds)) / len(ds.features)
                                                 for a, b in pairs]))
@@ -97,7 +113,8 @@ def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
 
 def summarize(per_person: pd.DataFrame) -> dict:
     """Agrega as métricas de todas as pessoas (médias simples)."""
-    cols = ["found", "validity", "proximity_cont", "proximity_cat", "sparsity",
-            "diversity_cont", "diversity_cat", "count_diversity",
+    cols = ["found", "validity", "proximity_cont", "proximity_cont_std", "proximity_cat",
+            "sparsity", "diversity_cont", "diversity_cont_std", "diversity_cat", "count_diversity",
             "actionable_frac", "has_actionable"]
+    cols += [c for c in per_person if c.startswith(("actionable_frac_", "has_actionable_"))]
     return {c: round(float(per_person[c].mean()), 4) for c in cols if c in per_person}

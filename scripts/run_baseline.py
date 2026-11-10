@@ -5,7 +5,14 @@ contrafactuais em duas condições:
 
 - `original`: DiCE sem restrições (o baseline da Modalidade A).
 - `manual`: DiCE com as restrições da lista de referência, escritas à mão.
-  Serve de teto de comparação para o detector automático (semana 4).
+  Serve de teto de comparação para o detector automático.
+- `detector`: Restrições do detector (pontuação causal `skeleton`, sem especialista).
+- `detector_bk`: Detector com conhecimento de fundo no PC (`background_roots` da
+  base). Mede quanto o conhecimento de especialista acrescenta (D13).
+
+Protocolo (D11 no CHANGELOG): O detector é desenvolvido no Adult e avaliado uma
+única vez no German Credit. Por isso as condições do detector no German Credit
+exigem `--final`.
 
 Uso:
     python scripts/run_baseline.py --dataset german --n 100 --k 4
@@ -26,20 +33,38 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
+from diceproj.detector import score_features, to_constraints  # noqa: E402
 from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
 from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
 
-def conditions(reference: dict, ds: Dataset) -> dict[str, Constraints]:
-    return {
-        "original": Constraints(),
-        "manual": Constraints(
-            features_to_vary=[f for f in ds.features if f not in reference["immutable"]],
-            increase_only=list(reference.get("increase_only", [])),
-        ),
-    }
+TEST_DATASET = "german"
+DETECTOR_CONDITIONS = ["detector", "detector_bk"]
+ALL_CONDITIONS = ["original", "manual"] + DETECTOR_CONDITIONS
+
+
+def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
+               seed: int, threshold: float) -> dict[str, Constraints]:
+    out = {}
+    for name in names:
+        if name == "original":
+            out[name] = Constraints()
+        elif name == "manual":
+            out[name] = Constraints(
+                features_to_vary=[f for f in ds.features if f not in reference["immutable"]],
+                increase_only=list(reference.get("increase_only", [])),
+                orders=ds.orders,
+            )
+        else:
+            mode = "skeleton" if name == "detector" else "background"
+            scores = score_features(train, ds.features, ds.continuous, seed=seed,
+                                    causal_mode=mode, roots=ds.background_roots)
+            out[name] = to_constraints(scores, threshold=threshold)
+            fixed = [f for f in ds.features if f not in out[name].features_to_vary]
+            print(f"{name}: atributos fixos = {fixed}")
+    return out
 
 
 def main() -> None:
@@ -51,7 +76,15 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--reference", default="provisional", help="lista em reference.py")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
+    p.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS, choices=ALL_CONDITIONS)
+    p.add_argument("--threshold", type=float, default=0.7, help="limiar do detector")
+    p.add_argument("--final", action="store_true",
+                   help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
+    if (args.dataset == TEST_DATASET and not args.final
+            and set(args.conditions) & set(DETECTOR_CONDITIONS)):
+        p.error(f"{TEST_DATASET} é a base de teste do detector (D11). Use --conditions "
+                "original manual, ou --final para a avaliação única.")
 
     ds = get_dataset(args.dataset)
     if args.reference not in REFERENCES[ds.name]:
@@ -71,13 +104,15 @@ def main() -> None:
 
     groups = pd.DataFrame({g: fn(queries).to_numpy() for g, fn in ds.subgroups.items()})
     mads = compute_mads(split.train, ds.continuous)
+    mads_std = compute_mads(split.train, ds.continuous, zero_fallback="std")
     explainer = build_explainer(split.train, model, ds, method=args.method)
 
     # Caminho relativo à raiz, para o summary.json não depender da máquina.
     config = {**vars(args), "dataset": ds.name, "out": str(out.resolve().relative_to(ROOT))
               if out.resolve().is_relative_to(ROOT) else str(out)}
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
-    for name, cons in conditions(reference, ds).items():
+    conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold)
+    for name, cons in conds.items():
         print(f"\n== Condição: {name} ==")
         t0 = time.time()
         cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
@@ -87,7 +122,13 @@ def main() -> None:
         rows, all_cfs = [], []
         for i, cfs in enumerate(cf_sets):
             q = queries.iloc[i]
-            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds)
+            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds, mads_std=mads_std)
+            # Acionabilidade também contra as outras listas da base (mesmos CFs).
+            for ref_name, ref in REFERENCES[ds.name].items():
+                if ref_name != args.reference:
+                    other = evaluate_one(q, cfs, model, args.k, mads, ref, ds)
+                    m[f"actionable_frac_{ref_name}"] = other["actionable_frac"]
+                    m[f"has_actionable_{ref_name}"] = other["has_actionable"]
             m.update(person=i, **groups.iloc[i].to_dict())
             rows.append(m)
             if cfs is not None:
@@ -101,6 +142,9 @@ def main() -> None:
 
         agg = summarize(per_person)
         agg["seconds"] = round(elapsed, 1)
+        agg["constraints"] = {"fixed": [f for f in ds.features if cons.features_to_vary != "all"
+                                        and f not in cons.features_to_vary],
+                              "increase_only": cons.increase_only}
         agg["recourse_by_subgroup"] = {
             g: per_person.groupby(g)["has_actionable"].agg(["mean", "count"]).round(3).to_dict("index")
             for g in ds.subgroups

@@ -28,12 +28,19 @@ class Constraints:
     feature_weights: dict[str, float] | str = "inverse_mad"
     permitted_range: dict[str, list] | None = None
     # Atributos que só podem aumentar (ex.: idade). Convertidos em faixa por pessoa.
+    # Categóricos precisam de uma ordem em `orders`; viram a lista de categorias
+    # iguais ou acima da atual.
     increase_only: list[str] = field(default_factory=list)
+    orders: dict[str, list[str]] = field(default_factory=dict)
 
     def range_for(self, query: pd.Series) -> dict[str, list] | None:
         rng = dict(self.permitted_range or {})
         for feat in self.increase_only:
-            rng[feat] = [int(query[feat]), int(self._max[feat])]
+            if feat in self.orders:
+                order = self.orders[feat]
+                rng[feat] = order[order.index(query[feat]):]
+            else:
+                rng[feat] = [int(query[feat]), int(self._max[feat])]
         return rng or None
 
     _max: dict = field(default_factory=dict, repr=False)
@@ -61,7 +68,8 @@ def generate(
     ou None quando o DiCE não encontra nenhum.
     """
     if train is not None:
-        constraints._max = {f: train[f].max() for f in constraints.increase_only}
+        constraints._max = {f: train[f].max() for f in constraints.increase_only
+                            if f not in constraints.orders}
 
     results = []
     for _, row in queries[features].iterrows():

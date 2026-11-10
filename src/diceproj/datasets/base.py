@@ -21,6 +21,13 @@ class Dataset:
     continuous: list[str]
     outcome: str  # 1 = classe desejada (crédito aprovado, renda alta)
     subgroups: dict[str, Callable[[pd.DataFrame], pd.Series]] = field(default_factory=dict)
+    # Atributos "de origem" (nascimento, demografia), que nada nos dados pode causar.
+    # É conhecimento de especialista: Só a variante `background` do detector usa,
+    # para medir quanto esse conhecimento acrescenta (D13 no CHANGELOG).
+    background_roots: list[str] = field(default_factory=list)
+    # Ordem das categorias de atributos categóricos ordinais (do menor para o maior),
+    # usada para restrições do tipo "só aumenta" em categóricos.
+    orders: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def categorical(self) -> list[str]:

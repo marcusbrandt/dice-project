@@ -4,10 +4,17 @@ Ideia: Calcular, só a partir dos dados, uma pontuação de dificuldade por atri
 e transformá-la nos parâmetros do DiCE (`explain.Constraints`).
 
 Pontuações:
-1. `causal` (grafo causal, algoritmo PC): Média de "exogeneidade" (fração das
-   arestas que saem do atributo, em vez de entrar) e da fração de atributos que
-   são seus descendentes. Atributos sem pais e com muitos descendentes tendem a
-   ser exógenos e difíceis de mudar sem efeitos colaterais.
+1. `causal` (grafo causal, algoritmo PC), em três modos (D13 no CHANGELOG):
+   - `skeleton` (padrão, versão 2): Fração dos outros atributos ligados a este no
+     grafo, sem considerar a direção. Mudar um atributo muito conectado tende a
+     deixar a pessoa inconsistente com muitos outros. Usa só a parte do PC que é
+     confiável (o esqueleto), porque a orientação das arestas errou justamente os
+     atributos demográficos (`job -> age`, `education -> sex`).
+   - `directed` (versão 1): Média de "exogeneidade" (fração das arestas que saem
+     do atributo) e da fração de descendentes.
+   - `background`: Igual a `directed`, mas o PC recebe conhecimento de fundo:
+     Nenhuma aresta pode entrar nos atributos de `Dataset.background_roots`. É
+     conhecimento de especialista, e serve só como variante de comparação.
 2. `r2` (previsibilidade condicional): R² com validação cruzada de um modelo que
    prevê o atributo a partir dos demais. Para categóricos, o análogo é o
    pseudo-R² de McFadden (1 - log-loss do modelo / log-loss da distribuição
@@ -66,16 +73,27 @@ def _discretize(train: pd.DataFrame, continuous: list[str], bins: int) -> np.nda
 
 
 def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05,
-                 bins: int = 5) -> np.ndarray:
+                 bins: int = 5, roots: list[str] | None = None) -> np.ndarray:
     """Roda o PC com teste G² (dados mistos discretizados).
 
+    `roots`: Atributos que não podem ter pais (conhecimento de fundo).
     Devolve a matriz do causal-learn: `G[i, j] == -1 and G[j, i] == 1` é i -> j;
     os dois -1 é aresta não orientada.
     """
     from causallearn.search.ConstraintBased.PC import pc
+    from causallearn.utils.PCUtils.BackgroundKnowledge import BackgroundKnowledge
 
+    names = list(train.columns)
+    bk = None
+    if roots:
+        bk = BackgroundKnowledge()
+        for r in roots:
+            for other in names:
+                if other != r and other not in roots:
+                    bk.add_forbidden_by_pattern(f"^{other}$", f"^{r}$")
     data = _discretize(train, continuous, bins)
-    cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False)
+    cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
+            node_names=names, background_knowledge=bk)
     return cg.G.graph
 
 
@@ -97,7 +115,9 @@ def causal_scores(graph: np.ndarray) -> pd.DataFrame:
             frontier = nxt
         desc = len(seen) / (p - 1)
         rows.append({"parents": int(n_par), "children": int(n_chi), "undirected": int(n_und),
-                     "exogeneity": exog, "descendants": desc, "causal": 0.5 * exog + 0.5 * desc})
+                     "exogeneity": exog, "descendants": desc,
+                     "connectivity": degree / (p - 1),
+                     "causal_directed": 0.5 * exog + 0.5 * desc})
     return pd.DataFrame(rows)
 
 
@@ -163,16 +183,27 @@ def percentile_cost(train: pd.DataFrame, continuous: list[str]) -> pd.Series:
 
 # -------------------------------------------------------------- interface
 
+CAUSAL_MODES = ["skeleton", "directed", "background"]
+
+
 def score_features(train: pd.DataFrame, features: list[str], continuous: list[str],
-                   seed: int = 42, alpha: float = 0.05) -> pd.DataFrame:
+                   seed: int = 42, alpha: float = 0.05, causal_mode: str = "skeleton",
+                   roots: list[str] | None = None) -> pd.DataFrame:
     """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
 
     `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
+    `roots` só é usado com `causal_mode="background"`.
     """
+    if causal_mode not in CAUSAL_MODES:
+        raise ValueError(f"causal_mode: {CAUSAL_MODES}")
+    if causal_mode == "background" and not roots:
+        raise ValueError("causal_mode='background' exige `roots`")
     X = train[features].reset_index(drop=True)
     cont = [f for f in continuous if f in features]
-    causal = causal_scores(causal_graph(X, cont, alpha=alpha))
+    graph = causal_graph(X, cont, alpha=alpha, roots=roots if causal_mode == "background" else None)
+    causal = causal_scores(graph)
     causal.index = features
+    causal["causal"] = causal["connectivity"] if causal_mode == "skeleton" else causal["causal_directed"]
     scores = causal.join(predictability(X, cont, seed=seed)).join(percentile_cost(X, cont))
     ranks = scores[SCORES].rank(pct=True, method="average")
     scores["difficulty"] = ((ranks - ranks.min()) / (ranks.max() - ranks.min())).mean(axis=1)

@@ -38,6 +38,14 @@ DROPPED = ["fnlwgt", "education_num"]
 FEATURES = [c for c in COLUMNS if c not in DROPPED + [OUTCOME]]
 CONTINUOUS = ["age", "capital_gain", "capital_loss", "hours_per_week"]
 
+# Ordem de `education` tirada de `education_num` no próprio arquivo (correspondência
+# exata, de 1 = Preschool a 16 = Doctorate).
+EDUCATION_ORDER = [
+    "Preschool", "1st-4th", "5th-6th", "7th-8th", "9th", "10th", "11th", "12th",
+    "HS-grad", "Some-college", "Assoc-voc", "Assoc-acdm", "Bachelors", "Masters",
+    "Prof-school", "Doctorate",
+]
+
 
 def load_adult(raw_dir: Path | str = RAW_DIR) -> pd.DataFrame:
     raw_dir = Path(raw_dir)
@@ -60,6 +68,8 @@ DATASET = Dataset(
     features=FEATURES,
     continuous=CONTINUOUS,
     outcome=OUTCOME,
+    background_roots=["age", "sex", "race", "native_country"],
+    orders={"education": EDUCATION_ORDER},
     subgroups={
         "sex": lambda df: df["sex"].str.lower(),
         "age_group": lambda df: age_group(df["age"]),

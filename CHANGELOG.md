@@ -15,11 +15,87 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Detector (semana 2):** A versão 1 existe, mas não separa bem os atributos no German
-  Credit (ver D8). Falta definir o protocolo de ajuste sem usar a lista de referência
-  (proposta em D9, aguardando o grupo).
-- **Listas de referência:** As duas são provisórias. A do German Credit será trocada pela do
-  C-DiCE (semana 3). A do Adult precisa ser conferida em um artigo.
+- **Padrão-ouro da validação (D14, aguardando o grupo):** A lista do C-DiCE não tem
+  atributos imutáveis, então não serve sozinha para validar um detector de imutabilidade.
+- **Avaliação final no German Credit:** Só depois de congelar o detector (D11), com
+  `--final`.
+- **Lista provisória do Adult:** Ainda precisa ser conferida em um artigo (D6).
+
+## 2026-11-10: Protocolo de validação, detector v2 e lista do C-DiCE
+
+**Adicionado**
+- Listas do C-DiCE em `reference.py` (`c_dice`, nas duas bases), conferidas no PDF
+  (arXiv 2210.05993v1, p. 6, seção 4.3), com o texto literal no comentário.
+- "Só aumenta" em categóricos ordenados: `Dataset.orders` e `Constraints.orders`. O
+  `education` do Adult usa a ordem de `education_num`, tirada do próprio arquivo.
+- Detector com três modos de pontuação causal (`skeleton`, `directed`, `background`) e
+  `Dataset.background_roots` para a variante com conhecimento de fundo (D13).
+- Condições `detector` e `detector_bk` em `run_baseline.py`, com as opções `--conditions`,
+  `--threshold` e `--final`.
+- `scripts/run_detector.py` (substitui `score_features.py`): Pontuações, grafo e
+  avaliação (precisão, recall e precisão média) contra todas as listas da base.
+- Métricas secundárias `proximity_cont_std` e `diversity_cont_std` (D12).
+- A acionabilidade é medida contra todas as listas da base na mesma execução
+  (`actionable_frac_<lista>`, `has_actionable_<lista>`).
+
+**Alterado**
+- O detector padrão passa a usar a pontuação causal `skeleton` (versão 2).
+- Os arquivos da versão 1 do detector no German Credit foram renomeados para
+  `scores_v1_directed.json` e `graph_v1_directed.json`, e ficam como registro.
+
+**Resultados**
+- Detector no Adult (desenvolvimento), precisão média contra a lista provisória (ordem
+  aleatória = 0,33): `directed` (v1) 0,39; `skeleton` (v2) 0,63; `background` 0,89. Contra
+  o C-DiCE do Adult, só 2 positivos em 8 atributos julgados, e nenhum modo se destaca do
+  aleatório (0,25), exceto `background` (0,39).
+- Baseline no German Credit (só `original` e `manual`, D11): Números iguais aos
+  anteriores. Contra a lista do C-DiCE, o DiCE original tem 35% de contrafactuais
+  acionáveis e 71% dos clientes com saída acionável.
+- Baseline no Adult com as quatro condições (27 minutos no total). A condição `detector`
+  **piora** em relação ao original: 48% de contrafactuais acionáveis (original 57%),
+  validade 0,88 e 11% de recurso para não brancos (original 32%). Causa: Fixa
+  `relationship`, a principal alavanca do DiCE no Adult, e o peso maior em `age` e
+  `hours_per_week` deixa `capital_gain` relativamente barato, então o DiCE sugere saltos
+  grandes de ganho de capital (25% dos contrafactuais, contra 4%). Também não fixa `race`
+  nem impõe "idade só aumenta". `detector_bk` fica perto do original (61% e 81%), porque
+  só fixa `native_country`. Os números completos estão na tabela do README.
+
+**Decisões**
+- **D11 (substitui D9). Protocolo de validação:** O Adult é a base de desenvolvimento,
+  onde o detector pode ser ajustado olhando as listas. O German Credit é a base de teste:
+  O detector é congelado e avaliado nele uma única vez. Os scripts recusam as condições
+  do detector no German Credit sem `--final`. Em vez de um único limiar, reportamos
+  precisão e recall para vários limiares e a precisão média.
+  *Transparência:* As pontuações da versão 1 no German Credit já tinham sido vistas
+  antes desta decisão (entrada anterior), mas sem cálculo de precisão ou recall.
+- **D12. MAD zero:** A métrica principal continua como no artigo (MAD zero vira 1). A
+  versão `_std` troca a MAD zero pelo desvio padrão e entra como métrica secundária.
+- **D13. Grafo causal sem especialista no detector principal:** A orientação das arestas
+  do PC errou os atributos demográficos nas duas bases, e o conhecimento de fundo que
+  corrigiria isso é praticamente a resposta. O detector principal (`skeleton`) usa só a
+  conectividade do atributo no grafo, sem direção. A variante `background` proíbe arestas
+  que entram em `background_roots` (Adult: age, sex, race, native_country; German: age,
+  personal_status_sex, foreign_worker) e mede quanto o conhecimento de especialista
+  acrescenta. *Transparência:* A troca para `skeleton` foi motivada pelas orientações
+  erradas de atributos demográficos que vimos, não pela precisão contra a lista.
+- **D14 (aguardando o grupo). Padrão-ouro:** A proposta previa usar o C-DiCE como
+  padrão-ouro de imutabilidade, mas o artigo não lista nenhum atributo imutável, só
+  "só aumenta" (`age`; `education` no Adult) e restrições entre pares (`job -> age`,
+  `employment_since -> age`, `education -> age`), que não cabem nos parâmetros do DiCE.
+  Os especialistas só julgaram 8 atributos de cada base. Opções: (a) Usar o C-DiCE como
+  está, com 1 ou 2 positivos, o que dá precisão e recall pouco informativos; (b) Montar
+  um painel com várias listas publicadas, cada uma conferida no PDF, e avaliar contra
+  cada lista e contra o consenso; (c) Manter a lista provisória como principal e
+  justificá-la no texto. Recomendação: (b). Ela também atende à recomendação da proposta
+  de discutir a divergência entre listas.
+
+**Pendências**
+- Decidir o padrão-ouro (D14).
+- Melhorar o detector no Adult (permitido por D11): Escolher o limiar pela curva, gerar
+  "só aumenta" (a parte de `permitted_range` da proposta, que ainda não existe) e rever
+  o peso `1 + 2 × difficulty` nos contínuos, que empurra o DiCE para `capital_gain`.
+- O Adult com as quatro condições leva cerca de 27 minutos (`detector` sozinho, 15).
+- As restrições entre pares do C-DiCE não são usadas por nenhuma condição.
 
 ## 2026-11-10: Segunda base (Adult) e camada de datasets
 
@@ -78,14 +154,14 @@ Categorias usadas em cada entrada:
 
 **Pendências**
 - Conferir a lista de referência do Adult em um artigo (D6).
-- Decidir o protocolo de ajuste do detector (D9).
-- **MAD zero:** Em `capital_gain` e `capital_loss` (cerca de 92% de zeros), a MAD é zero e
+- ~~Decidir o protocolo de ajuste do detector (D9).~~ Decidido em D11.
+- **MAD zero (resolvida em D12):** Em `capital_gain` e `capital_loss` (cerca de 92% de zeros), a MAD é zero e
   vira 1, tanto no DiCE quanto em `metrics.py`. Um único contrafactual que soma 7 mil em
   `capital_gain` vale 7 mil unidades de distância, e por isso a proximidade contínua do
   Adult (8,1 e 29,5) não é comparável com a do German Credit. Opções: Usar outro
   denominador na métrica (desvio padrão ou IQR) ou fixar esses atributos. Precisa de
   decisão do grupo, porque muda a métrica.
-- O PC tende a orientar atributos demográficos como efeitos (`job -> age` no German,
+- (Resolvida em D13.) O PC tende a orientar atributos demográficos como efeitos (`job -> age` no German,
   `education -> sex` no Adult). Uma saída possível é proibir arestas que entram em
   atributos medidos antes do resto (conhecimento de fundo), mas isso é informação de
   especialista e precisa ser discutido à luz da proposta (detecção "sem especialista").
@@ -119,7 +195,7 @@ Categorias usadas em cada entrada:
   (`features_to_vary`) e só encarece contínuos, com peso `(1/MAD) × (1 + 2 × difficulty)`.
 - **D8. Versão 1 registrada como está:** O desempenho ruim no German Credit é um resultado
   e não será corrigido olhando a lista de referência (regra do `CLAUDE.md`).
-- **D9 (proposta, aguardando o grupo). Protocolo de ajuste:** Ajustar o detector numa base
+- **D9 (substituída por D11). Protocolo de ajuste:** Ajustar o detector numa base
   e testar na outra (por exemplo, desenvolver no Adult e testar no German Credit), e
   reportar a curva de precisão e recall em função do limiar, em vez de escolher um único
   limiar.
