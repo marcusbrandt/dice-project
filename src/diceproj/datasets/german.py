@@ -12,7 +12,9 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+from .base import Dataset, age_group
+
+ROOT = Path(__file__).resolve().parents[3]
 RAW_PATH = ROOT / "data" / "raw" / "german.csv"
 
 OUTCOME = "credit_risk"
@@ -79,11 +81,20 @@ def load_german_credit(path: Path | str = RAW_PATH) -> pd.DataFrame:
     return df
 
 
-def sex_group(personal_status_sex: pd.Series) -> pd.Series:
+def sex_group(df: pd.DataFrame) -> pd.Series:
     """Subgrupo de sexo derivado de `personal_status_sex` (usado na auditoria)."""
-    return personal_status_sex.str.startswith("female").map({True: "female", False: "male"})
+    return df["personal_status_sex"].str.startswith("female").map({True: "female", False: "male"})
 
 
-def age_group(age: pd.Series) -> pd.Series:
-    """Subgrupo de idade, com o corte de 25 anos usado na literatura de fairness."""
-    return (age < 25).map({True: "<25", False: ">=25"})
+DATASET = Dataset(
+    name="german",
+    load=load_german_credit,
+    features=FEATURES,
+    continuous=CONTINUOUS,
+    outcome=OUTCOME,
+    subgroups={
+        "sex": sex_group,
+        "age_group": lambda df: age_group(df["age"]),
+        "foreign_worker": lambda df: df["foreign_worker"],
+    },
+)

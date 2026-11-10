@@ -17,12 +17,12 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-from .data import CATEGORICAL, CONTINUOUS, FEATURES
+from .datasets import Dataset
 
 
-def compute_mads(train: pd.DataFrame) -> dict[str, float]:
+def compute_mads(train: pd.DataFrame, continuous: list[str]) -> dict[str, float]:
     mads = {}
-    for f in CONTINUOUS:
+    for f in continuous:
         col = train[f].astype(float)
         mad = float(np.median(np.abs(col - col.median())))
         mads[f] = mad if mad > 0 else 1.0
@@ -30,17 +30,17 @@ def compute_mads(train: pd.DataFrame) -> dict[str, float]:
 
 
 def _cont_dist(a: pd.Series, b: pd.Series, mads: dict) -> float:
-    return float(np.mean([abs(float(a[f]) - float(b[f])) / mads[f] for f in CONTINUOUS]))
+    return float(np.mean([abs(float(a[f]) - float(b[f])) / mads[f] for f in mads]))
 
 
-def _cat_dist(a: pd.Series, b: pd.Series) -> float:
-    return float(np.mean([a[f] != b[f] for f in CATEGORICAL]))
+def _cat_dist(a: pd.Series, b: pd.Series, ds: Dataset) -> float:
+    return float(np.mean([a[f] != b[f] for f in ds.categorical]))
 
 
-def _changed(a: pd.Series, b: pd.Series) -> list[str]:
+def _changed(a: pd.Series, b: pd.Series, ds: Dataset) -> list[str]:
     out = []
-    for f in FEATURES:
-        if f in CONTINUOUS:
+    for f in ds.features:
+        if f in ds.continuous:
             if abs(float(a[f]) - float(b[f])) > 1e-6:
                 out.append(f)
         elif a[f] != b[f]:
@@ -48,8 +48,8 @@ def _changed(a: pd.Series, b: pd.Series) -> list[str]:
     return out
 
 
-def is_actionable(query: pd.Series, cf: pd.Series, reference: dict) -> bool:
-    changed = set(_changed(query, cf))
+def is_actionable(query: pd.Series, cf: pd.Series, reference: dict, ds: Dataset) -> bool:
+    changed = set(_changed(query, cf, ds))
     if changed & set(reference["immutable"]):
         return False
     for f in reference.get("increase_only", []):
@@ -59,14 +59,14 @@ def is_actionable(query: pd.Series, cf: pd.Series, reference: dict) -> bool:
 
 
 def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
-                 mads: dict, reference: dict) -> dict:
+                 mads: dict, reference: dict, ds: Dataset) -> dict:
     """Métricas de um conjunto de contrafactuais de uma pessoa."""
     if cfs is None or len(cfs) == 0:
         return {"found": 0, "validity": 0.0, "n_unique_valid": 0,
                 "actionable_frac": 0.0, "has_actionable": 0}
 
-    cfs = cfs.drop_duplicates(subset=FEATURES).reset_index(drop=True)
-    preds = model.predict(cfs[FEATURES])
+    cfs = cfs.drop_duplicates(subset=ds.features).reset_index(drop=True)
+    preds = model.predict(cfs[ds.features])
     valid = cfs[preds == 1].reset_index(drop=True)
     n = len(valid)
     out = {"found": 1, "validity": n / k, "n_unique_valid": n}
@@ -76,20 +76,21 @@ def evaluate_one(query: pd.Series, cfs: pd.DataFrame | None, model, k: int,
 
     rows = [valid.iloc[i] for i in range(n)]
     out["proximity_cont"] = float(np.mean([_cont_dist(query, r, mads) for r in rows]))
-    out["proximity_cat"] = float(np.mean([_cat_dist(query, r) for r in rows]))
-    out["sparsity"] = float(np.mean([len(_changed(query, r)) for r in rows]))
+    out["proximity_cat"] = float(np.mean([_cat_dist(query, r, ds) for r in rows]))
+    out["sparsity"] = float(np.mean([len(_changed(query, r, ds)) for r in rows]))
 
     pairs = list(combinations(rows, 2))
     if pairs:
         out["diversity_cont"] = float(np.mean([_cont_dist(a, b, mads) for a, b in pairs]))
-        out["diversity_cat"] = float(np.mean([_cat_dist(a, b) for a, b in pairs]))
-        out["count_diversity"] = float(np.mean([len(_changed(a, b)) / len(FEATURES) for a, b in pairs]))
+        out["diversity_cat"] = float(np.mean([_cat_dist(a, b, ds) for a, b in pairs]))
+        out["count_diversity"] = float(np.mean([len(_changed(a, b, ds)) / len(ds.features)
+                                                for a, b in pairs]))
 
-    act = [is_actionable(query, r, reference) for r in rows]
+    act = [is_actionable(query, r, reference, ds) for r in rows]
     out["actionable_frac"] = float(np.mean(act))
     out["has_actionable"] = int(any(act))
 
-    changed_all = [f for r in rows for f in _changed(query, r)]
+    changed_all = [f for r in rows for f in _changed(query, r, ds)]
     out["changed_features"] = ";".join(sorted(set(changed_all)))
     return out
 

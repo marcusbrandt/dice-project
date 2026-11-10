@@ -16,15 +16,19 @@ a converte nos parâmetros públicos do DiCE (`features_to_vary`, `feature_weigh
 
 ```
 data/raw/german.csv         German Credit (Statlog, UCI), arquivo original
+data/raw/adult/             Adult (UCI), arquivos originais adult.data e adult.test
 src/diceproj/
-  data.py                   Leitura e decodificação dos códigos (A11, A12...) em rótulos
+  datasets/                 Uma descrição (`Dataset`) por base: german.py, adult.py
   model.py                  Rede neural pequena (1 camada oculta, 20 neurônios), como no artigo
   explain.py                Chamada ao DiCE; restrições entram só por `Constraints`
   metrics.py                Validade, proximidade, esparsidade, diversidade, acionabilidade
-  reference.py              Listas de referência de atributos imutáveis (padrão-ouro)
-  detector/                 Detector automático (semana 2, ainda não implementado)
-scripts/run_baseline.py     Semana 1: DiCE original vs. DiCE com restrições manuais
-results/baseline/           summary.json (versionado) e CSVs (regenerados pelo script)
+  reference.py              Listas de referência por base (padrão-ouro, só para avaliação)
+  detector/                 Detector automático (versão 1)
+scripts/run_baseline.py     DiCE original vs. DiCE com restrições manuais, por base
+scripts/score_features.py   Pontuações do detector e grafo do PC, por base
+results/baseline/<base>/    summary.json (versionado) e CSVs (regenerados pelo script)
+results/detector/<base>/    scores.json e graph_edges.json (versionados)
+CHANGELOG.md                Registro de mudanças, correções e decisões (D1, D2...)
 ```
 
 ## Como rodar
@@ -35,10 +39,12 @@ Python 3.10 a 3.12.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/run_baseline.py --n 100 --k 4 --method genetic
+python scripts/run_baseline.py --dataset german --n 100 --k 4   # cerca de 2 minutos
+python scripts/run_baseline.py --dataset adult --n 100 --k 4    # cerca de 6 minutos
+python scripts/score_features.py --dataset german               # detector, cerca de 1 minuto
 ```
 
-Leva cerca de 2 minutos num notebook comum. Não precisa de GPU. O resultado é
+Num notebook comum. Não precisa de GPU. O resultado é
 reprodutível: `explain.generate` fixa as sementes de `random` e `numpy` antes de cada
 cliente, porque o método `genetic` do DiCE não aceita semente.
 
@@ -55,9 +61,12 @@ cliente, porque o método `genetic` do DiCE não aceita semente.
   `feature_weights`, que é onde a pontuação contínua do detector vai entrar. O método
   `random` ignora `feature_weights`. O método `gradient` (o do artigo) exige PyTorch ou
   TensorFlow e pode ser adicionado depois, se o grupo quiser replicar o artigo à risca.
-- **Clientes avaliados:** Todos os 48 clientes do teste que o modelo nega, 4 contrafactuais cada.
+- **Clientes avaliados:** No German Credit, todos os 48 clientes do teste que o modelo nega.
+  No Adult, 100 dos 7.176 negados, sorteados com a semente. Quatro contrafactuais cada.
+- **Bases:** German Credit é a principal; Adult é a segunda, para verificar se o efeito do
+  detector se repete fora da base em que ele foi pensado (ver `CHANGELOG.md`, D5 e D10).
 
-## Resultado parcial: Baseline (semana 1)
+## Resultado parcial: Baseline (semana 1), German Credit
 
 | Métrica (média por cliente) | DiCE original | DiCE + restrições manuais |
 |---|---|---|
@@ -87,10 +96,39 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
 - O método genético altera muitos atributos (~8,6 de 20). Vale testar o pós-processamento de
   esparsidade do artigo ou o `proximity_weight` maior.
 
+## Baseline no Adult
+
+Modelo: Acurácia 0,85, AUC 0,90. Lista de referência provisória: `sex`, `race` e
+`native_country` imutáveis, `age` só aumenta.
+
+| Métrica (média por cliente) | DiCE original | DiCE + restrições manuais |
+|---|---|---|
+| Validade | 1,00 | 0,98 |
+| Proximidade contínua (dist./MAD, menor = melhor)* | 8,14 | 29,53 |
+| Proximidade categórica (fração alterada) | 0,42 | 0,36 |
+| Esparsidade (nº de atributos alterados, de 12) | 3,9 | 3,2 |
+| Diversidade contínua* | 10,53 | 23,17 |
+| Diversidade categórica | 0,24 | 0,22 |
+| **Contrafactuais acionáveis** | **57%** | 100% |
+| **Clientes com ao menos 1 saída acionável** | **77%** | 100% |
+
+Recurso acionável por subgrupo, no DiCE original: Não brancos 32% (n=19), brancos 88%
+(n=81); mulheres 78% (n=40), homens 77% (n=60); menores de 25 anos 89% (n=18), 25 anos ou
+mais 74% (n=82).
+
+\* `capital_gain` e `capital_loss` têm MAD zero (cerca de 92% de zeros), que vira 1. Uma
+mudança rara e grande nesses atributos domina a média, então esses números não são
+comparáveis com o German Credit. Ver pendência no `CHANGELOG.md`.
+
+**Leitura:** No Adult, o DiCE sem restrições é menos inviável que no German Credit, mas o
+viés aparece por raça: Para não brancos, a saída sugerida muitas vezes é mudar a raça.
+
 ## Próximos passos
 
-1. **Semana 2:** Implementar as três pontuações do detector (grafo causal com PC, R² condicional,
-   custo por percentil) em `src/diceproj/detector`.
+1. **Semana 2:** Versão 1 do detector feita (grafo causal com PC, R² condicional, custo por
+   percentil). Falta definir o protocolo de ajuste sem usar a lista de referência
+   (`CHANGELOG.md`, D9). Na versão 1, nenhum atributo é fixado no German Credit, e no Adult
+   ele acerta 1 de 3 atributos da lista provisória.
 2. **Semana 3:** Preencher a lista do C-DiCE em `reference.py` e medir precisão e recall do detector.
 3. **Semana 4:** Terceira condição, `detector`, em `run_baseline.py`, e comparação das três.
 4. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).

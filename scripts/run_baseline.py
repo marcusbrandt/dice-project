@@ -1,4 +1,4 @@
-"""Semana 1: Baseline do DiCE no German Credit.
+"""Semana 1: Baseline do DiCE (German Credit e Adult).
 
 Treina o modelo, escolhe clientes negados do conjunto de teste e gera
 contrafactuais em duas condições:
@@ -8,7 +8,8 @@ contrafactuais em duas condições:
   Serve de teto de comparação para o detector automático (semana 4).
 
 Uso:
-    python scripts/run_baseline.py --n 50 --k 4 --method genetic
+    python scripts/run_baseline.py --dataset german --n 100 --k 4
+    python scripts/run_baseline.py --dataset adult --n 100 --k 4
 """
 
 from __future__ import annotations
@@ -24,18 +25,18 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from diceproj.data import FEATURES, age_group, load_german_credit, sex_group  # noqa: E402
+from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
 from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
 
-def conditions(reference: dict) -> dict[str, Constraints]:
+def conditions(reference: dict, ds: Dataset) -> dict[str, Constraints]:
     return {
         "original": Constraints(),
         "manual": Constraints(
-            features_to_vary=[f for f in FEATURES if f not in reference["immutable"]],
+            features_to_vary=[f for f in ds.features if f not in reference["immutable"]],
             increase_only=list(reference.get("increase_only", [])),
         ),
     }
@@ -43,44 +44,51 @@ def conditions(reference: dict) -> dict[str, Constraints]:
 
 def main() -> None:
     p = argparse.ArgumentParser()
+    p.add_argument("--dataset", default="german", choices=list(DATASETS))
     p.add_argument("--n", type=int, default=50, help="número de clientes negados")
     p.add_argument("--k", type=int, default=4, help="contrafactuais por cliente")
     p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"])
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--reference", default="provisional", choices=list(REFERENCES))
-    p.add_argument("--out", default=str(ROOT / "results" / "baseline"))
+    p.add_argument("--reference", default="provisional", help="lista em reference.py")
+    p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
     args = p.parse_args()
 
-    out = Path(args.out)
+    ds = get_dataset(args.dataset)
+    if args.reference not in REFERENCES[ds.name]:
+        p.error(f"--reference para {ds.name}: {list(REFERENCES[ds.name])}")
+    out = Path(args.out) if args.out else ROOT / "results" / "baseline" / ds.name
     out.mkdir(parents=True, exist_ok=True)
-    reference = REFERENCES[args.reference]
+    reference = REFERENCES[ds.name][args.reference]
 
-    df = load_german_credit()
-    split = split_data(df, seed=args.seed)
-    model, model_report = train_model(split, seed=args.seed)
-    print("Modelo:", model_report)
+    df = ds.load()
+    split = split_data(df, ds.outcome, seed=args.seed)
+    model, model_report = train_model(split, ds, seed=args.seed)
+    print(f"Base: {ds.name} ({len(df)} linhas). Modelo:", model_report)
 
-    denied = split.test[model.predict(split.test[FEATURES]) == 0]
+    denied = split.test[model.predict(split.test[ds.features]) == 0]
     queries = denied.sample(n=min(args.n, len(denied)), random_state=args.seed).reset_index(drop=True)
     print(f"Clientes negados avaliados: {len(queries)} de {len(denied)}")
 
-    mads = compute_mads(split.train)
-    explainer = build_explainer(split.train, model, method=args.method)
+    groups = pd.DataFrame({g: fn(queries).to_numpy() for g, fn in ds.subgroups.items()})
+    mads = compute_mads(split.train, ds.continuous)
+    explainer = build_explainer(split.train, model, ds, method=args.method)
 
-    summary = {"config": vars(args), "model": model_report, "reference": reference, "conditions": {}}
-    for name, cons in conditions(reference).items():
+    # Caminho relativo à raiz, para o summary.json não depender da máquina.
+    config = {**vars(args), "dataset": ds.name, "out": str(out.resolve().relative_to(ROOT))
+              if out.resolve().is_relative_to(ROOT) else str(out)}
+    summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
+    for name, cons in conditions(reference, ds).items():
         print(f"\n== Condição: {name} ==")
         t0 = time.time()
-        cf_sets = generate(explainer, queries, cons, total_cfs=args.k, seed=args.seed, train=split.train)
+        cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
+                           seed=args.seed, train=split.train)
         elapsed = time.time() - t0
 
         rows, all_cfs = [], []
         for i, cfs in enumerate(cf_sets):
             q = queries.iloc[i]
-            m = evaluate_one(q, cfs, model, args.k, mads, reference)
-            m.update(person=i, sex=sex_group(pd.Series([q["personal_status_sex"]]))[0],
-                     age_group=age_group(pd.Series([q["age"]]))[0],
-                     foreign_worker=q["foreign_worker"])
+            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds)
+            m.update(person=i, **groups.iloc[i].to_dict())
             rows.append(m)
             if cfs is not None:
                 all_cfs.append(cfs.assign(person=i))
@@ -95,7 +103,7 @@ def main() -> None:
         agg["seconds"] = round(elapsed, 1)
         agg["recourse_by_subgroup"] = {
             g: per_person.groupby(g)["has_actionable"].agg(["mean", "count"]).round(3).to_dict("index")
-            for g in ["sex", "age_group", "foreign_worker"]
+            for g in ds.subgroups
         }
         if "changed_features" in per_person:
             changed = per_person["changed_features"].dropna().str.split(";").explode()

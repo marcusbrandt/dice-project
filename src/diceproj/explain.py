@@ -19,7 +19,7 @@ import dice_ml
 import numpy as np
 import pandas as pd
 
-from .data import CONTINUOUS, FEATURES, OUTCOME
+from .datasets import Dataset
 
 
 @dataclass
@@ -39,8 +39,9 @@ class Constraints:
     _max: dict = field(default_factory=dict, repr=False)
 
 
-def build_explainer(train: pd.DataFrame, model, method: str = "genetic") -> dice_ml.Dice:
-    data = dice_ml.Data(dataframe=train, continuous_features=CONTINUOUS, outcome_name=OUTCOME)
+def build_explainer(train: pd.DataFrame, model, ds: Dataset, method: str = "genetic") -> dice_ml.Dice:
+    data = dice_ml.Data(dataframe=train[ds.features + [ds.outcome]],
+                        continuous_features=ds.continuous, outcome_name=ds.outcome)
     wrapped = dice_ml.Model(model=model, backend="sklearn")
     return dice_ml.Dice(data, wrapped, method=method)
 
@@ -49,6 +50,7 @@ def generate(
     explainer: dice_ml.Dice,
     queries: pd.DataFrame,
     constraints: Constraints,
+    features: list[str],
     total_cfs: int = 4,
     seed: int = 42,
     train: pd.DataFrame | None = None,
@@ -62,13 +64,13 @@ def generate(
         constraints._max = {f: train[f].max() for f in constraints.increase_only}
 
     results = []
-    for _, row in queries[FEATURES].iterrows():
+    for _, row in queries[features].iterrows():
         # O método genetic usa `np.random` e `random` sem aceitar semente. Fixar as
         # duas antes de cada cliente torna o resultado reprodutível e independente
         # da ordem dos clientes e das condições.
         random.seed(seed)
         np.random.seed(seed)
-        q = row.to_frame().T.astype(queries[FEATURES].dtypes.to_dict())
+        q = row.to_frame().T.astype(queries[features].dtypes.to_dict())
         kwargs = dict(
             total_CFs=total_cfs,
             desired_class="opposite",

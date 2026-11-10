@@ -11,7 +11,8 @@ Pontuações:
 2. `r2` (previsibilidade condicional): R² com validação cruzada de um modelo que
    prevê o atributo a partir dos demais. Para categóricos, o análogo é o
    pseudo-R² de McFadden (1 - log-loss do modelo / log-loss da distribuição
-   marginal). Alto = o atributo está "amarrado" aos outros.
+   marginal). Alto = o atributo está "amarrado" aos outros. Em bases grandes,
+   usa uma amostra de até 10 mil linhas.
 3. `percentile_cost` (Ustun et al., 2019): Deslocamento médio no percentil da
    distribuição ao mover o atributo um passo (1 MAD, ou 1 unidade se a MAD for
    zero) para cima. Para categóricos: 1 - frequência da categoria alternativa
@@ -103,7 +104,14 @@ def causal_scores(graph: np.ndarray) -> pd.DataFrame:
 # ------------------------------------------------------------ 2. previsibilidade
 
 def predictability(train: pd.DataFrame, continuous: list[str], seed: int = 42,
-                   folds: int = 5) -> pd.Series:
+                   folds: int = 5, max_rows: int = 10_000) -> pd.Series:
+    """R² (ou pseudo-R²) com validação cruzada.
+
+    Usa no máximo `max_rows` linhas (amostra fixa pela semente), porque a
+    floresta é a etapa lenta em bases grandes como o Adult.
+    """
+    if len(train) > max_rows:
+        train = train.sample(n=max_rows, random_state=seed)
     out = {}
     cv = KFold(folds, shuffle=True, random_state=seed)
     for f in train.columns:

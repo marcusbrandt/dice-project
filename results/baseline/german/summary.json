@@ -1,11 +1,12 @@
 {
   "config": {
+    "dataset": "german",
     "n": 100,
     "k": 4,
     "method": "genetic",
     "seed": 42,
     "reference": "provisional",
-    "out": "/home/brandt/dice-project/results/baseline"
+    "out": "results/baseline/german"
   },
   "model": {
     "accuracy": 0.71,
@@ -36,7 +37,7 @@
       "count_diversity": 0.4516,
       "actionable_frac": 0.1823,
       "has_actionable": 0.4583,
-      "seconds": 27.6,
+      "seconds": 39.6,
       "recourse_by_subgroup": {
         "sex": {
           "female": {
@@ -99,7 +100,7 @@
       "count_diversity": 0.3813,
       "actionable_frac": 1.0,
       "has_actionable": 1.0,
-      "seconds": 26.8,
+      "seconds": 39.2,
       "recourse_by_subgroup": {
         "sex": {
           "female": {

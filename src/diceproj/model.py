@@ -20,7 +20,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from .data import CATEGORICAL, CONTINUOUS, FEATURES, OUTCOME
+from .datasets import Dataset
 
 
 @dataclass
@@ -29,19 +29,20 @@ class Split:
     test: pd.DataFrame
 
 
-def split_data(df: pd.DataFrame, test_size: float = 0.2, seed: int = 42) -> Split:
-    train, test = train_test_split(df, test_size=test_size, stratify=df[OUTCOME], random_state=seed)
+def split_data(df: pd.DataFrame, outcome: str, test_size: float = 0.2, seed: int = 42) -> Split:
+    train, test = train_test_split(df, test_size=test_size, stratify=df[outcome], random_state=seed)
     return Split(train.reset_index(drop=True), test.reset_index(drop=True))
 
 
-def build_model(hidden: tuple[int, ...] = (20,), seed: int = 42) -> Pipeline:
+def build_model(ds: Dataset, hidden: tuple[int, ...] = (20,), seed: int = 42) -> Pipeline:
     pre = ColumnTransformer([
-        ("num", StandardScaler(), CONTINUOUS),
-        ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+        ("num", StandardScaler(), ds.continuous),
+        ("cat", OneHotEncoder(handle_unknown="ignore"), ds.categorical),
     ])
     mlp = MLPClassifier(
         hidden_layer_sizes=hidden,
-        # alpha=1.0 foi escolhido por validação cruzada (AUC ~0,77). Com 800
+        # alpha=1.0 foi escolhido por validação cruzada no German Credit (AUC ~0,77)
+        # e é mantido nas outras bases (mesmo modelo para todas). Com 800
         # exemplos de treino, regularização forte evita sobreajuste, e o
         # early stopping piorava muito o modelo (AUC ~0,56).
         alpha=1.0,
@@ -51,10 +52,10 @@ def build_model(hidden: tuple[int, ...] = (20,), seed: int = 42) -> Pipeline:
     return Pipeline([("pre", pre), ("clf", mlp)])
 
 
-def train_model(split: Split, seed: int = 42) -> tuple[Pipeline, dict]:
-    model = build_model(seed=seed)
-    model.fit(split.train[FEATURES], split.train[OUTCOME])
-    X, y = split.test[FEATURES], split.test[OUTCOME]
+def train_model(split: Split, ds: Dataset, seed: int = 42) -> tuple[Pipeline, dict]:
+    model = build_model(ds, seed=seed)
+    model.fit(split.train[ds.features], split.train[ds.outcome])
+    X, y = split.test[ds.features], split.test[ds.outcome]
     proba = model.predict_proba(X)[:, 1]
     pred = (proba >= 0.5).astype(int)
     report = {
