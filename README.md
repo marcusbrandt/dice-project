@@ -66,25 +66,49 @@ cliente, porque o método `genetic` do DiCE não aceita semente.
 - **Bases:** German Credit é a principal; Adult é a segunda, para verificar se o efeito do
   detector se repete fora da base em que ele foi pensado (ver `CHANGELOG.md`, D5 e D10).
 
-## Resultado parcial: Baseline (semana 1), German Credit
+## Padrão-ouro: Painel de listas publicadas
 
-| Métrica (média por cliente) | DiCE original | DiCE + restrições manuais |
+A acionabilidade e o detector são avaliados contra listas publicadas de restrições,
+cada uma conferida no PDF (fonte e página em `src/diceproj/reference.py`), e contra o
+**consenso**: Os atributos marcados por pelo menos metade das listas (D15 e D16 no
+`CHANGELOG.md`).
+
+| Base | Lista | Imutáveis | Só aumenta |
+|---|---|---|---|
+| German | C-DiCE (Afrabandpey e Spranger, 2022) | – | age |
+| German | CE-OCL (Maragno, Röber e Birbil, 2022) | foreign_worker, personal_status_sex, purpose | age, residence_since |
+| German | Ensemble (Stępka, Lango e Stefanowski, 2024) | foreign_worker | – |
+| German | ElliCE (Turbal, Voitsitska e Semenova, 2026) | age, personal_status_sex, foreign_worker | – |
+| German | **Consenso** | **foreign_worker, personal_status_sex** | **age** |
+| Adult | C-DiCE | – | age, education |
+| Adult | CARLA (Pawelczyk et al., 2021) | age, sex, race | – |
+| Adult | Ensemble (Stępka et al., 2024) | race, sex, native_country | – |
+| Adult | MCCE (Redelmeier et al., 2021) | age, sex | – |
+| Adult | **Consenso** | **age, race, sex** | – |
+
+As listas divergem bastante, e isso é um resultado em si: Conforme a lista, a fração de
+contrafactuais acionáveis do DiCE original no German Credit vai de 3% a 93%.
+
+## Resultado parcial: German Credit (base de teste do detector)
+
+| Métrica (média por cliente) | DiCE original | DiCE + restrições manuais (consenso) |
 |---|---|---|
 | Validade | 1,00 | 1,00 |
 | Proximidade contínua (dist./MAD, menor = melhor) | 0,86 | 0,65 |
 | Proximidade categórica (fração alterada) | 0,43 | 0,40 |
-| Esparsidade (nº de atributos alterados) | 8,6 | 7,6 |
+| Esparsidade (nº de atributos alterados, de 20) | 8,6 | 7,6 |
 | Diversidade contínua | 0,80 | 0,62 |
 | Diversidade categórica | 0,47 | 0,40 |
-| **Contrafactuais acionáveis** (lista provisória) | **18%** | 100% |
-| **Clientes com ao menos 1 saída acionável** (provisória) | **46%** | 100% |
-| Contrafactuais acionáveis (lista do C-DiCE) | 35% | 100% |
-| Clientes com ao menos 1 saída acionável (C-DiCE) | 71% | 100% |
+| **Contrafactuais acionáveis** (consenso) | **18%** | 100% |
+| **Clientes com ao menos 1 saída acionável** (consenso) | **46%** | 100% |
+
+Acionabilidade do DiCE original contra cada lista (contrafactuais / clientes): C-DiCE
+35% / 71%; CE-OCL 5% / 12%; Ensemble 93% / 100%; ElliCE 3% / 10%.
 
 O German Credit é a base de teste do detector (`CHANGELOG.md`, D11): As condições do
 detector só serão rodadas nele uma vez, com o detector congelado.
 
-Recurso acionável por subgrupo, no DiCE original: mulheres 53% (n=15), homens 42% (n=33);
+Recurso acionável por subgrupo, no DiCE original: Mulheres 53% (n=15), homens 42% (n=33);
 menores de 25 anos 89% (n=9), 25 anos ou mais 36% (n=39).
 
 **Leitura:** Sem restrições, o DiCE sugere mudar `personal_status_sex` para 75% dos clientes
@@ -93,9 +117,6 @@ e altera a idade de todos, às vezes para menos. Só 18% dos contrafactuais seri
 de comparação: O objetivo é o detector chegar perto dela sem lista escrita à mão.
 
 **Ressalvas:**
-- A lista do C-DiCE não tem atributos imutáveis, só "idade só aumenta" (D14 no
-  `CHANGELOG.md`). Por isso a lista provisória continua sendo a principal até o grupo
-  decidir o padrão-ouro.
 - Os subgrupos são pequenos (48 clientes). Para o relatório final, rodar com várias sementes
   ou validação cruzada.
 - Todos os 48 negados são trabalhadores estrangeiros (96% da base é), então esse subgrupo não
@@ -105,61 +126,75 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
 
 ## Adult (base de desenvolvimento do detector)
 
-Modelo: Acurácia 0,85, AUC 0,90. Lista de referência provisória: `sex`, `race` e
-`native_country` imutáveis, `age` só aumenta. Condições do detector (limiar 0,7):
-`detector` fixa `sex` e `relationship`; `detector_bk` (com conhecimento de fundo no PC)
-fixa `native_country`.
+Modelo: Acurácia 0,85, AUC 0,90. Consenso: `age`, `race` e `sex` imutáveis. Condições do
+detector (limiar 0,7): `detector` fixa `sex` e `relationship`; `detector_bk` (com
+conhecimento de fundo no PC) fixa `native_country`.
 
-| Métrica (média por cliente) | Original | Manual | Detector | Detector + fundo |
+| Métrica (média por cliente) | Original | Manual (consenso) | Detector | Detector + fundo |
 |---|---|---|---|---|
 | Validade | 1,00 | 0,98 | 0,88 | 0,99 |
-| Proximidade contínua (dist./MAD)* | 8,14 | 29,53 | 3.258 | 33,14 |
-| Proximidade contínua (MAD zero → desvio padrão) | 0,16 | 0,14 | 0,88 | 0,18 |
-| Proximidade categórica (fração alterada) | 0,42 | 0,36 | 0,39 | 0,41 |
+| Proximidade contínua (dist./MAD)* | 8,14 | 6,63 | 3.258 | 33,14 |
+| Proximidade contínua (MAD zero → desvio padrão) | 0,16 | 0,15 | 0,88 | 0,18 |
+| Proximidade categórica (fração alterada) | 0,42 | 0,38 | 0,39 | 0,41 |
 | Esparsidade (nº de atributos alterados, de 12) | 3,9 | 3,2 | 4,2 | 3,8 |
 | Diversidade contínua (MAD zero → desvio padrão) | 0,13 | 0,09 | 0,39 | 0,16 |
 | Diversidade categórica | 0,24 | 0,22 | 0,27 | 0,24 |
-| **Contrafactuais acionáveis** (provisória) | **57%** | 100% | 48% | 61% |
-| **Clientes com ao menos 1 saída acionável** (provisória) | **77%** | 100% | 60% | 81% |
-| Contrafactuais acionáveis (C-DiCE) | 83% | 96% | 71% | 82% |
-| Clientes com ao menos 1 saída acionável (C-DiCE) | 96% | 99% | 84% | 96% |
-| Tempo (s) | 104 | 306 | 919 | 179 |
+| **Contrafactuais acionáveis** (consenso) | **46%** | 100% | 41% | 44% |
+| **Clientes com ao menos 1 saída acionável** (consenso) | **63%** | 100% | 50% | 61% |
+| Tempo (s) | 111 | 294 | 935 | 176 |
 
-Recurso acionável (lista provisória) por raça: Não brancos 32% (original), 100% (manual),
-11% (detector) e 32% (detector + fundo), com n=19; brancos 88%, 100%, 72% e 93%, com
-n=81. Por sexo, no original: Mulheres 78% (n=40), homens 77% (n=60).
+Clientes com saída acionável (consenso) por subgrupo, original / detector / detector +
+fundo: Não brancos (n=19) 32% / 16% / 26%; brancos (n=81) 70% / 58% / 69%; mulheres
+(n=40) 45% / 28% / 45%; homens (n=60) 75% / 65% / 72%; menores de 25 anos (n=18) 28% /
+17% / 28%. Na condição manual, todos têm 100%.
+
+Detector como ranking (precisão média contra o consenso; ordem aleatória = 0,25): v1
+`directed` 0,26; v2 `skeleton` **0,70**; `background` 0,53.
 
 \* `capital_gain` e `capital_loss` têm MAD zero (cerca de 92% de zeros), que vira 1. Uma
 mudança rara e grande nesses atributos domina a média. A linha com desvio padrão é a
 métrica secundária (D12 no `CHANGELOG.md`).
 
 **Leitura:**
-- **Original:** Sem restrições, o DiCE é menos inviável que no German Credit, mas o viés
-  aparece por raça: Para não brancos, a saída sugerida muitas vezes é mudar a raça.
-- **Detector:** A versão 2 **piora** o resultado em relação ao original. Ela fixa
-  `relationship` (mutável na referência), que é a principal alavanca do DiCE no Adult, e
-  encarece `age` e `hours_per_week`. O DiCE passa a sugerir saltos grandes em
-  `capital_gain` (25% dos contrafactuais, contra 4% no original). Ela não fixa `race` nem
-  impõe "idade só aumenta", então não protege os não brancos. A boa ordenação (precisão
-  média de 0,63, contra 0,33 do aleatório) não se traduz em restrições boas no limiar 0,7.
+- **Original:** O viés aparece por raça, por sexo e por idade. Para não brancos, mulheres e
+  jovens, a saída sugerida muitas vezes é mudar justamente o atributo protegido.
+- **Detector:** A versão 2 ordena bem os atributos, mas como restrição **piora** o
+  resultado em relação ao original. Ela fixa `relationship` (mutável em todas as listas),
+  que é a principal alavanca do DiCE no Adult, e encarece `age` e `hours_per_week`. Com
+  isso, o DiCE passa a sugerir saltos grandes em `capital_gain` (25% dos contrafactuais,
+  contra 4% no original). Ela também não fixa `race` nem `age`.
 - **Detector + fundo:** Fica perto do original, porque só fixa `native_country`.
 
 ## Próximos passos
 
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
-   para teste), lista do C-DiCE, avaliação do detector (`scripts/run_detector.py`) e
-   condições `detector` e `detector_bk` no baseline.
-2. **Decidir o padrão-ouro** (D14 no `CHANGELOG.md`): O C-DiCE não tem imutáveis.
-3. **Melhorar o detector no Adult:** Escolher o limiar pela curva de precisão e recall,
+   para teste), painel de listas publicadas com consenso, avaliação do detector
+   (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
+2. **Melhorar o detector no Adult:** Escolher o limiar pela curva de precisão e recall,
    gerar "só aumenta" (a parte de `permitted_range` da proposta, ainda não implementada)
    e rever o peso dos contínuos.
-4. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
-4. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
+3. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
+4. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
+5. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
 
 ## Referências
 
 - Mothilal, Sharma e Tan (2020). Explaining Machine Learning Classifiers through Diverse
   Counterfactual Explanations. FAT* 2020.
-- C-DiCE: Feasible and Desirable Counterfactual Generation. https://arxiv.org/abs/2210.05993
+- Afrabandpey e Spranger (2022). Feasible and Desirable Counterfactual Generation by
+  Preserving Human Defined Constraints (C-DiCE). https://arxiv.org/abs/2210.05993
+- Maragno, Röber e Birbil (2022). Counterfactual Explanations Using Optimization With
+  Constraint Learning. OPT2022. https://arxiv.org/abs/2209.10997
+- Stępka, Lango e Stefanowski (2024). A multi-criteria approach for selecting an
+  explanation from the set of counterfactuals produced by an ensemble of explainers.
+  https://arxiv.org/abs/2403.13940
+- Turbal, Voitsitska e Semenova (2026). ElliCE: Efficient and Provably Robust Algorithmic
+  Recourse via the Rashomon Sets. https://arxiv.org/abs/2602.07674
+- Pawelczyk et al. (2021). CARLA: A Python Library to Benchmark Algorithmic Recourse and
+  Counterfactual Explanation Algorithms. NeurIPS Datasets and Benchmarks.
+  https://arxiv.org/abs/2108.00783
+- Redelmeier, Jullum, Aas e Løland (2021). MCCE: Monte Carlo sampling of valid and
+  realistic counterfactual explanations for tabular data. https://arxiv.org/abs/2111.09790
 - Ustun, Spangher e Liu (2019). Actionable Recourse in Linear Classification. FAT* 2019.
 - Dados: Hofmann, H. (1994). Statlog (German Credit Data). UCI Machine Learning Repository, CC BY 4.0.
+- Dados: Becker, B. e Kohavi, R. (1996). Adult. UCI Machine Learning Repository, CC BY 4.0.

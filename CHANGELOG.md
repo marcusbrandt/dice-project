@@ -15,11 +15,66 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Padrão-ouro da validação (D14, aguardando o grupo):** A lista do C-DiCE não tem
-  atributos imutáveis, então não serve sozinha para validar um detector de imutabilidade.
+- **Padrão-ouro (D15):** Montar o painel de listas publicadas (German Credit e Adult),
+  cada uma conferida no PDF.
 - **Avaliação final no German Credit:** Só depois de congelar o detector (D11), com
   `--final`.
 - **Lista provisória do Adult:** Ainda precisa ser conferida em um artigo (D6).
+
+## 2026-11-10: Padrão-ouro com painel de listas publicadas
+
+**Adicionado**
+- Painel de listas em `reference.py`, cada uma conferida no PDF (versão do arXiv,
+  página e trecho literal no comentário):
+  - German Credit: C-DiCE; CE-OCL (Maragno, Röber e Birbil, 2022, tabela 4, p. 15);
+    Ensemble (Stępka, Lango e Stefanowski, 2024, tabela 2, p. 8); ElliCE (Turbal,
+    Voitsitska e Semenova, 2026, apêndice B.7.1, p. 26).
+  - Adult: C-DiCE; CARLA (Pawelczyk et al., 2021, tabela 3, p. 8); Ensemble (Stępka
+    et al., 2024, tabela 2, p. 8); MCCE (Redelmeier et al., 2021, p. 10).
+- Lista `consensus` por base, calculada pela função `consensus`.
+
+**Alterado**
+- `run_baseline.py` usa `consensus` como lista padrão (`--reference`). A acionabilidade
+  é medida também contra cada lista do painel.
+
+**Resultados**
+- German Credit, consenso: `personal_status_sex` e `foreign_worker` imutáveis e `age` só
+  aumenta. É idêntico à lista provisória que o grupo tinha escrito, então os números
+  principais do German Credit não mudam.
+- Adult, consenso: `age`, `race` e `sex` imutáveis. Difere da provisória, em que
+  `native_country` era imutável e `age` só aumentava.
+- Acionabilidade do DiCE original no German Credit, conforme a lista (contrafactuais /
+  clientes): Consenso 18% / 46%; C-DiCE 35% / 71%; CE-OCL 5% / 12%; Ensemble 93% / 100%;
+  ElliCE 3% / 10%. A divergência entre listas muda o resultado de 3% a 93%.
+- Adult com o consenso (todas as condições rodadas de novo, 28 minutos): Original 46% /
+  63%, manual 100% / 100%, detector 41% / 50%, detector + fundo 44% / 61%. Com a idade
+  imutável, aparece viés também por sexo (mulheres 45%, homens 75%) e idade (menores de
+  25 anos, 28%).
+- Detector no Adult, precisão média contra o consenso (aleatório 0,25): `skeleton` 0,70,
+  `background` 0,53, `directed` 0,26. O `skeleton` fica à frente do `background` no
+  consenso, e o `background` só ganha nas listas que incluem `native_country`.
+
+**Decisões**
+- **D16. Regra do consenso:** Entra um atributo marcado (imutável ou "só aumenta") por pelo
+  menos metade das listas publicadas. O tipo é o da maioria das listas que o marcam; no
+  empate, "só aumenta". A lista `provisional` do grupo não vota.
+- **D17. Ressalvas registradas, sem tirar listas do painel:** O ElliCE fixa os atributos
+  num exemplo ilustrativo ("other features of choice"). O MCCE segue o código do CARLA e
+  não é independente dele. O C-DiCE só julgou 8 atributos por base. O CARLA binariza os
+  categóricos do Adult. Essas ressalvas vão para o relatório. Tirar listas agora, depois
+  de ver o resultado do consenso, seria escolher o gabarito.
+- **Achado para o relatório:** As listas divergem bastante. No German Credit, o CE-OCL
+  fixa até `purpose` (finalidade do crédito), e o C-DiCE não fixa nada. No Adult, a
+  idade é imutável para três listas e "só aumenta" para o C-DiCE.
+
+**Decisões (decisão sobre o padrão-ouro)**
+- **D15 (decide D14). Painel de listas publicadas:** O padrão-ouro passa a ser um painel
+  com várias listas de restrições publicadas para o German Credit e o Adult, cada uma
+  conferida no PDF e registrada em `reference.py` com fonte e página. O detector é
+  avaliado contra cada lista e contra o consenso, e a divergência entre listas vira
+  resultado. O C-DiCE é uma das listas. Uma lista do próprio grupo (cada membro marca os
+  atributos separadamente, com medida de concordância) pode entrar depois, como
+  complemento, informando no relatório que o grupo já tinha visto a saída do detector.
 
 ## 2026-11-10: Protocolo de validação, detector v2 e lista do C-DiCE
 
@@ -78,7 +133,7 @@ Categorias usadas em cada entrada:
   personal_status_sex, foreign_worker) e mede quanto o conhecimento de especialista
   acrescenta. *Transparência:* A troca para `skeleton` foi motivada pelas orientações
   erradas de atributos demográficos que vimos, não pela precisão contra a lista.
-- **D14 (aguardando o grupo). Padrão-ouro:** A proposta previa usar o C-DiCE como
+- **D14 (decidida em D15). Padrão-ouro:** A proposta previa usar o C-DiCE como
   padrão-ouro de imutabilidade, mas o artigo não lista nenhum atributo imutável, só
   "só aumenta" (`age`; `education` no Adult) e restrições entre pares (`job -> age`,
   `employment_since -> age`, `education -> age`), que não cabem nos parâmetros do DiCE.
@@ -90,7 +145,7 @@ Categorias usadas em cada entrada:
   de discutir a divergência entre listas.
 
 **Pendências**
-- Decidir o padrão-ouro (D14).
+- ~~Decidir o padrão-ouro (D14).~~ Decidido em D15.
 - Melhorar o detector no Adult (permitido por D11): Escolher o limiar pela curva, gerar
   "só aumenta" (a parte de `permitted_range` da proposta, que ainda não existe) e rever
   o peso `1 + 2 × difficulty` nos contínuos, que empurra o DiCE para `capital_gain`.

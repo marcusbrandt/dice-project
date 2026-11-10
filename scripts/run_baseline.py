@@ -74,7 +74,7 @@ def main() -> None:
     p.add_argument("--k", type=int, default=4, help="contrafactuais por cliente")
     p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"])
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--reference", default="provisional", help="lista em reference.py")
+    p.add_argument("--reference", default="consensus", help="lista em reference.py (D15)")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
     p.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS, choices=ALL_CONDITIONS)
     p.add_argument("--threshold", type=float, default=0.7, help="limiar do detector")

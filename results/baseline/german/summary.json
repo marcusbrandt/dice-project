@@ -5,7 +5,7 @@
     "k": 4,
     "method": "genetic",
     "seed": 42,
-    "reference": "provisional",
+    "reference": "consensus",
     "out": "results/baseline/german",
     "conditions": [
       "original",
@@ -22,14 +22,21 @@
     "n_denied_test": 48
   },
   "reference": {
-    "name": "provisional",
+    "name": "consensus",
     "immutable": [
-      "personal_status_sex",
-      "foreign_worker"
+      "foreign_worker",
+      "personal_status_sex"
     ],
     "increase_only": [
       "age"
-    ]
+    ],
+    "sources": [
+      "c_dice",
+      "ce_ocl",
+      "ensemble",
+      "ellice"
+    ],
+    "min_frac": 0.5
   },
   "conditions": {
     "original": {
@@ -47,7 +54,15 @@
       "has_actionable": 0.4583,
       "actionable_frac_c_dice": 0.3542,
       "has_actionable_c_dice": 0.7083,
-      "seconds": 27.5,
+      "actionable_frac_ce_ocl": 0.0469,
+      "has_actionable_ce_ocl": 0.125,
+      "actionable_frac_ensemble": 0.9323,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.026,
+      "has_actionable_ellice": 0.1042,
+      "actionable_frac_provisional": 0.1823,
+      "has_actionable_provisional": 0.4583,
+      "seconds": 33.5,
       "constraints": {
         "fixed": [],
         "increase_only": []
@@ -118,7 +133,15 @@
       "has_actionable": 1.0,
       "actionable_frac_c_dice": 1.0,
       "has_actionable_c_dice": 1.0,
-      "seconds": 27.1,
+      "actionable_frac_ce_ocl": 0.1979,
+      "has_actionable_ce_ocl": 0.5,
+      "actionable_frac_ensemble": 1.0,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.8073,
+      "has_actionable_ellice": 0.9792,
+      "actionable_frac_provisional": 1.0,
+      "has_actionable_provisional": 1.0,
+      "seconds": 31.4,
       "constraints": {
         "fixed": [
           "personal_status_sex",
