@@ -3,30 +3,187 @@
 Ideia: Calcular, só a partir dos dados, uma pontuação de dificuldade por atributo
 e transformá-la nos parâmetros do DiCE (`explain.Constraints`).
 
-Pontuações previstas:
-1. Grafo causal (algoritmo PC): Atributos sem pais e com muitos descendentes
-   tendem a ser exógenos e difíceis de mudar.
-2. Previsibilidade condicional: R² de um regressor que prevê o atributo a partir
-   dos demais. Alto = o atributo está "amarrado" aos outros.
-3. Custo por percentil (Ustun et al., 2019): Esforço de mover o atributo,
-   medido pelo deslocamento na distribuição.
+Pontuações:
+1. `causal` (grafo causal, algoritmo PC): Média de "exogeneidade" (fração das
+   arestas que saem do atributo, em vez de entrar) e da fração de atributos que
+   são seus descendentes. Atributos sem pais e com muitos descendentes tendem a
+   ser exógenos e difíceis de mudar sem efeitos colaterais.
+2. `r2` (previsibilidade condicional): R² com validação cruzada de um modelo que
+   prevê o atributo a partir dos demais. Para categóricos, o análogo é o
+   pseudo-R² de McFadden (1 - log-loss do modelo / log-loss da distribuição
+   marginal). Alto = o atributo está "amarrado" aos outros.
+3. `percentile_cost` (Ustun et al., 2019): Deslocamento médio no percentil da
+   distribuição ao mover o atributo um passo (1 MAD, ou 1 unidade se a MAD for
+   zero) para cima. Para categóricos: 1 - frequência da categoria alternativa
+   mais comum (mudar para uma categoria rara custa mais).
 
-Saída esperada de `score_features`: DataFrame com uma linha por atributo e
-colunas `causal`, `r2`, `percentile_cost` e `difficulty` (combinada, de 0 a 1).
-Depois, `to_constraints` aplica o limiar: Acima dele o atributo fica fixo,
-abaixo ele recebe peso proporcional à dificuldade.
+As três pontuações têm escalas diferentes, então `difficulty` é a média dos
+postos normalizados (0 a 1) de cada uma entre os atributos.
+
+O detector não usa a variável de saída nem as listas de `reference.py`.
+
+Limitação do DiCE (`genetic`): A perda de proximidade só usa os pesos dos
+atributos contínuos. Por isso, um categórico difícil só pode ser tratado
+fixando-o (`features_to_vary`); o peso só afeta contínuos.
 """
 
 from __future__ import annotations
 
+import warnings
+
+import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.model_selection import KFold, cross_val_predict
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
 
 from ..explain import Constraints
 
-
-def score_features(train: pd.DataFrame) -> pd.DataFrame:
-    raise NotImplementedError("Semana 2: implementar as três pontuações.")
+SCORES = ["causal", "r2", "percentile_cost"]
 
 
-def to_constraints(scores: pd.DataFrame, threshold: float = 0.7) -> Constraints:
-    raise NotImplementedError("Semana 2: converter pontuações em restrições do DiCE.")
+def _mad(col: pd.Series) -> float:
+    col = col.astype(float)
+    mad = float(np.median(np.abs(col - col.median())))
+    return mad if mad > 0 else 1.0
+
+
+# ---------------------------------------------------------------- 1. causal
+
+def _discretize(train: pd.DataFrame, continuous: list[str], bins: int) -> np.ndarray:
+    """Codifica tudo como inteiros: contínuos em quantis, categóricos em rótulos."""
+    cols = []
+    for f in train.columns:
+        if f in continuous:
+            codes = pd.qcut(train[f].astype(float), q=bins, labels=False, duplicates="drop")
+        else:
+            codes = pd.Series(pd.factorize(train[f])[0])
+        cols.append(np.asarray(codes, dtype=float))
+    return np.column_stack(cols)
+
+
+def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05,
+                 bins: int = 5) -> np.ndarray:
+    """Roda o PC com teste G² (dados mistos discretizados).
+
+    Devolve a matriz do causal-learn: `G[i, j] == -1 and G[j, i] == 1` é i -> j;
+    os dois -1 é aresta não orientada.
+    """
+    from causallearn.search.ConstraintBased.PC import pc
+
+    data = _discretize(train, continuous, bins)
+    cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False)
+    return cg.G.graph
+
+
+def causal_scores(graph: np.ndarray) -> pd.DataFrame:
+    p = graph.shape[0]
+    directed = (graph == -1) & (graph.T == 1)  # directed[i, j]: i -> j
+    undirected = (graph == -1) & (graph.T == -1)
+    rows = []
+    for i in range(p):
+        n_par, n_chi, n_und = directed[:, i].sum(), directed[i, :].sum(), undirected[i, :].sum()
+        degree = n_par + n_chi + n_und
+        # Aresta não orientada conta meio pai.
+        exog = 1.0 if degree == 0 else 1.0 - (n_par + 0.5 * n_und) / degree
+        # Descendentes pelas arestas orientadas (busca em largura).
+        seen, frontier = set(), [i]
+        while frontier:
+            nxt = [j for k in frontier for j in np.flatnonzero(directed[k]) if j not in seen and j != i]
+            seen.update(nxt)
+            frontier = nxt
+        desc = len(seen) / (p - 1)
+        rows.append({"parents": int(n_par), "children": int(n_chi), "undirected": int(n_und),
+                     "exogeneity": exog, "descendants": desc, "causal": 0.5 * exog + 0.5 * desc})
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------ 2. previsibilidade
+
+def predictability(train: pd.DataFrame, continuous: list[str], seed: int = 42,
+                   folds: int = 5) -> pd.Series:
+    out = {}
+    cv = KFold(folds, shuffle=True, random_state=seed)
+    for f in train.columns:
+        X = train.drop(columns=f)
+        cats = [c for c in X.columns if c not in continuous]
+        pre = ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cats)],
+                                remainder="passthrough")
+        y = train[f]
+        if f in continuous:
+            est = Pipeline([("pre", pre), ("rf", RandomForestRegressor(
+                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=-1))])
+            pred = cross_val_predict(est, X, y.astype(float), cv=cv)
+            sst = float(((y - y.mean()) ** 2).sum())
+            score = 1.0 - float(((y - pred) ** 2).sum()) / sst
+        else:
+            est = Pipeline([("pre", pre), ("rf", RandomForestClassifier(
+                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=-1))])
+            with warnings.catch_warnings():  # categorias raras faltam em alguns folds
+                warnings.simplefilter("ignore")
+                proba = cross_val_predict(est, X, y, cv=cv, method="predict_proba")
+            classes = np.sort(y.unique())
+            idx = np.searchsorted(classes, y)
+            ll_model = -np.mean(np.log(np.clip(proba[np.arange(len(y)), idx], 1e-6, 1)))
+            freq = y.value_counts(normalize=True).reindex(classes).to_numpy()
+            ll_marg = -np.mean(np.log(freq[idx]))
+            score = 1.0 - ll_model / ll_marg
+        out[f] = float(np.clip(score, 0.0, 1.0))
+    return pd.Series(out, name="r2")
+
+
+# ---------------------------------------------------------- 3. custo percentil
+
+def percentile_cost(train: pd.DataFrame, continuous: list[str]) -> pd.Series:
+    out = {}
+    for f in train.columns:
+        col = train[f]
+        if f in continuous:
+            x = np.sort(col.astype(float).to_numpy())
+            step = _mad(col)
+            cdf = lambda v: np.searchsorted(x, v, side="right") / len(x)  # noqa: E731
+            vals = col.astype(float).to_numpy()
+            out[f] = float(np.mean(cdf(vals + step) - cdf(vals)))
+        else:
+            freq = col.value_counts(normalize=True)
+            alt = {c: freq.drop(c).max() for c in freq.index}
+            out[f] = float(np.mean([1.0 - alt[v] for v in col]))
+    return pd.Series(out, name="percentile_cost")
+
+
+# -------------------------------------------------------------- interface
+
+def score_features(train: pd.DataFrame, features: list[str], continuous: list[str],
+                   seed: int = 42, alpha: float = 0.05) -> pd.DataFrame:
+    """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
+
+    `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
+    """
+    X = train[features].reset_index(drop=True)
+    cont = [f for f in continuous if f in features]
+    causal = causal_scores(causal_graph(X, cont, alpha=alpha))
+    causal.index = features
+    scores = causal.join(predictability(X, cont, seed=seed)).join(percentile_cost(X, cont))
+    ranks = scores[SCORES].rank(pct=True, method="average")
+    scores["difficulty"] = ((ranks - ranks.min()) / (ranks.max() - ranks.min())).mean(axis=1)
+    scores["continuous"] = scores.index.isin(cont)
+    scores["mad"] = [(_mad(X[f]) if f in cont else np.nan) for f in features]
+    return scores.sort_values("difficulty", ascending=False)
+
+
+def to_constraints(scores: pd.DataFrame, threshold: float = 0.7,
+                   weight_scale: float = 2.0) -> Constraints:
+    """Acima do limiar o atributo fica fixo; abaixo, contínuos ficam mais caros.
+
+    Peso de um contínuo = (1 / MAD) * (1 + weight_scale * difficulty). Com
+    `difficulty = 0` é o `inverse_mad` padrão do DiCE. O dicionário precisa
+    trazer todos os contínuos: O DiCE usa 1/max para os que faltarem.
+    """
+    fixed = scores.index[scores["difficulty"] >= threshold]
+    vary = [f for f in scores.index if f not in fixed]
+    cont = scores[scores["continuous"]]
+    weights = {f: float((1.0 / r.mad) * (1.0 + weight_scale * r.difficulty))
+               for f, r in cont.iterrows()}
+    return Constraints(features_to_vary=vary, feature_weights=weights)
