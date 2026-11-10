@@ -91,6 +91,7 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
    custo por percentil) em `src/diceproj/detector`.
 2. **Semana 3:** Preencher a lista do C-DiCE em `reference.py` e medir precisão e recall do detector.
 3. **Semana 4:** Terceira condição, `detector`, em `run_baseline.py`, e comparação das três.
+4. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
 
 ## Referências
 
