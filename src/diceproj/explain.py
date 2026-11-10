@@ -12,9 +12,11 @@ O baseline é `Constraints()` vazio, ou seja, o DiCE original.
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 
 import dice_ml
+import numpy as np
 import pandas as pd
 
 from .data import CONTINUOUS, FEATURES, OUTCOME
@@ -61,6 +63,11 @@ def generate(
 
     results = []
     for _, row in queries[FEATURES].iterrows():
+        # O método genetic usa `np.random` e `random` sem aceitar semente. Fixar as
+        # duas antes de cada cliente torna o resultado reprodutível e independente
+        # da ordem dos clientes e das condições.
+        random.seed(seed)
+        np.random.seed(seed)
         q = row.to_frame().T.astype(queries[FEATURES].dtypes.to_dict())
         kwargs = dict(
             total_CFs=total_cfs,

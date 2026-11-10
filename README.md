@@ -38,7 +38,9 @@ pip install -r requirements.txt
 python scripts/run_baseline.py --n 100 --k 4 --method genetic
 ```
 
-Leva cerca de 2 minutos num notebook comum. Não precisa de GPU.
+Leva cerca de 2 minutos num notebook comum. Não precisa de GPU. O resultado é
+reprodutível: `explain.generate` fixa as sementes de `random` e `numpy` antes de cada
+cliente, porque o método `genetic` do DiCE não aceita semente.
 
 > Se o `pip install dice-ml` demorar muito baixando `xgboost`/`nvidia-nccl`, eles não são
 > usados aqui: `pip install --no-deps dice-ml raiutils` e depois o restante do
@@ -59,20 +61,20 @@ Leva cerca de 2 minutos num notebook comum. Não precisa de GPU.
 
 | Métrica (média por cliente) | DiCE original | DiCE + restrições manuais |
 |---|---|---|
-| Validade | 1,00 | 0,99 |
-| Proximidade contínua (dist./MAD, menor = melhor) | 0,81 | 0,64 |
-| Proximidade categórica (fração alterada) | 0,43 | 0,38 |
-| Esparsidade (nº de atributos alterados) | 8,9 | 7,6 |
-| Diversidade contínua | 0,81 | 0,70 |
+| Validade | 1,00 | 1,00 |
+| Proximidade contínua (dist./MAD, menor = melhor) | 0,86 | 0,65 |
+| Proximidade categórica (fração alterada) | 0,43 | 0,40 |
+| Esparsidade (nº de atributos alterados) | 8,6 | 7,6 |
+| Diversidade contínua | 0,80 | 0,62 |
 | Diversidade categórica | 0,47 | 0,40 |
-| **Contrafactuais acionáveis** | **22%** | 100% |
-| **Clientes com ao menos 1 saída acionável** | **48%** | 100% |
+| **Contrafactuais acionáveis** | **18%** | 100% |
+| **Clientes com ao menos 1 saída acionável** | **46%** | 100% |
 
-Recurso acionável por subgrupo, no DiCE original: mulheres 60% (n=15), homens 42% (n=33);
-menores de 25 anos 78% (n=9), 25 anos ou mais 41% (n=39).
+Recurso acionável por subgrupo, no DiCE original: mulheres 53% (n=15), homens 42% (n=33);
+menores de 25 anos 89% (n=9), 25 anos ou mais 36% (n=39).
 
-**Leitura:** Sem restrições, o DiCE sugere mudar `personal_status_sex` para 77% dos clientes
-e altera a idade de todos, às vezes para menos. Só 22% dos contrafactuais seriam viáveis.
+**Leitura:** Sem restrições, o DiCE sugere mudar `personal_status_sex` para 75% dos clientes
+e altera a idade de todos, às vezes para menos. Só 18% dos contrafactuais seriam viáveis.
 É exatamente a falha que o detector automático deve corrigir. A condição "manual" é o teto
 de comparação: O objetivo é o detector chegar perto dela sem lista escrita à mão.
 
@@ -82,7 +84,7 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
   ou validação cruzada.
 - Todos os 48 negados são trabalhadores estrangeiros (96% da base é), então esse subgrupo não
   é comparável.
-- O método genético altera muitos atributos (~9 de 20). Vale testar o pós-processamento de
+- O método genético altera muitos atributos (~8,6 de 20). Vale testar o pós-processamento de
   esparsidade do artigo ou o `proximity_weight` maior.
 
 ## Próximos passos
