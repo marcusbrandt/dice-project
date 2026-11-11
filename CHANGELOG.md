@@ -15,11 +15,67 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Atributos acoplados:** Decisão do grupo antes de congelar o detector (pendência da
-  entrada "Ajustes do detector no Adult").
+- **Congelar o detector:** Limiar e fator do filtro, depois dos resultados com filtro no
+  Adult (D18, D19, D22).
+- **COMPAS como segunda base de teste (D24):** Proposta, aguardando confirmação.
+- **Papel da previsibilidade (R²) no detector:** Em discussão. Nas duas bases, os atributos
+  com R² alto são mutáveis segundo as listas (`credit_amount` e `duration` no German;
+  `relationship` e `marital_status` no Adult). Hipótese: R² alto indica atributo
+  *acoplado* (deve mudar junto com os parceiros, o que o filtro já cobra), e não
+  atributo *imutável*.
 - **Avaliação final no German Credit:** Só depois de congelar o detector (D11), com
   `--final`.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
+
+## 2026-11-10: Filtro de plausibilidade e geração em paralelo
+
+**Adicionado**
+- Filtro de plausibilidade (D22): `--oversample N` em `run_baseline.py` pede ao DiCE
+  `k × N` contrafactuais por cliente, descarta os implausíveis e fica com os `k`
+  primeiros. Vale para todas as condições. Os resultados vão para
+  `results/baseline/<base>-filter<N>/`.
+- `src/diceproj/plausibility.py` com a classe `PairPlausibility` (antes em `metrics.py`).
+- Métrica `has_actionable_plausible`: Clientes com ao menos uma saída acionável **e**
+  plausível (D23).
+- Geração em paralelo: `--jobs` (padrão: todos os núcleos). Cada cliente fixa as próprias
+  sementes, então o resultado é idêntico ao sequencial (verificado com 16 clientes do
+  German Credit). Com o filtro, a geração sem paralelismo ficava cerca de 12 vezes mais
+  lenta.
+
+**Resultados**
+- Clientes com saída acionável e plausível (consenso), sem filtro → com filtro (fator 3):
+  - German Credit: Original 46% → 67%; manual 100% → 100%.
+  - Adult: Original 61% → 63%; manual 88% → 96%; detector (limiar 0,6) 54% com filtro;
+    detector + fundo (limiar 0,6) 70% com filtro. Experimento de desenvolvimento com o
+    detector no limiar 0,7 e filtro: 36%.
+- **O filtro ajuda o baseline, mas o detector continua abaixo do original no Adult**
+  (54% contra 63%). Com o detector, o DiCE só encontra contrafactuais plausíveis para 54%
+  dos clientes. Verificado caso a caso: O DiCE gera os candidatos, mas todos são
+  implausíveis. Com `relationship` fixo, ele muda `marital_status` sozinho ("Married +
+  Not-in-family"); com `occupation` fixa, muda `education` ou `workclass` de forma
+  incompatível. Fixar atributos acoplados bloqueia os caminhos coerentes.
+- Tempo com filtro e paralelismo (16 núcleos): German Credit cerca de 5 minutos; Adult
+  com as 4 condições cerca de 27 minutos.
+
+**Decisões**
+- **D22 (decide a pendência dos atributos acoplados). Filtro de plausibilidade:** Em vez
+  de mudar o que é fixado, os contrafactuais implausíveis são descartados depois da
+  geração. O filtro usa só os dados (pares de categorias raros no treino), não modifica o
+  DiCE e é aplicado igualmente em todas as condições, para a comparação continuar justa.
+  A extensão do projeto passa a ser "detector + filtro", e as duas partes são avaliadas
+  separadamente. Fator padrão: 3 (12 contrafactuais gerados para ficar com 4).
+- **D23. Métrica principal com o filtro:** Como o filtro usa a mesma regra da métrica de
+  plausibilidade, a implausibilidade das condições filtradas é 0% por construção e não
+  prova nada. A métrica principal passa a ser `has_actionable_plausible`, que vale igual
+  com e sem filtro e mostra o custo do filtro (clientes que ficam sem nenhuma saída).
+  *Pendência:* Uma medida de plausibilidade independente do filtro (por exemplo,
+  distância ao vizinho mais próximo no treino) fortaleceria a avaliação.
+- **D24 (proposta). COMPAS como segunda base de teste:** Como as escolhas do detector
+  estão sendo feitas no Adult, o German Credit é hoje a única base que não vimos. O COMPAS
+  seria uma segunda base de teste, nunca olhada antes da avaliação final. Já há listas
+  publicadas para ele nos PDFs conferidos (CARLA: age, sex, race; Ensemble: age, sex,
+  race, charge-degree). O detector não usa o rótulo, então o teste relevante é em bases
+  diferentes, não em rótulos diferentes da mesma base.
 
 ## 2026-11-10: Ajustes do detector no Adult e métrica de plausibilidade
 

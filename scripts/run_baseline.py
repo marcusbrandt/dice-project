@@ -35,7 +35,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.detector import score_features, to_constraints  # noqa: E402
 from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
-from diceproj.metrics import PairPlausibility, compute_mads, evaluate_one, summarize  # noqa: E402
+from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
+from diceproj.plausibility import PairPlausibility  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
@@ -80,6 +81,11 @@ def main() -> None:
     p.add_argument("--threshold", type=float, default=0.7, help="limiar do detector")
     p.add_argument("--weight-scale", type=float, default=2.0,
                    help="peso dos contínuos = (1/MAD) * (1 + weight_scale * dificuldade)")
+    p.add_argument("--oversample", type=int, default=1,
+                   help="> 1 liga o filtro de plausibilidade: gera k * oversample CFs e "
+                        "descarta os implausíveis (D22), em todas as condições")
+    p.add_argument("--jobs", type=int, default=-1,
+                   help="clientes gerados em paralelo (-1 = todos os núcleos); não muda o resultado")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
@@ -91,7 +97,8 @@ def main() -> None:
     ds = get_dataset(args.dataset)
     if args.reference not in REFERENCES[ds.name]:
         p.error(f"--reference para {ds.name}: {list(REFERENCES[ds.name])}")
-    out = Path(args.out) if args.out else ROOT / "results" / "baseline" / ds.name
+    default_dir = ds.name + (f"-filter{args.oversample}" if args.oversample > 1 else "")
+    out = Path(args.out) if args.out else ROOT / "results" / "baseline" / default_dir
     out.mkdir(parents=True, exist_ok=True)
     reference = REFERENCES[ds.name][args.reference]
 
@@ -120,7 +127,9 @@ def main() -> None:
         print(f"\n== Condição: {name} ==")
         t0 = time.time()
         cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
-                           seed=args.seed, train=split.train)
+                           seed=args.seed, train=split.train,
+                           plausibility=plausibility if args.oversample > 1 else None,
+                           oversample=args.oversample, n_jobs=args.jobs)
         elapsed = time.time() - t0
 
         rows, all_cfs = [], []

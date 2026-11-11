@@ -61,8 +61,16 @@ def generate(
     total_cfs: int = 4,
     seed: int = 42,
     train: pd.DataFrame | None = None,
+    plausibility=None,
+    oversample: int = 1,
+    n_jobs: int = 1,
 ) -> list[pd.DataFrame | None]:
     """Gera `total_cfs` contrafactuais para cada linha de `queries`.
+
+    Com `plausibility` (uma `PairPlausibility`) e `oversample` > 1, pede ao DiCE
+    `total_cfs * oversample` contrafactuais, descarta os implausíveis e fica com os
+    `total_cfs` primeiros na ordem do DiCE (D22). Se sobrarem menos, fica com menos:
+    Nunca completa com implausíveis.
 
     Retorna uma lista (um item por pessoa) com o DataFrame de contrafactuais,
     ou None quando o DiCE não encontra nenhum.
@@ -71,30 +79,43 @@ def generate(
         constraints._max = {f: train[f].max() for f in constraints.increase_only
                             if f not in constraints.orders}
 
-    results = []
-    for _, row in queries[features].iterrows():
-        # O método genetic usa `np.random` e `random` sem aceitar semente. Fixar as
-        # duas antes de cada cliente torna o resultado reprodutível e independente
-        # da ordem dos clientes e das condições.
-        random.seed(seed)
-        np.random.seed(seed)
-        q = row.to_frame().T.astype(queries[features].dtypes.to_dict())
-        kwargs = dict(
-            total_CFs=total_cfs,
-            desired_class="opposite",
-            features_to_vary=constraints.features_to_vary,
-            permitted_range=constraints.range_for(row),
-        )
-        # Cada método do DiCE aceita parâmetros diferentes.
-        if explainer.__class__.__name__ == "DiceRandom":
-            kwargs["random_seed"] = seed  # o random ignora feature_weights
-        else:
-            kwargs["feature_weights"] = constraints.feature_weights
-        try:
-            exp = explainer.generate_counterfactuals(q, **kwargs)
-            cfs = exp.cf_examples_list[0].final_cfs_df
-            results.append(None if cfs is None or len(cfs) == 0 else cfs.reset_index(drop=True))
-        except Exception as err:  # o DiCE levanta erro quando não acha CF
-            print(f"  [aviso] sem contrafactual: {err.__class__.__name__}: {str(err)[:80]}")
-            results.append(None)
-    return results
+    jobs = [(explainer, row, constraints, features, queries[features].dtypes.to_dict(),
+             total_cfs, seed, plausibility, oversample)
+            for _, row in queries[features].iterrows()]
+    if n_jobs == 1:
+        return [_generate_one(*j) for j in jobs]
+    # Cada cliente fixa as próprias sementes, então o resultado em paralelo é igual
+    # ao sequencial.
+    from joblib import Parallel, delayed
+    return Parallel(n_jobs=n_jobs)(delayed(_generate_one)(*j) for j in jobs)
+
+
+def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed,
+                  plausibility, oversample):
+    # O método genetic usa `np.random` e `random` sem aceitar semente. Fixar as
+    # duas antes de cada cliente torna o resultado reprodutível e independente
+    # da ordem dos clientes, das condições e do paralelismo.
+    random.seed(seed)
+    np.random.seed(seed)
+    q = row.to_frame().T.astype(dtypes)
+    kwargs = dict(
+        total_CFs=total_cfs * oversample,
+        desired_class="opposite",
+        features_to_vary=constraints.features_to_vary,
+        permitted_range=constraints.range_for(row),
+    )
+    # Cada método do DiCE aceita parâmetros diferentes.
+    if explainer.__class__.__name__ == "DiceRandom":
+        kwargs["random_seed"] = seed  # o random ignora feature_weights
+    else:
+        kwargs["feature_weights"] = constraints.feature_weights
+    try:
+        exp = explainer.generate_counterfactuals(q, **kwargs)
+        cfs = exp.cf_examples_list[0].final_cfs_df
+        if cfs is not None and len(cfs) and plausibility is not None:
+            keep = [not plausibility.is_implausible(row, cf) for _, cf in cfs[features].iterrows()]
+            cfs = cfs[keep].head(total_cfs)
+        return None if cfs is None or len(cfs) == 0 else cfs.reset_index(drop=True)
+    except Exception as err:  # o DiCE levanta erro quando não acha CF
+        print(f"  [aviso] sem contrafactual: {err.__class__.__name__}: {str(err)[:80]}")
+        return None

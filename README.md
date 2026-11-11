@@ -175,13 +175,38 @@ métrica secundária (D12 no `CHANGELOG.md`).
   contrafactuais são implausíveis, e 58% dos clientes recebem saltos em `capital_gain`.
   A forma de tratar atributos acoplados está em discussão (`CHANGELOG.md`).
 
+## Com filtro de plausibilidade (D22)
+
+O filtro pede 12 contrafactuais por cliente ao DiCE, descarta os que criam combinações de
+categorias raras no treino (como "Male + Wife") e fica com até 4. Ele é aplicado em todas
+as condições. Métrica principal: Clientes com ao menos uma saída acionável **e** plausível
+(consenso). Resultados em `results/baseline/<base>-filter3/`.
+
+| Base | Condição | Sem filtro | Com filtro |
+|---|---|---|---|
+| German | Original | 46% | 67% |
+| German | Manual | 100% | 100% |
+| Adult | Original | 61% | 63% |
+| Adult | Manual | 88% | 96% |
+| Adult | Detector (limiar 0,6, `results/dev/` sem filtro) | 100%** | 54% |
+| Adult | Detector + fundo (limiar 0,6) | – | 70% |
+
+\*\* Sem filtro, o detector no limiar 0,6 dá saída acionável a todos, mas 82% dos
+contrafactuais são implausíveis. Com o filtro, sobram contrafactuais plausíveis para
+54% dos clientes.
+
+**Leitura:** O filtro melhora o baseline nas duas bases. O detector ainda fica abaixo do
+DiCE original no Adult: Ao fixar atributos acoplados (`relationship`, `occupation`), ele
+bloqueia os caminhos coerentes, e o DiCE só encontra mudanças incoerentes, que o filtro
+descarta.
+
 ## Próximos passos
 
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
    para teste), painel de listas publicadas com consenso, avaliação do detector
    (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
-2. **Atributos acoplados:** Decidir como tratá-los antes de congelar o detector (limiar
-   0,6 e sem peso extra, provisórios; "só aumenta" não é inferido, D20).
+2. **Filtro de plausibilidade (feito, D22).** Falta decidir o papel da previsibilidade
+   (R²) no detector antes de congelar (ver "Em andamento" no `CHANGELOG.md`).
 3. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
 4. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
 5. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
