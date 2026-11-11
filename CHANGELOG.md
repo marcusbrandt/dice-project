@@ -20,6 +20,25 @@ Categorias usadas em cada entrada:
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 - **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
 
+## 2026-11-11: Acompanhamento do progresso das rodadas
+
+**Adicionado**
+- `run_baseline.py` grava `progress.json` no diretório de saída a cada cliente concluído
+  (condição atual, clientes feitos, cliente mais lento, clientes no teto de chamadas, PID).
+  O arquivo não é versionado.
+- `scripts/progress.py`: Lê os `progress.json` e mostra porcentagem, tempo restante
+  estimado e avisos de processo encerrado ou de nenhum cliente concluído há mais de 15
+  minutos. `--watch N` atualiza a cada N segundos.
+
+**Alterado**
+- `explain.generate` recebe os clientes do joblib na ordem em que terminam
+  (`return_as="generator_unordered"`) e os devolve ao lugar pelo índice, para o progresso
+  contar cada cliente na hora. O resultado não muda: Um teste no German Credit deu
+  contrafactuais idênticos byte a byte. O `per_person.csv` ganha `client_seconds`.
+- As rodadas do COMPAS e dos controles do Adult foram reiniciadas com esse código, cerca de
+  35 minutos após o início, para serem acompanhadas (cada cliente tem semente fixa, então
+  reiniciar não muda o resultado).
+
 ## 2026-11-11: Teto de chamadas ao modelo por cliente (D32)
 
 **Corrigido**

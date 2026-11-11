@@ -37,6 +37,7 @@ from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.detector import SCORES, score_features, to_constraints  # noqa: E402
 from diceproj.explain import (DEFAULT_CALL_BUDGET, Constraints, build_explainer,  # noqa: E402
                               generate)
+from diceproj.progress import ProgressFile  # noqa: E402
 from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.plausibility import PairPlausibility  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
@@ -186,15 +187,19 @@ def main() -> None:
                      "outro diretório ou apague o resumo antigo de propósito.")
     conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
                        args.weight_scale, args.components)
-    for name, cons in conds.items():
+    label = config["out"]
+    progress = ProgressFile(out, label, list(conds), len(queries))
+    for idx, (name, cons) in enumerate(conds.items()):
         print(f"\n== Condição: {name} ==")
+        progress.start_condition(idx, name)
         t0 = time.time()
         stats: list[dict] = []
         cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
                            seed=args.seed, train=split.train,
                            plausibility=plausibility if args.oversample > 1 else None,
                            oversample=args.oversample, n_jobs=args.jobs,
-                           call_budget=args.call_budget or None, stats=stats)
+                           call_budget=args.call_budget or None, stats=stats,
+                           on_done=lambda i, info: progress.client_done(info))
         elapsed = time.time() - t0
 
         rows, all_cfs = [], []
@@ -240,6 +245,7 @@ def main() -> None:
         # Grava a cada condição, para um travamento não apagar as anteriores.
         (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
 
+    progress.finish()
     print(f"\nResultados em {out}")
 
 

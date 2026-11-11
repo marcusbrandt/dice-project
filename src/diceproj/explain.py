@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import random
+import time
 from dataclasses import dataclass, field
 
 import dice_ml
@@ -116,6 +117,7 @@ def generate(
     n_jobs: int = 1,
     call_budget: int | None = DEFAULT_CALL_BUDGET,
     stats: list | None = None,
+    on_done=None,
 ) -> list[pd.DataFrame | None]:
     """Gera `total_cfs` contrafactuais para cada linha de `queries`.
 
@@ -125,7 +127,9 @@ def generate(
     Nunca completa com implausíveis.
 
     `call_budget` limita as chamadas ao modelo por cliente (D32); None desliga. Se
-    `stats` for uma lista, recebe por cliente {"model_calls", "budget_exceeded"}.
+    `stats` for uma lista, recebe por cliente {"model_calls", "budget_exceeded",
+    "client_seconds"}. `on_done(i, info)` é chamada a cada cliente concluído, na ordem em que
+    terminam (para acompanhar o progresso).
 
     Retorna uma lista (um item por pessoa) com o DataFrame de contrafactuais,
     ou None quando o DiCE não encontra nenhum.
@@ -137,16 +141,27 @@ def generate(
     jobs = [(explainer, row, constraints, features, queries[features].dtypes.to_dict(),
              total_cfs, seed, plausibility, oversample, call_budget)
             for _, row in queries[features].iterrows()]
+    results = [None] * len(jobs)
     if n_jobs == 1:
-        results = [_generate_one(*j) for j in jobs]
+        done = ((i, _generate_one(*j)) for i, j in enumerate(jobs))
     else:
         # Cada cliente fixa as próprias sementes e zera o próprio contador, então o
-        # resultado em paralelo é igual ao sequencial.
+        # resultado em paralelo é igual ao sequencial. Os resultados chegam na ordem
+        # em que terminam e voltam ao lugar pelo índice.
         from joblib import Parallel, delayed
-        results = Parallel(n_jobs=n_jobs)(delayed(_generate_one)(*j) for j in jobs)
+        done = Parallel(n_jobs=n_jobs, return_as="generator_unordered")(
+            delayed(_indexed)(i, j) for i, j in enumerate(jobs))
+    for i, res in done:
+        results[i] = res
+        if on_done is not None:
+            on_done(i, res[1])
     if stats is not None:
         stats.extend(info for _, info in results)
     return [cfs for cfs, _ in results]
+
+
+def _indexed(i, job):
+    return i, _generate_one(*job)
 
 
 def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed,
@@ -172,10 +187,12 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
     else:
         counter = None  # backend PyTorch: O gradient não tem o laço sem limite
     info = {"model_calls": None, "budget_exceeded": False}
+    t0 = time.time()
     cfs = _run_dice(explainer, row, constraints, features, dtypes, total_cfs, seed,
                     plausibility, oversample, is_torch, info)
     if counter is not None:
         info["model_calls"] = counter.calls
+    info["client_seconds"] = round(time.time() - t0, 2)
     return cfs, info
 
 

@@ -23,11 +23,13 @@ src/diceproj/
   model_torch.py            Mesma rede em PyTorch, para o método gradient (opcional)
   plausibility.py           Pares de categorias raros no treino (métrica e filtro)
   explain.py                Chamada ao DiCE; restrições entram só por `Constraints`
+  progress.py               Arquivo de progresso de cada rodada (progress.json)
   metrics.py                Validade, proximidade, esparsidade, diversidade, acionabilidade
   reference.py              Listas de referência por base (padrão-ouro, só para avaliação)
   detector/                 Detector automático (versão 2; modos skeleton, directed, background)
 scripts/run_baseline.py     Condições original, manual, detector e detector_bk, por base
 scripts/run_detector.py     Pontuações, grafo do PC e avaliação do detector, por base
+scripts/progress.py         Andamento das rodadas: Porcentagem, tempo restante, travamentos
 results/baseline/<base>/    summary.json (versionado) e CSVs (regenerados pelo script)
 results/detector/<base>/    scores_<modo>.json, graph_<modo>.json, evaluation.json
 CHANGELOG.md                Registro de mudanças, correções e decisões (D1, D2...)
@@ -45,6 +47,19 @@ python scripts/run_baseline.py --dataset german --conditions original manual  # 
 python scripts/run_baseline.py --dataset adult --n 100 --k 4    # 4 condições, cerca de 27 minutos
 python scripts/run_detector.py --dataset adult                  # detector, cerca de 3 minutos
 ```
+
+Para acompanhar rodadas longas, em outro terminal:
+
+```bash
+python scripts/progress.py             # todas as rodadas em andamento em results/
+python scripts/progress.py --watch 60  # atualiza a cada minuto (Ctrl+C sai)
+```
+
+Mostra, para cada rodada, a condição atual, a porcentagem de clientes concluídos, o tempo
+restante estimado e dois avisos: Processo encerrado sem terminar e nenhum cliente
+concluído há mais de 15 minutos (`--stall` muda o limite). A estimativa usa o ritmo médio
+desde o início e tende a ser otimista no fim de cada condição, quando restam os clientes
+mais lentos.
 
 Num notebook comum. Não precisa de GPU. O resultado é
 reprodutível: `explain.generate` fixa as sementes de `random` e `numpy` antes de cada
