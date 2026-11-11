@@ -12,7 +12,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
+from scipy import sparse
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
@@ -66,3 +68,55 @@ def train_model(split: Split, ds: Dataset, seed: int = 42) -> tuple[Pipeline, di
         "n_denied_test": int((pred == 0).sum()),
     }
     return model, report
+
+
+class SingleRowPredictor:
+    """`predict_proba` rápido para uma linha, com resultado idêntico ao do Pipeline.
+
+    Na inicialização, o `genetic` do DiCE chama o modelo uma linha por vez, até dezenas
+    de milhares de vezes por cliente. No Pipeline, mais de 80% desse tempo é sobrecarga
+    do `ColumnTransformer` (validação e montagem de DataFrame), não a rede. Aqui a
+    linha é codificada direto com os parâmetros ajustados (média e escala do
+    `StandardScaler`, categorias do `OneHotEncoder`) e passada à mesma rede, no mesmo
+    formato (esparso ou denso) que o Pipeline usaria. As operações são as mesmas, então
+    as probabilidades saem iguais bit a bit (`check_single_row_predictor` confere).
+    """
+
+    def __init__(self, model: Pipeline):
+        pre, self.clf = model.named_steps["pre"], model.named_steps["clf"]
+        (_, scaler, num), (_, onehot, cat) = pre.transformers_[:2]
+        if not isinstance(scaler, StandardScaler) or not isinstance(onehot, OneHotEncoder):
+            raise TypeError("Pipeline diferente do de `build_model`")
+        self.num, self.cat = list(num), list(cat)
+        self.mean, self.scale = scaler.mean_, scaler.scale_
+        self.sparse = bool(pre.sparse_output_)
+        self.n_out = len(self.num) + sum(len(c) for c in onehot.categories_)
+        self.slots, start = [], len(self.num)
+        for cats in onehot.categories_:
+            self.slots.append({c: start + i for i, c in enumerate(cats)})
+            start += len(cats)
+
+    def encode(self, X: pd.DataFrame):
+        row = dict(zip(X.columns, X.to_numpy()[0]))
+        v = np.zeros((1, self.n_out))
+        v[0, :len(self.num)] = (np.array([float(row[f]) for f in self.num]) - self.mean) / self.scale
+        for f, slot in zip(self.cat, self.slots):
+            j = slot.get(row[f])  # categoria desconhecida fica zerada (handle_unknown="ignore")
+            if j is not None:
+                v[0, j] = 1.0
+        return sparse.csr_matrix(v) if self.sparse else v
+
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        return self.clf.predict_proba(self.encode(X))
+
+
+def check_single_row_predictor(model: Pipeline, X: pd.DataFrame, n: int = 500,
+                               seed: int = 0) -> SingleRowPredictor:
+    """Devolve o preditor rápido, depois de conferir igualdade exata em `n` linhas."""
+    fast = SingleRowPredictor(model)
+    sample = X.sample(n=min(n, len(X)), random_state=seed)
+    for i in range(len(sample)):
+        row = sample.iloc[[i]]
+        if not np.array_equal(fast.predict_proba(row), model.predict_proba(row)):
+            raise AssertionError("SingleRowPredictor difere do Pipeline")
+    return fast

@@ -8,3 +8,4 @@ results/**/*.csv
 data/raw/compas/
 results/**/progress.json
 results/**/progress.json.tmp
+results/**/run.log

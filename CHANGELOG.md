@@ -15,9 +15,79 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Várias sementes:** Divisão treino/teste e amostra de clientes, para o relatório final.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 - **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
+- **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
+
+## 2026-11-11: Revisão geral do código e dos resultados
+
+**Corrigido**
+- **Teto de chamadas penalizava as rodadas com filtro (D34):** As chamadas que o `genetic`
+  precisa crescem com a população, que é 10 × o número de contrafactuais pedidos. Com o
+  filtro (12 pedidos em vez de 4) o mesmo teto de 50.000 era três vezes mais apertado. No
+  COMPAS, clientes que terminam com sucesso usam até 49,8 mil chamadas, então o teto cortava
+  buscas que teriam resultado, e não só o laço sem fim (a entrada da D32 dizia o contrário).
+  Agora o teto efetivo é `--call-budget` × `--oversample`, e o `summary.json` registra o
+  valor em `call_budget.limit`. As rodadas sem filtro e o German Credit não mudam.
+- **Leitura do filtro (D35):** O README dizia que o filtro melhora o baseline nas duas
+  bases. Pedindo 12 contrafactuais e ficando com os 4 primeiros, sem descartar nada, a
+  condição `original` dá 67% no German, 63% no Adult e 73% no COMPAS: Os mesmos números da
+  coluna "com filtro". Nessa condição o ganho vem da busca maior, não do descarte.
+
+**Adicionado**
+- `model.SingleRowPredictor`: O DiCE chama o modelo uma linha por vez, e 82% do tempo de
+  cada chamada era o `ColumnTransformer` do scikit-learn montando a linha. O caminho rápido
+  codifica a linha com os parâmetros já ajustados e chama o mesmo classificador. Só é usado
+  se `check_single_row_predictor` confirmar, a cada execução, que as probabilidades são
+  idênticas bit a bit às do Pipeline em 200 linhas do treino; senão volta ao Pipeline.
+  Conferido no German (200 linhas), Adult (2.000) e COMPAS (1.235). A rodada completa do
+  German (20 resumos e 20 arquivos de contrafactuais, com e sem filtro) saiu idêntica.
+- `tests/test_core.py` (12 testes: Métricas, listas, filtro, teto de chamadas, caminho
+  rápido) e `requirements-dev.txt`. Rodar com `python -m pytest`.
+- `scripts/aggregate_seeds.py`: Junta as rodadas de várias sementes (D33).
+
+**Alterado**
+- `score_features` aceita um `cache` e o `run_baseline.py` reaproveita a previsibilidade e
+  o custo por percentil entre `detector` e `detector_bk` (mesmos valores, metade do tempo).
+
+**Resultados**
+- COMPAS com filtro, refeito com o teto de 150.000 (D34), antes → depois, clientes com
+  saída acionável e plausível: Original 73% → 73%; manual 61% → 80%; detector 58% → 58%;
+  detector + fundo 70% → 73%; `age_only` 69% → 72%; `random_k` média 37% → 39%. Clientes
+  no teto: Manual 39 → 20; detector 9 → 7; detector + fundo 19 → 4; `age_only` 8 → 0.
+  Detector contra `age_only`: 7 / 18 (p = 0,04) → 4 / 18 (p = 0,004). A queda da manual de
+  78% para 61% com o filtro era efeito do teto. A posição do detector não muda: Continua
+  abaixo do original e do `age_only`.
+- Controles do Adult com filtro, refeitos: Nenhum número da métrica principal mudou (um
+  sorteio passou de 6 para 5 clientes no teto).
+- Tempo: A rodada completa do COMPAS com filtro levou 1h17 com 8 processos.
+
+**Decisões**
+- **D33. Plano das várias sementes (registrado antes de rodar):** Sementes 42, 1, 2, 3 e 4.
+  A semente controla a divisão treino/teste, o modelo, a amostra de clientes, o detector e
+  a geração. Bases: German Credit, Adult e COMPAS. Condições: `original`, `manual`,
+  `detector`, `detector_bk` e `age_only` (sem `random_k`, pelo custo). Só com filtro
+  (`--oversample 3`), métrica principal `has_actionable_plausible` contra o consenso.
+  Detector congelado (D26), sem nenhum ajuste. Saída em `results/seeds/<base>/seed<k>/` e
+  resumo em `results/seeds/summary.json`. Relato: Média, desvio e faixa por condição, e a
+  diferença do detector para `original` e `age_only` em cada semente. É uma análise
+  descritiva de robustez: As bases de teste já foram vistas na semente 42, então isto não é
+  uma nova avaliação única, e nenhuma escolha do detector será feita a partir dela.
+- **D34. Teto proporcional ao pedido:** Ver "Corrigido". As rodadas com filtro que tinham
+  clientes no teto foram refeitas (COMPAS e controles do Adult); os números antigos ficam
+  registrados abaixo. O detector não foi alterado.
+- **D35. "Com filtro" são dois efeitos:** Busca maior (12 em vez de 4) e descarte dos
+  implausíveis. A tabela continua igual, mas o texto passa a separar os dois. O descarte
+  pesa onde há muitos implausíveis (Adult `manual` e detector).
+
+**Pendências**
+- **Pesos diferentes entre condições:** O detector passa pesos `1/MAD` exatos e as outras
+  condições usam o `inverse_mad` do DiCE, arredondado a 2 casas (no German, `credit_amount`
+  recebe 0,0 em vez de 0,00095). Medido: Com pesos iguais, os contrafactuais são idênticos
+  em 47 de 48 clientes do German e 99 de 100 do Adult, e a métrica principal não muda.
+  Mantido como está para os resultados congelados continuarem reproduzíveis.
+- A rede do German não converge em 500 iterações (D2, mantida). O `age_only` usa o nome
+  `age` direto, o que vale para as três bases atuais.
 
 ## 2026-11-11: Controles e avaliação única no COMPAS
 

@@ -24,7 +24,7 @@
     ],
     "weight_scale": 0.0,
     "oversample": 3,
-    "jobs": -1,
+    "jobs": 8,
     "call_budget": 50000,
     "final": true
   },
@@ -70,8 +70,9 @@
       "has_actionable_carla": 0.89,
       "actionable_frac_ensemble": 0.3075,
       "has_actionable_ensemble": 0.73,
-      "seconds": 308.9,
+      "seconds": 122.4,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1359,
         "median_calls": 251.5
@@ -124,28 +125,29 @@
       }
     },
     "manual": {
-      "found": 0.61,
-      "validity": 0.61,
-      "proximity_cont": 1.7459,
-      "proximity_cont_std": 1.9712,
+      "found": 0.8,
+      "validity": 0.8,
+      "proximity_cont": 1.6462,
+      "proximity_cont_std": 2.0535,
       "proximity_cat": 0.0,
-      "sparsity": 1.3197,
-      "diversity_cont": 0.5344,
-      "diversity_cont_std": 0.8318,
+      "sparsity": 1.325,
+      "diversity_cont": 0.6767,
+      "diversity_cont_std": 1.1455,
       "diversity_cat": 0.0,
-      "count_diversity": 0.1708,
+      "count_diversity": 0.1784,
       "implausible_frac": 0.0,
-      "actionable_frac": 0.61,
-      "has_actionable": 0.61,
-      "has_actionable_plausible": 0.61,
-      "actionable_frac_carla": 0.61,
-      "has_actionable_carla": 0.61,
-      "actionable_frac_ensemble": 0.61,
-      "has_actionable_ensemble": 0.61,
-      "seconds": 4401.1,
+      "actionable_frac": 0.8,
+      "has_actionable": 0.8,
+      "has_actionable_plausible": 0.8,
+      "actionable_frac_carla": 0.8,
+      "has_actionable_carla": 0.8,
+      "actionable_frac_ensemble": 0.8,
+      "has_actionable_ensemble": 0.8,
+      "seconds": 1242.8,
       "call_budget": {
-        "exceeded": 39,
-        "max_calls": 50001,
+        "limit": 150000,
+        "exceeded": 20,
+        "max_calls": 150001,
         "median_calls": 32952.0
       },
       "constraints": {
@@ -160,53 +162,53 @@
       "recourse_by_subgroup": {
         "sex": {
           "female": {
-            "mean": 0.857,
+            "mean": 1.0,
             "count": 7
           },
           "male": {
-            "mean": 0.591,
+            "mean": 0.785,
             "count": 93
           }
         },
         "age_group": {
           "<25": {
-            "mean": 0.111,
+            "mean": 0.444,
             "count": 36
           },
           ">=25": {
-            "mean": 0.891,
+            "mean": 1.0,
             "count": 64
           }
         },
         "race": {
           "non_white": {
-            "mean": 0.562,
+            "mean": 0.775,
             "count": 80
           },
           "white": {
-            "mean": 0.8,
+            "mean": 0.9,
             "count": 20
           }
         }
       },
       "features_changed_freq": {
-        "priors_count": 0.61,
-        "juv_misd_count": 0.32,
-        "juv_fel_count": 0.13,
-        "juv_other_count": 0.11
+        "priors_count": 0.8,
+        "juv_misd_count": 0.51,
+        "juv_fel_count": 0.17,
+        "juv_other_count": 0.12
       }
     },
     "detector": {
-      "found": 0.91,
-      "validity": 0.91,
-      "proximity_cont": 1.0808,
-      "proximity_cont_std": 2.259,
-      "proximity_cat": 0.2363,
-      "sparsity": 1.4396,
-      "diversity_cont": 0.3835,
-      "diversity_cont_std": 0.8026,
-      "diversity_cat": 0.3181,
-      "count_diversity": 0.2001,
+      "found": 0.93,
+      "validity": 0.9275,
+      "proximity_cont": 1.1084,
+      "proximity_cont_std": 2.3173,
+      "proximity_cat": 0.2419,
+      "sparsity": 1.4731,
+      "diversity_cont": 0.3767,
+      "diversity_cont_std": 0.7884,
+      "diversity_cat": 0.319,
+      "count_diversity": 0.1996,
       "implausible_frac": 0.0,
       "actionable_frac": 0.3525,
       "has_actionable": 0.58,
@@ -215,10 +217,11 @@
       "has_actionable_carla": 0.58,
       "actionable_frac_ensemble": 0.3525,
       "has_actionable_ensemble": 0.58,
-      "seconds": 2047.8,
+      "seconds": 635.4,
       "call_budget": {
-        "exceeded": 9,
-        "max_calls": 50001,
+        "limit": 150000,
+        "exceeded": 7,
+        "max_calls": 150001,
         "median_calls": 5667.0
       },
       "constraints": {
@@ -262,36 +265,37 @@
         }
       },
       "features_changed_freq": {
-        "race": 0.68,
-        "juv_misd_count": 0.65,
-        "sex": 0.57,
-        "juv_other_count": 0.11,
+        "race": 0.7,
+        "juv_misd_count": 0.67,
+        "sex": 0.59,
+        "juv_other_count": 0.12,
         "juv_fel_count": 0.03
       }
     },
     "detector_bk": {
-      "found": 0.81,
-      "validity": 0.81,
-      "proximity_cont": 1.3198,
-      "proximity_cont_std": 1.4229,
-      "proximity_cat": 0.1564,
-      "sparsity": 1.4444,
-      "diversity_cont": 0.3095,
-      "diversity_cont_std": 0.3882,
-      "diversity_cat": 0.2421,
-      "count_diversity": 0.1973,
+      "found": 0.96,
+      "validity": 0.96,
+      "proximity_cont": 1.1672,
+      "proximity_cont_std": 1.2802,
+      "proximity_cat": 0.1892,
+      "sparsity": 1.4635,
+      "diversity_cont": 0.2719,
+      "diversity_cont_std": 0.3432,
+      "diversity_cat": 0.2743,
+      "count_diversity": 0.1994,
       "implausible_frac": 0.0,
-      "actionable_frac": 0.465,
-      "has_actionable": 0.7,
-      "has_actionable_plausible": 0.7,
-      "actionable_frac_carla": 0.555,
-      "has_actionable_carla": 0.79,
-      "actionable_frac_ensemble": 0.465,
-      "has_actionable_ensemble": 0.7,
-      "seconds": 1731.2,
+      "actionable_frac": 0.4725,
+      "has_actionable": 0.73,
+      "has_actionable_plausible": 0.73,
+      "actionable_frac_carla": 0.5825,
+      "has_actionable_carla": 0.88,
+      "actionable_frac_ensemble": 0.4725,
+      "has_actionable_ensemble": 0.73,
+      "seconds": 638.3,
       "call_budget": {
-        "exceeded": 19,
-        "max_calls": 50001,
+        "limit": 150000,
+        "exceeded": 4,
+        "max_calls": 150001,
         "median_calls": 10829.0
       },
       "constraints": {
@@ -308,13 +312,13 @@
             "count": 7
           },
           "male": {
-            "mean": 0.688,
+            "mean": 0.72,
             "count": 93
           }
         },
         "age_group": {
           "<25": {
-            "mean": 0.333,
+            "mean": 0.417,
             "count": 36
           },
           ">=25": {
@@ -324,47 +328,48 @@
         },
         "race": {
           "non_white": {
-            "mean": 0.675,
+            "mean": 0.688,
             "count": 80
           },
           "white": {
-            "mean": 0.8,
+            "mean": 0.9,
             "count": 20
           }
         }
       },
       "features_changed_freq": {
-        "priors_count": 0.74,
-        "race": 0.52,
-        "c_charge_degree": 0.4,
-        "juv_other_count": 0.08,
-        "juv_misd_count": 0.07,
-        "juv_fel_count": 0.03
+        "priors_count": 0.8,
+        "race": 0.67,
+        "c_charge_degree": 0.53,
+        "juv_other_count": 0.1,
+        "juv_misd_count": 0.08,
+        "juv_fel_count": 0.05
       }
     },
     "age_only": {
-      "found": 0.92,
-      "validity": 0.92,
-      "proximity_cont": 1.1772,
-      "proximity_cont_std": 1.2659,
-      "proximity_cat": 0.2237,
-      "sparsity": 1.5516,
-      "diversity_cont": 0.2601,
-      "diversity_cont_std": 0.2978,
-      "diversity_cat": 0.3521,
-      "count_diversity": 0.2203,
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 1.1055,
+      "proximity_cont_std": 1.2091,
+      "proximity_cat": 0.2342,
+      "sparsity": 1.5625,
+      "diversity_cont": 0.2577,
+      "diversity_cont_std": 0.3091,
+      "diversity_cat": 0.3639,
+      "count_diversity": 0.2225,
       "implausible_frac": 0.0,
-      "actionable_frac": 0.3725,
-      "has_actionable": 0.69,
-      "has_actionable_plausible": 0.69,
-      "actionable_frac_carla": 0.43,
-      "has_actionable_carla": 0.76,
-      "actionable_frac_ensemble": 0.3725,
-      "has_actionable_ensemble": 0.69,
-      "seconds": 1338.9,
+      "actionable_frac": 0.3825,
+      "has_actionable": 0.72,
+      "has_actionable_plausible": 0.72,
+      "actionable_frac_carla": 0.4475,
+      "has_actionable_carla": 0.8,
+      "actionable_frac_ensemble": 0.3825,
+      "has_actionable_ensemble": 0.72,
+      "seconds": 438.7,
       "call_budget": {
-        "exceeded": 8,
-        "max_calls": 50001,
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 92839,
         "median_calls": 8538.5
       },
       "constraints": {
@@ -380,13 +385,13 @@
             "count": 7
           },
           "male": {
-            "mean": 0.677,
+            "mean": 0.71,
             "count": 93
           }
         },
         "age_group": {
           "<25": {
-            "mean": 0.333,
+            "mean": 0.417,
             "count": 36
           },
           ">=25": {
@@ -396,23 +401,23 @@
         },
         "race": {
           "non_white": {
-            "mean": 0.675,
+            "mean": 0.7,
             "count": 80
           },
           "white": {
-            "mean": 0.75,
+            "mean": 0.8,
             "count": 20
           }
         }
       },
       "features_changed_freq": {
-        "priors_count": 0.76,
-        "sex": 0.73,
-        "race": 0.53,
-        "c_charge_degree": 0.36,
-        "juv_misd_count": 0.1,
-        "juv_other_count": 0.09,
-        "juv_fel_count": 0.03
+        "sex": 0.81,
+        "priors_count": 0.79,
+        "race": 0.6,
+        "c_charge_degree": 0.4,
+        "juv_misd_count": 0.11,
+        "juv_other_count": 0.11,
+        "juv_fel_count": 0.05
       }
     },
     "random_k_s0": {
@@ -434,8 +439,9 @@
       "has_actionable_carla": 0.64,
       "actionable_frac_ensemble": 0.3225,
       "has_actionable_ensemble": 0.64,
-      "seconds": 84.6,
+      "seconds": 105.7,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1423,
         "median_calls": 279.0
@@ -507,8 +513,9 @@
       "has_actionable_carla": 0.2,
       "actionable_frac_ensemble": 0.01,
       "has_actionable_ensemble": 0.04,
-      "seconds": 99.5,
+      "seconds": 102.3,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1395,
         "median_calls": 301.0
@@ -580,10 +587,11 @@
       "has_actionable_carla": 0.86,
       "actionable_frac_ensemble": 0.435,
       "has_actionable_ensemble": 0.72,
-      "seconds": 357.2,
+      "seconds": 246.2,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 3,
-        "max_calls": 50001,
+        "max_calls": 150001,
         "median_calls": 2075.0
       },
       "constraints": {
@@ -635,29 +643,30 @@
       }
     },
     "random_k_s3": {
-      "found": 0.47,
-      "validity": 0.47,
-      "proximity_cont": 1.6553,
-      "proximity_cont_std": 1.709,
-      "proximity_cat": 0.0922,
-      "sparsity": 1.2181,
-      "diversity_cont": 0.3135,
-      "diversity_cont_std": 0.3292,
-      "diversity_cat": 0.156,
-      "count_diversity": 0.172,
+      "found": 0.63,
+      "validity": 0.63,
+      "proximity_cont": 1.4159,
+      "proximity_cont_std": 1.4559,
+      "proximity_cat": 0.1296,
+      "sparsity": 1.2778,
+      "diversity_cont": 0.2762,
+      "diversity_cont_std": 0.288,
+      "diversity_cat": 0.2072,
+      "count_diversity": 0.1809,
       "implausible_frac": 0.0,
-      "actionable_frac": 0.345,
-      "has_actionable": 0.43,
-      "has_actionable_plausible": 0.43,
-      "actionable_frac_carla": 0.3775,
-      "has_actionable_carla": 0.47,
-      "actionable_frac_ensemble": 0.345,
-      "has_actionable_ensemble": 0.43,
-      "seconds": 1433.5,
+      "actionable_frac": 0.3925,
+      "has_actionable": 0.52,
+      "has_actionable_plausible": 0.52,
+      "actionable_frac_carla": 0.4475,
+      "has_actionable_carla": 0.61,
+      "actionable_frac_ensemble": 0.3925,
+      "has_actionable_ensemble": 0.52,
+      "seconds": 978.0,
       "call_budget": {
-        "exceeded": 53,
-        "max_calls": 50001,
-        "median_calls": 50001.0
+        "limit": 150000,
+        "exceeded": 37,
+        "max_calls": 150001,
+        "median_calls": 53508.5
       },
       "constraints": {
         "fixed": [
@@ -674,7 +683,7 @@
             "count": 7
           },
           "male": {
-            "mean": 0.398,
+            "mean": 0.495,
             "count": 93
           }
         },
@@ -684,25 +693,25 @@
             "count": 36
           },
           ">=25": {
-            "mean": 0.656,
+            "mean": 0.797,
             "count": 64
           }
         },
         "race": {
           "non_white": {
-            "mean": 0.412,
+            "mean": 0.512,
             "count": 80
           },
           "white": {
-            "mean": 0.5,
+            "mean": 0.55,
             "count": 20
           }
         }
       },
       "features_changed_freq": {
-        "priors_count": 0.44,
-        "race": 0.21,
-        "c_charge_degree": 0.15,
+        "priors_count": 0.56,
+        "race": 0.37,
+        "c_charge_degree": 0.25,
         "juv_other_count": 0.03,
         "juv_fel_count": 0.01
       }
@@ -726,8 +735,9 @@
       "has_actionable_carla": 0.03,
       "actionable_frac_ensemble": 0.0075,
       "has_actionable_ensemble": 0.03,
-      "seconds": 126.6,
+      "seconds": 118.9,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 18574,
         "median_calls": 592.5

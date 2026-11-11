@@ -189,7 +189,8 @@ CAUSAL_MODES = ["skeleton", "directed", "background"]
 def score_features(train: pd.DataFrame, features: list[str], continuous: list[str],
                    seed: int = 42, alpha: float = 0.05, causal_mode: str = "skeleton",
                    roots: list[str] | None = None,
-                   components: list[str] | None = None) -> pd.DataFrame:
+                   components: list[str] | None = None,
+                   cache: dict | None = None) -> pd.DataFrame:
     """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
 
     `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
@@ -197,6 +198,10 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
     pontuações entram em `difficulty` (padrão: as três). A versão 3 (D25) usa
     `["causal", "percentile_cost"]`: R² alto indica atributo acoplado, e o
     acoplamento fica a cargo do filtro de plausibilidade.
+
+    `cache`: Dicionário reaproveitado entre chamadas com o mesmo `train` e a mesma
+    semente. A previsibilidade (a etapa lenta) e o custo por percentil não dependem do
+    modo causal, então são calculados uma vez só.
     """
     components = list(components or SCORES)
     if not set(components) <= set(SCORES):
@@ -211,7 +216,11 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
     causal = causal_scores(graph)
     causal.index = features
     causal["causal"] = causal["connectivity"] if causal_mode == "skeleton" else causal["causal_directed"]
-    scores = causal.join(predictability(X, cont, seed=seed)).join(percentile_cost(X, cont))
+    cache = {} if cache is None else cache
+    if "r2" not in cache:
+        cache["r2"] = predictability(X, cont, seed=seed)
+        cache["percentile_cost"] = percentile_cost(X, cont)
+    scores = causal.join(cache["r2"]).join(cache["percentile_cost"])
     ranks = scores[components].rank(pct=True, method="average")
     scores["difficulty"] = ((ranks - ranks.min()) / (ranks.max() - ranks.min())).mean(axis=1)
     scores["continuous"] = scores.index.isin(cont)

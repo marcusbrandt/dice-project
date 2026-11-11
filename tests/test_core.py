@@ -1,0 +1,153 @@
+"""Testes das peças que decidem os números do projeto. Rodar: `python -m pytest`.
+
+São testes rápidos (sem DiCE): Métrica de acionabilidade, consenso das listas,
+plausibilidade, restrições por cliente, teto de chamadas e preditor rápido.
+"""
+
+from __future__ import annotations
+
+import pickle
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from diceproj.datasets import DATASETS, Dataset  # noqa: E402
+from diceproj.explain import BudgetedModel, CallBudgetExceeded, Constraints  # noqa: E402
+from diceproj.metrics import compute_mads, evaluate_one, is_actionable  # noqa: E402
+from diceproj.model import check_single_row_predictor, split_data, train_model  # noqa: E402
+from diceproj.plausibility import PairPlausibility  # noqa: E402
+from diceproj.reference import REFERENCES, consensus  # noqa: E402
+
+DS = Dataset(name="toy", load=lambda: None, features=["age", "sex", "edu"],
+             continuous=["age"], outcome="y", orders={"edu": ["low", "mid", "high"]})
+QUERY = pd.Series({"age": 30, "sex": "F", "edu": "mid"})
+
+
+def cf(**changes) -> pd.Series:
+    return pd.Series({**QUERY.to_dict(), **changes})
+
+
+# ------------------------------------------------------------ acionabilidade
+
+def test_changing_an_immutable_attribute_is_not_actionable():
+    ref = {"immutable": ["sex"], "increase_only": []}
+    assert not is_actionable(QUERY, cf(sex="M"), ref, DS)
+    assert is_actionable(QUERY, cf(age=25), ref, DS)
+
+
+def test_increase_only_accepts_increase_and_rejects_decrease():
+    ref = {"immutable": [], "increase_only": ["age", "edu"]}
+    assert is_actionable(QUERY, cf(age=35, edu="high"), ref, DS)
+    assert not is_actionable(QUERY, cf(age=29), ref, DS)
+    assert not is_actionable(QUERY, cf(edu="low"), ref, DS)  # ordem das categorias
+
+
+def test_evaluate_one_without_counterfactuals_counts_as_no_recourse():
+    out = evaluate_one(QUERY, None, None, 4, {"age": 1.0}, {"immutable": []}, DS)
+    assert out["found"] == 0 and out["has_actionable"] == 0
+    assert out["has_actionable_plausible"] == 0
+
+
+def test_mad_zero_falls_back():
+    train = pd.DataFrame({"x": [0, 0, 0, 0, 10]})
+    assert compute_mads(train, ["x"])["x"] == 1.0
+    assert compute_mads(train, ["x"], zero_fallback="std")["x"] == pytest.approx(train["x"].std())
+
+
+# ------------------------------------------------------------------ consenso
+
+def test_consensus_needs_half_of_the_lists_and_ties_go_to_increase_only():
+    lists = [
+        {"name": "a", "immutable": ["sex", "age"], "increase_only": []},
+        {"name": "b", "immutable": ["sex"], "increase_only": ["age"]},
+        {"name": "c", "immutable": [], "increase_only": []},
+        {"name": "d", "immutable": ["race"], "increase_only": []},
+    ]
+    out = consensus(lists)
+    assert out["immutable"] == ["sex"]          # 2 de 4
+    assert out["increase_only"] == ["age"]      # empate de tipo: Só aumenta
+    assert "race" not in out["immutable"]       # 1 de 4
+
+
+def test_published_consensus_lists_are_the_registered_ones():
+    # Trava as listas usadas nos resultados publicados (D16, D28).
+    german, adult, compas = (REFERENCES[n]["consensus"] for n in ("german", "adult", "compas"))
+    assert (german["immutable"], german["increase_only"]) == (
+        ["foreign_worker", "personal_status_sex"], ["age"])
+    assert (adult["immutable"], adult["increase_only"]) == (["age", "race", "sex"], [])
+    assert (compas["immutable"], compas["increase_only"]) == (
+        ["age", "c_charge_degree", "race", "sex"], [])
+
+
+def test_reference_attributes_exist_in_the_datasets():
+    for name, refs in REFERENCES.items():
+        for ref in refs.values():
+            marked = set(ref["immutable"]) | set(ref.get("increase_only", []))
+            assert marked <= set(DATASETS[name].features), (name, ref["name"])
+
+
+# ------------------------------------------------------------- plausibilidade
+
+def test_only_new_rare_pairs_are_implausible():
+    train = pd.DataFrame({"sex": ["M"] * 500 + ["F"] * 500,
+                          "rel": ["Husband"] * 500 + ["Wife"] * 500})
+    pl = PairPlausibility(train, ["sex", "rel"])
+    q = pd.Series({"sex": "M", "rel": "Husband"})
+    assert pl.is_implausible(q, pd.Series({"sex": "M", "rel": "Wife"}))
+    assert not pl.is_implausible(q, pd.Series({"sex": "F", "rel": "Wife"}))
+    odd = pd.Series({"sex": "M", "rel": "Wife"})  # par raro que a pessoa já tinha
+    assert not pl.is_implausible(odd, odd)
+
+
+# ---------------------------------------------------------------- restrições
+
+def test_increase_only_becomes_a_per_client_range():
+    cons = Constraints(increase_only=["age", "edu"], orders=DS.orders)
+    cons._max = {"age": 75}
+    assert cons.range_for(QUERY) == {"age": [30, 75], "edu": ["mid", "high"]}
+    assert Constraints().range_for(QUERY) is None
+
+
+# ------------------------------------------------------------ teto de chamadas
+
+class _Constant:
+    classes_ = np.array([0, 1])
+
+    def predict_proba(self, X):
+        return np.tile([0.3, 0.7], (len(X), 1))
+
+
+def test_budget_raises_after_the_limit_and_resets():
+    m = BudgetedModel(_Constant(), budget=3)
+    X = pd.DataFrame({"a": [1]})
+    for _ in range(3):
+        m.predict_proba(X)
+    with pytest.raises(CallBudgetExceeded):
+        m.predict_proba(X)
+    m.reset(None)
+    for _ in range(10):
+        m.predict_proba(X)
+    assert m.calls == 10
+
+
+def test_budgeted_model_survives_pickling():
+    # Os workers do joblib recebem o modelo por pickle (o __getattr__ já entrou em
+    # recursão aqui uma vez).
+    m = pickle.loads(pickle.dumps(BudgetedModel(_Constant(), budget=5)))
+    assert m.budget == 5 and list(m.classes_) == [0, 1]
+
+
+# ------------------------------------------------------------ preditor rápido
+
+def test_single_row_predictor_is_bitwise_identical_on_german():
+    ds = DATASETS["german"]
+    split = split_data(ds.load(), ds.outcome, seed=0)
+    model, _ = train_model(split, ds, seed=0)
+    fast = check_single_row_predictor(model, split.test[ds.features], n=50)
+    row = split.test[ds.features].iloc[[0]]
+    assert np.array_equal(fast.predict_proba(row), model.predict_proba(row))

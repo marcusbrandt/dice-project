@@ -1,22 +1,23 @@
-"""Semana 1: Baseline do DiCE (German Credit e Adult).
+"""Gera contrafactuais com o DiCE em várias condições e calcula as métricas.
 
-Treina o modelo, escolhe clientes negados do conjunto de teste e gera
-contrafactuais em duas condições:
+Treina o modelo, escolhe clientes negados do conjunto de teste e gera contrafactuais
+para os mesmos clientes em cada condição:
 
-- `original`: DiCE sem restrições (o baseline da Modalidade A).
-- `manual`: DiCE com as restrições da lista de referência, escritas à mão.
-  Serve de teto de comparação para o detector automático.
-- `detector`: Restrições do detector (pontuação causal `skeleton`, sem especialista).
+- `original`: DiCE sem restrições (o baseline; sempre mantido).
+- `manual`: Restrições da lista de referência, escritas à mão. Teto de comparação.
+- `detector`: Restrições do detector congelado (D26; pontuação causal `skeleton`).
 - `detector_bk`: Detector com conhecimento de fundo no PC (`background_roots` da
   base). Mede quanto o conhecimento de especialista acrescenta (D13).
+- `age_only`, `random_k`: Controles (D29). Fixam só a idade, ou o mesmo número de
+  atributos que o detector, sorteados.
 
-Protocolo (D11 no CHANGELOG): O detector é desenvolvido no Adult e avaliado uma
-única vez no German Credit. Por isso as condições do detector no German Credit
-exigem `--final`.
+Protocolo (D11, D24): O detector é desenvolvido no Adult. German Credit e COMPAS são
+bases de teste, e nelas as condições que dependem do detector exigem `--final`.
 
 Uso:
-    python scripts/run_baseline.py --dataset german --n 100 --k 4
-    python scripts/run_baseline.py --dataset adult --n 100 --k 4
+    python scripts/run_baseline.py --dataset german --conditions original manual
+    python scripts/run_baseline.py --dataset adult --oversample 3
+    python scripts/progress.py --watch 60     # acompanhar, em outro terminal
 """
 
 from __future__ import annotations
@@ -63,6 +64,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
     """
     out = {}
     detector_fixed = None
+    cache: dict = {}  # previsibilidade e custo, iguais para `detector` e `detector_bk`
     for name in names:
         if name == "original":
             out[name] = Constraints()
@@ -81,7 +83,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
             else:
                 scores = score_features(train, ds.features, ds.continuous, seed=seed,
                                         causal_mode=mode, roots=ds.background_roots,
-                                        components=components)
+                                        components=components, cache=cache)
                 cons = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
                 fixed = [f for f in ds.features if f not in cons.features_to_vary]
             if name == "detector":
@@ -124,7 +126,8 @@ def main() -> None:
                    help="clientes gerados em paralelo (-1 = todos os núcleos); não muda o resultado")
     p.add_argument("--call-budget", type=int, default=DEFAULT_CALL_BUDGET,
                    help="teto de chamadas ao modelo por cliente; acima dele o cliente conta "
-                        "como sem contrafactual (D32). 0 desliga")
+                        "como sem contrafactual (D32). O teto efetivo é multiplicado por "
+                        "--oversample (D34). 0 desliga")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
@@ -227,7 +230,8 @@ def main() -> None:
         agg = summarize(per_person)
         agg["seconds"] = round(elapsed, 1)
         calls = per_person["model_calls"].dropna()
-        agg["call_budget"] = {"exceeded": int(per_person["budget_exceeded"].sum()),
+        agg["call_budget"] = {"limit": (args.call_budget or 0) * args.oversample or None,
+                              "exceeded": int(per_person["budget_exceeded"].sum()),
                               "max_calls": int(calls.max()) if len(calls) else None,
                               "median_calls": float(calls.median()) if len(calls) else None}
         agg["constraints"] = {"fixed": [f for f in ds.features if cons.features_to_vary != "all"

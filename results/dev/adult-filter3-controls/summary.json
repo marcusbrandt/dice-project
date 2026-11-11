@@ -21,7 +21,7 @@
     ],
     "weight_scale": 0.0,
     "oversample": 3,
-    "jobs": -1,
+    "jobs": 8,
     "call_budget": 50000,
     "final": false
   },
@@ -74,8 +74,9 @@
       "has_actionable_mcce": 0.54,
       "actionable_frac_provisional": 0.51,
       "has_actionable_provisional": 0.51,
-      "seconds": 951.0,
+      "seconds": 528.6,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1112,
         "median_calls": 130.5
@@ -157,8 +158,9 @@
       "has_actionable_mcce": 1.0,
       "actionable_frac_provisional": 0.71,
       "has_actionable_provisional": 0.83,
-      "seconds": 879.6,
+      "seconds": 363.9,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1084,
         "median_calls": 88.5
@@ -240,8 +242,9 @@
       "has_actionable_mcce": 0.32,
       "actionable_frac_provisional": 0.2858,
       "has_actionable_provisional": 0.37,
-      "seconds": 880.2,
+      "seconds": 331.8,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1089,
         "median_calls": 88.5
@@ -323,8 +326,9 @@
       "has_actionable_mcce": 0.59,
       "actionable_frac_provisional": 0.43,
       "has_actionable_provisional": 0.5,
-      "seconds": 703.0,
+      "seconds": 350.0,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1102,
         "median_calls": 119.0
@@ -406,8 +410,9 @@
       "has_actionable_mcce": 0.05,
       "actionable_frac_provisional": 0.0658,
       "has_actionable_provisional": 0.11,
-      "seconds": 444.6,
+      "seconds": 201.3,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1122,
         "median_calls": 129.0
@@ -489,8 +494,9 @@
       "has_actionable_mcce": 0.93,
       "actionable_frac_provisional": 0.8017,
       "has_actionable_provisional": 0.93,
-      "seconds": 498.5,
+      "seconds": 298.8,
       "call_budget": {
+        "limit": 150000,
         "exceeded": 0,
         "max_calls": 1127,
         "median_calls": 140.0
@@ -572,10 +578,11 @@
       "has_actionable_mcce": 0.36,
       "actionable_frac_provisional": 0.3117,
       "has_actionable_provisional": 0.38,
-      "seconds": 2735.5,
+      "seconds": 1106.6,
       "call_budget": {
-        "exceeded": 6,
-        "max_calls": 50001,
+        "limit": 150000,
+        "exceeded": 5,
+        "max_calls": 150001,
         "median_calls": 3957.0
       },
       "constraints": {

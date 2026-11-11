@@ -5,9 +5,14 @@ em `Constraints`:
 
 - `features_to_vary`: Atributos que podem mudar (os difíceis ficam fixos).
 - `feature_weights`: Peso de cada atributo na distância (difícil = mais caro).
-- `permitted_range`: Faixa permitida (ex.: idade só pode aumentar).
+- `permitted_range`: Faixa permitida.
+- `increase_only`: Atributos que só podem aumentar (ex.: idade); viram uma faixa
+  por cliente.
 
 O baseline é `Constraints()` vazio, ou seja, o DiCE original.
+
+O modelo vai ao DiCE dentro de `BudgetedModel`, que conta as chamadas por cliente
+(teto de D32 e D34) e usa um preditor rápido de uma linha, com resultado idêntico.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from .datasets import Dataset
+from .model import check_single_row_predictor
 
 
 @dataclass
@@ -53,6 +59,11 @@ class Constraints:
 # (`do_random_init` no DiCE 0.12). Quando as restrições fecham demais a região
 # permitida, o laço não termina. O teto conta chamadas, não tempo, para o resultado
 # não depender da carga da máquina.
+#
+# O valor vale para `total_cfs` contrafactuais pedidos sem filtro. O número de sorteios
+# de que o DiCE precisa é proporcional à população do genético (10 x contrafactuais
+# pedidos), então com `oversample` o teto efetivo é `call_budget * oversample` (D34):
+# O mesmo cliente não pode ficar sem contrafactual só por o filtro pedir mais.
 DEFAULT_CALL_BUDGET = 50_000
 
 
@@ -67,10 +78,13 @@ class BudgetedModel:
     e o cliente passa a contar como "sem contrafactual" (D32).
     """
 
-    def __init__(self, model, budget: int | None = DEFAULT_CALL_BUDGET):
+    def __init__(self, model, budget: int | None = DEFAULT_CALL_BUDGET, fast=None):
         self.model = model
         self.budget = budget
         self.calls = 0
+        # Preditor de uma linha com resultado idêntico ao do modelo (ver
+        # `model.SingleRowPredictor`); None usa sempre o modelo.
+        self.fast = fast
 
     def reset(self, budget: int | None) -> None:
         self.budget = budget
@@ -83,6 +97,8 @@ class BudgetedModel:
 
     def predict_proba(self, X):
         self._tick()
+        if self.fast is not None and len(X) == 1 and isinstance(X, pd.DataFrame):
+            return self.fast.predict_proba(X)
         return self.model.predict_proba(X)
 
     def predict(self, X):
@@ -92,7 +108,7 @@ class BudgetedModel:
     def __getattr__(self, name):  # classes_, etc.
         # Na desserialização (workers do joblib) `model` ainda não existe: Sem esta
         # guarda, o acesso a `self.model` chamaria __getattr__ de novo, sem fim.
-        if name == "model":
+        if name in ("model", "fast", "budget", "calls"):
             raise AttributeError(name)
         return getattr(self.model, name)
 
@@ -100,7 +116,12 @@ class BudgetedModel:
 def build_explainer(train: pd.DataFrame, model, ds: Dataset, method: str = "genetic") -> dice_ml.Dice:
     data = dice_ml.Data(dataframe=train[ds.features + [ds.outcome]],
                         continuous_features=ds.continuous, outcome_name=ds.outcome)
-    wrapped = dice_ml.Model(model=BudgetedModel(model), backend="sklearn")
+    try:
+        # Confere igualdade exata com o Pipeline em 200 linhas antes de usar.
+        fast = check_single_row_predictor(model, train[ds.features], n=200)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        fast = None  # modelo que não é o Pipeline de `build_model`
+    wrapped = dice_ml.Model(model=BudgetedModel(model, fast=fast), backend="sklearn")
     return dice_ml.Dice(data, wrapped, method=method)
 
 
@@ -126,7 +147,8 @@ def generate(
     `total_cfs` primeiros na ordem do DiCE (D22). Se sobrarem menos, fica com menos:
     Nunca completa com implausíveis.
 
-    `call_budget` limita as chamadas ao modelo por cliente (D32); None desliga. Se
+    `call_budget` limita as chamadas ao modelo por cliente (D32); None desliga. O teto
+    efetivo é `call_budget * oversample` (D34). Se
     `stats` for uma lista, recebe por cliente {"model_calls", "budget_exceeded",
     "client_seconds"}. `on_done(i, info)` é chamada a cada cliente concluído, na ordem em que
     terminam (para acompanhar o progresso).
@@ -139,7 +161,8 @@ def generate(
                             if f not in constraints.orders}
 
     jobs = [(explainer, row, constraints, features, queries[features].dtypes.to_dict(),
-             total_cfs, seed, plausibility, oversample, call_budget)
+             total_cfs, seed, plausibility, oversample,
+             call_budget * oversample if call_budget else None)
             for _, row in queries[features].iterrows()]
     results = [None] * len(jobs)
     if n_jobs == 1:

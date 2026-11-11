@@ -17,8 +17,9 @@ a converte nos parâmetros públicos do DiCE (`features_to_vary`, `feature_weigh
 ```
 data/raw/german.csv         German Credit (Statlog, UCI), arquivo original
 data/raw/adult/             Adult (UCI), arquivos originais adult.data e adult.test
+data/raw/compas/            COMPAS (ProPublica): Baixado na primeira execução, fora do git
 src/diceproj/
-  datasets/                 Uma descrição (`Dataset`) por base: german.py, adult.py
+  datasets/                 Uma descrição (`Dataset`) por base: german.py, adult.py, compas.py
   model.py                  Rede neural pequena (1 camada oculta, 20 neurônios), como no artigo
   model_torch.py            Mesma rede em PyTorch, para o método gradient (opcional)
   plausibility.py           Pares de categorias raros no treino (métrica e filtro)
@@ -27,11 +28,14 @@ src/diceproj/
   metrics.py                Validade, proximidade, esparsidade, diversidade, acionabilidade
   reference.py              Listas de referência por base (padrão-ouro, só para avaliação)
   detector/                 Detector automático (versão 2; modos skeleton, directed, background)
-scripts/run_baseline.py     Condições original, manual, detector e detector_bk, por base
+scripts/run_baseline.py     Condições original, manual, detector, detector_bk e controles, por base
 scripts/run_detector.py     Pontuações, grafo do PC e avaliação do detector, por base
 scripts/progress.py         Andamento das rodadas: Porcentagem, tempo restante, travamentos
+scripts/run_seeds.sh        Várias sementes (D33): 5 sementes x 3 bases, com filtro
+scripts/aggregate_seeds.py  Junta as sementes em results/seeds/summary.json
 results/baseline/<base>/    summary.json (versionado) e CSVs (regenerados pelo script)
 results/detector/<base>/    scores_<modo>.json, graph_<modo>.json, evaluation.json
+tests/                      Testes rápidos das métricas, listas, filtro e teto (python -m pytest)
 CHANGELOG.md                Registro de mudanças, correções e decisões (D1, D2...)
 ```
 
@@ -208,14 +212,18 @@ Acurácia 0,67, AUC 0,73. 100 clientes com previsão de reincidência. Consenso:
 | Condição | Atributos fixos | Sem filtro | Com filtro | Clientes no teto (D32) |
 |---|---|---|---|---|
 | Original | – | 41% | 73% | 0 / 0 |
-| Manual (consenso) | age, sex, race, c_charge_degree | 78% | 61% | 22 / 39 |
-| **Detector** | age, priors_count, c_charge_degree | **44%** | **58%** | 6 / 9 |
-| Detector + fundo | age, sex | 75% | 70% | 0 / 19 |
-| `age_only` | age | 71% | 69% | 0 / 8 |
-| `random_k`, média (faixa) | 3 sorteados | 38% (2–75) | 37% (3–72) | |
+| Manual (consenso) | age, sex, race, c_charge_degree | 78% | 80% | 22 / 20 |
+| **Detector** | age, priors_count, c_charge_degree | **44%** | **58%** | 6 / 7 |
+| Detector + fundo | age, sex | 75% | 73% | 0 / 4 |
+| `age_only` | age | 71% | 72% | 0 / 0 |
+| `random_k`, média (faixa) | 3 sorteados | 38% (2–75) | 39% (3–72) | |
+
+A coluna "com filtro" usa o teto de chamadas proporcional ao pedido (D34: 150.000 com
+filtro, 50.000 sem). Com o teto antigo, igual nos dois casos, ela dava 61% (manual), 58%
+(detector), 70% (detector + fundo) e 69% (`age_only`); ver o `CHANGELOG.md`.
 
 Detector contra `age_only`, cliente a cliente: Sem filtro 6 / 33 (p < 0,001); com filtro
-7 / 18 (p = 0,04).
+4 / 18 (p = 0,004).
 
 **Leitura:**
 - **Como ranking, o detector acerta mais que no German Credit**, mas como restrição fica
@@ -224,13 +232,14 @@ Detector contra `age_only`, cliente a cliente: Sem filtro 6 / 33 (p < 0,001); co
   sobretudo sexo, raça e as contagens juvenis. Os dois sorteios que fixam `priors_count`
   dão 2% a 4%.
 - **O teto de chamadas pesa no COMPAS:** Com só 9 atributos, as restrições fecham a região
-  e muitos clientes ficam sem contrafactual (até 39 na condição manual com filtro). Por
-  isso a manual cai de 78% para 61% com o filtro, que pede 12 contrafactuais em vez de 4.
+  e parte dos clientes fica sem contrafactual mesmo com o teto triplicado (20 na condição
+  manual com filtro, 7 no detector). Esses clientes contam como sem saída, e não dá para
+  saber se uma busca mais longa acharia uma.
 - **O COMPAS é uma base difícil para recurso:** Na prática, nenhum atributo pode ser
   mudado pela pessoa. Antecedentes só aumentam, e as listas publicadas os tratam como
   mutáveis. Fixar `priors_count` é defensável na realidade, mas conta como erro contra o
   consenso.
-- **A variante com conhecimento de fundo (`detector_bk`) é a melhor** (75% e 70%, perto do
+- **A variante com conhecimento de fundo (`detector_bk`) é a melhor** (75% e 73%, perto do
   `age_only`), mas não é a configuração congelada e não pode ser trocada depois de ver o
   resultado.
 
@@ -304,7 +313,11 @@ as condições. Métrica principal: Clientes com ao menos uma saída acionável 
 contrafactuais são implausíveis. Com o filtro, sobram contrafactuais plausíveis para
 54% dos clientes.
 
-**Leitura:** O filtro melhora o baseline nas duas bases. O detector ainda fica abaixo do
+**Leitura:** A coluna "com filtro" junta dois efeitos (D35): A busca maior (12
+contrafactuais em vez de 4) e o descarte dos implausíveis. Na condição original, pedir 12
+e ficar com os 4 primeiros, sem descartar nenhum, já dá os mesmos 67% (German), 63% (Adult)
+e 73% (COMPAS): Ali o ganho vem da busca maior. O descarte pesa onde há muitos
+implausíveis, como no Adult com restrições. O detector ainda fica abaixo do
 DiCE original no Adult: Ao fixar atributos acoplados (`relationship`, `occupation`), ele
 bloqueia os caminhos coerentes, e o DiCE só encontra mudanças incoerentes, que o filtro
 descarta.

@@ -51,7 +51,8 @@ def alive(pid: int) -> bool:
 
 
 def describe(st: dict, now: float, stall_minutes: float) -> tuple[list[str], float | None]:
-    elapsed = now - st["started"]
+    # Rodada concluída: O tempo para de contar na última gravação.
+    elapsed = (st["updated"] if st["status"] == "done" else now) - st["started"]
     done, total = st["done_total"], st["total"]
     pct = 100 * done / total if total else 100.0
     eta = None
