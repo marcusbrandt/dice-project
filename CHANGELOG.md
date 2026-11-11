@@ -20,6 +20,42 @@ Categorias usadas em cada entrada:
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 - **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
 
+## 2026-11-11: Teto de chamadas ao modelo por cliente (D32)
+
+**Corrigido**
+- Rodadas travadas no COMPAS e nos controles do Adult: Quatro processos ficaram de 3 a 10
+  horas presos em 3 clientes cada. A causa está no DiCE 0.12 (`dice_genetic.py`,
+  `do_random_init`): Quando a inicialização pela árvore KD não completa a população, o
+  `genetic` sorteia candidatos na região permitida até achar um número fixo que mude a
+  decisão do modelo, sem limite de tentativas. Se as restrições fecham demais a região
+  (`random_k`, `detector_bk` no COMPAS, que tem só 9 atributos), o laço não termina e o
+  DiCE não levanta erro. Os resultados dessas quatro rodadas não foram gravados e foram
+  descartados; nenhum resultado do baseline do COMPAS tinha sido visto.
+- `summary.json` passa a ser gravado ao fim de cada condição, para um travamento não
+  apagar as condições já concluídas.
+
+**Adicionado**
+- `explain.BudgetedModel`: Envolve o classificador passado ao DiCE e conta as chamadas a
+  `predict`/`predict_proba` (o DiCE continua sem modificação). Acima do teto, o cliente
+  conta como "sem contrafactual", igual a quando o DiCE levanta erro.
+- `--call-budget` em `run_baseline.py` (padrão 50.000; 0 desliga). O resumo de cada
+  condição traz `call_budget` (clientes que atingiram o teto, máximo e mediana de
+  chamadas), e o `per_person.csv` traz `model_calls` e `budget_exceeded`.
+
+**Decisões**
+- **D32. Teto por número de chamadas, não por tempo:** Um limite de tempo dependeria da
+  carga da máquina, e o resultado deixaria de ser reprodutível. Um cliente normal faz
+  cerca de 20 chamadas (o laço genético avalia a população em lote); o máximo observado
+  no German Credit foi 1.015. O teto de 50.000 fica 50 vezes acima disso e só pega o laço
+  de sorteio. Vale igual para todas as condições. Não se aplica ao backend PyTorch.
+- **Verificação:** O German Credit foi rodado de novo inteiro (10 condições, com e sem
+  filtro) com o teto. Nenhum cliente o atingiu, os 20 resumos são idênticos aos
+  publicados e os 20 arquivos de contrafactuais são idênticos byte a byte. Os resumos
+  publicados ganharam só o campo `call_budget`.
+- **COMPAS:** Rodar de novo após a correção não é calibrar o detector: Nada nele mudou, e
+  o baseline do COMPAS ainda não tinha sido visto. A avaliação do detector
+  (`run_detector.py --final`) não usa o DiCE e não foi refeita.
+
 ## 2026-11-10: Backend PyTorch com o método gradient (código, validação pendente)
 
 **Adicionado**

@@ -24,7 +24,8 @@
     "weight_scale": 0.0,
     "oversample": 1,
     "jobs": -1,
-    "final": true
+    "final": true,
+    "call_budget": 50000
   },
   "model": {
     "accuracy": 0.71,
@@ -130,6 +131,11 @@
         "foreign_worker": 0.271,
         "existing_credits": 0.208,
         "num_dependents": 0.104
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 29,
+        "median_calls": 19.0
       }
     },
     "manual": {
@@ -214,6 +220,11 @@
         "installment_rate": 0.312,
         "existing_credits": 0.271,
         "num_dependents": 0.104
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 25,
+        "median_calls": 19.0
       }
     },
     "detector": {
@@ -296,6 +307,11 @@
         "other_debtors": 0.292,
         "existing_credits": 0.25,
         "num_dependents": 0.062
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 28,
+        "median_calls": 19.0
       }
     },
     "detector_bk": {
@@ -378,6 +394,11 @@
         "residence_since": 0.354,
         "installment_rate": 0.333,
         "num_dependents": 0.042
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 1007,
+        "median_calls": 19.0
       }
     },
     "age_only": {
@@ -460,6 +481,11 @@
         "foreign_worker": 0.271,
         "existing_credits": 0.271,
         "num_dependents": 0.083
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 33,
+        "median_calls": 19.0
       }
     },
     "random_k_s0": {
@@ -542,6 +568,11 @@
         "residence_since": 0.375,
         "existing_credits": 0.271,
         "num_dependents": 0.083
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 1007,
+        "median_calls": 19.0
       }
     },
     "random_k_s1": {
@@ -624,6 +655,11 @@
         "residence_since": 0.146,
         "existing_credits": 0.125,
         "num_dependents": 0.021
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 35,
+        "median_calls": 19.0
       }
     },
     "random_k_s2": {
@@ -706,6 +742,11 @@
         "other_installment_plans": 0.417,
         "residence_since": 0.188,
         "num_dependents": 0.062
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 1007,
+        "median_calls": 19.0
       }
     },
     "random_k_s3": {
@@ -788,6 +829,11 @@
         "residence_since": 0.271,
         "installment_rate": 0.271,
         "foreign_worker": 0.188
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 1009,
+        "median_calls": 19.0
       }
     },
     "random_k_s4": {
@@ -870,6 +916,11 @@
         "other_debtors": 0.375,
         "installment_rate": 0.104,
         "num_dependents": 0.021
+      },
+      "call_budget": {
+        "exceeded": 0,
+        "max_calls": 1007,
+        "median_calls": 19.0
       }
     }
   }

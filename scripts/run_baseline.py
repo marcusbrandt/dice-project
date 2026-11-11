@@ -35,7 +35,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.detector import SCORES, score_features, to_constraints  # noqa: E402
-from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
+from diceproj.explain import (DEFAULT_CALL_BUDGET, Constraints, build_explainer,  # noqa: E402
+                              generate)
 from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.plausibility import PairPlausibility  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
@@ -120,9 +121,14 @@ def main() -> None:
                         "descarta os implausíveis (D22), em todas as condições")
     p.add_argument("--jobs", type=int, default=-1,
                    help="clientes gerados em paralelo (-1 = todos os núcleos); não muda o resultado")
+    p.add_argument("--call-budget", type=int, default=DEFAULT_CALL_BUDGET,
+                   help="teto de chamadas ao modelo por cliente; acima dele o cliente conta "
+                        "como sem contrafactual (D32). 0 desliga")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
+    if args.backend == "torch":
+        args.call_budget = None  # o gradient não usa o laço sem limite do genetic (D32)
     if (args.dataset in TEST_DATASETS and not args.final
             and set(args.conditions) & set(DETECTOR_CONDITIONS)):
         p.error(f"{args.dataset} é base de teste do detector (D11, D24). Use --conditions "
@@ -166,7 +172,7 @@ def main() -> None:
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
     # Mescla com um summary.json anterior da mesma configuração (só as condições mudam).
     same = ["dataset", "backend", "n", "k", "method", "seed", "reference", "oversample", "threshold",
-            "weight_scale", "components"]
+            "weight_scale", "components", "call_budget"]
     previous = out / "summary.json"
     if previous.exists():
         old = json.loads(previous.read_text())
@@ -183,10 +189,12 @@ def main() -> None:
     for name, cons in conds.items():
         print(f"\n== Condição: {name} ==")
         t0 = time.time()
+        stats: list[dict] = []
         cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
                            seed=args.seed, train=split.train,
                            plausibility=plausibility if args.oversample > 1 else None,
-                           oversample=args.oversample, n_jobs=args.jobs)
+                           oversample=args.oversample, n_jobs=args.jobs,
+                           call_budget=args.call_budget or None, stats=stats)
         elapsed = time.time() - t0
 
         rows, all_cfs = [], []
@@ -200,7 +208,7 @@ def main() -> None:
                     other = evaluate_one(q, cfs, model, args.k, mads, ref, ds)
                     m[f"actionable_frac_{ref_name}"] = other["actionable_frac"]
                     m[f"has_actionable_{ref_name}"] = other["has_actionable"]
-            m.update(person=i, **groups.iloc[i].to_dict())
+            m.update(person=i, **groups.iloc[i].to_dict(), **stats[i])
             rows.append(m)
             if cfs is not None:
                 all_cfs.append(cfs.assign(person=i))
@@ -213,6 +221,10 @@ def main() -> None:
 
         agg = summarize(per_person)
         agg["seconds"] = round(elapsed, 1)
+        calls = per_person["model_calls"].dropna()
+        agg["call_budget"] = {"exceeded": int(per_person["budget_exceeded"].sum()),
+                              "max_calls": int(calls.max()) if len(calls) else None,
+                              "median_calls": float(calls.median()) if len(calls) else None}
         agg["constraints"] = {"fixed": [f for f in ds.features if cons.features_to_vary != "all"
                                         and f not in cons.features_to_vary],
                               "increase_only": cons.increase_only}
@@ -225,8 +237,9 @@ def main() -> None:
             agg["features_changed_freq"] = (changed.value_counts() / len(per_person)).round(3).to_dict()
         summary["conditions"][name] = agg
         print(json.dumps({k: v for k, v in agg.items() if k != "features_changed_freq"}, indent=2))
+        # Grava a cada condição, para um travamento não apagar as anteriores.
+        (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
 
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print(f"\nResultados em {out}")
 
 

@@ -47,10 +47,59 @@ class Constraints:
     _max: dict = field(default_factory=dict, repr=False)
 
 
+# Teto de chamadas ao modelo por cliente (D32). Na inicialização, o `genetic` sorteia
+# candidatos até achar um número fixo que mude a decisão, sem limite de tentativas
+# (`do_random_init` no DiCE 0.12). Quando as restrições fecham demais a região
+# permitida, o laço não termina. O teto conta chamadas, não tempo, para o resultado
+# não depender da carga da máquina.
+DEFAULT_CALL_BUDGET = 50_000
+
+
+class CallBudgetExceeded(RuntimeError):
+    """O DiCE passou do teto de chamadas ao modelo para um cliente."""
+
+
+class BudgetedModel:
+    """Envolve o classificador e conta as chamadas que o DiCE faz a ele.
+
+    Não altera previsões: Só levanta `CallBudgetExceeded` quando o teto é atingido,
+    e o cliente passa a contar como "sem contrafactual" (D32).
+    """
+
+    def __init__(self, model, budget: int | None = DEFAULT_CALL_BUDGET):
+        self.model = model
+        self.budget = budget
+        self.calls = 0
+
+    def reset(self, budget: int | None) -> None:
+        self.budget = budget
+        self.calls = 0
+
+    def _tick(self) -> None:
+        self.calls += 1
+        if self.budget is not None and self.calls > self.budget:
+            raise CallBudgetExceeded(f"mais de {self.budget} chamadas ao modelo")
+
+    def predict_proba(self, X):
+        self._tick()
+        return self.model.predict_proba(X)
+
+    def predict(self, X):
+        self._tick()
+        return self.model.predict(X)
+
+    def __getattr__(self, name):  # classes_, etc.
+        # Na desserialização (workers do joblib) `model` ainda não existe: Sem esta
+        # guarda, o acesso a `self.model` chamaria __getattr__ de novo, sem fim.
+        if name == "model":
+            raise AttributeError(name)
+        return getattr(self.model, name)
+
+
 def build_explainer(train: pd.DataFrame, model, ds: Dataset, method: str = "genetic") -> dice_ml.Dice:
     data = dice_ml.Data(dataframe=train[ds.features + [ds.outcome]],
                         continuous_features=ds.continuous, outcome_name=ds.outcome)
-    wrapped = dice_ml.Model(model=model, backend="sklearn")
+    wrapped = dice_ml.Model(model=BudgetedModel(model), backend="sklearn")
     return dice_ml.Dice(data, wrapped, method=method)
 
 
@@ -65,6 +114,8 @@ def generate(
     plausibility=None,
     oversample: int = 1,
     n_jobs: int = 1,
+    call_budget: int | None = DEFAULT_CALL_BUDGET,
+    stats: list | None = None,
 ) -> list[pd.DataFrame | None]:
     """Gera `total_cfs` contrafactuais para cada linha de `queries`.
 
@@ -72,6 +123,9 @@ def generate(
     `total_cfs * oversample` contrafactuais, descarta os implausíveis e fica com os
     `total_cfs` primeiros na ordem do DiCE (D22). Se sobrarem menos, fica com menos:
     Nunca completa com implausíveis.
+
+    `call_budget` limita as chamadas ao modelo por cliente (D32); None desliga. Se
+    `stats` for uma lista, recebe por cliente {"model_calls", "budget_exceeded"}.
 
     Retorna uma lista (um item por pessoa) com o DataFrame de contrafactuais,
     ou None quando o DiCE não encontra nenhum.
@@ -81,18 +135,22 @@ def generate(
                             if f not in constraints.orders}
 
     jobs = [(explainer, row, constraints, features, queries[features].dtypes.to_dict(),
-             total_cfs, seed, plausibility, oversample)
+             total_cfs, seed, plausibility, oversample, call_budget)
             for _, row in queries[features].iterrows()]
     if n_jobs == 1:
-        return [_generate_one(*j) for j in jobs]
-    # Cada cliente fixa as próprias sementes, então o resultado em paralelo é igual
-    # ao sequencial.
-    from joblib import Parallel, delayed
-    return Parallel(n_jobs=n_jobs)(delayed(_generate_one)(*j) for j in jobs)
+        results = [_generate_one(*j) for j in jobs]
+    else:
+        # Cada cliente fixa as próprias sementes e zera o próprio contador, então o
+        # resultado em paralelo é igual ao sequencial.
+        from joblib import Parallel, delayed
+        results = Parallel(n_jobs=n_jobs)(delayed(_generate_one)(*j) for j in jobs)
+    if stats is not None:
+        stats.extend(info for _, info in results)
+    return [cfs for cfs, _ in results]
 
 
 def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed,
-                  plausibility, oversample):
+                  plausibility, oversample, call_budget=DEFAULT_CALL_BUDGET):
     # O método genetic usa `np.random` e `random` sem aceitar semente. Fixar as
     # duas antes de cada cliente torna o resultado reprodutível e independente
     # da ordem dos clientes, das condições e do paralelismo.
@@ -108,6 +166,21 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
         explainer = copy.deepcopy(explainer)
         if any(f in constraints.orders for f in constraints.increase_only):
             raise ValueError("O DiCE (PyTorch) só aceita permitted_range em contínuos")
+    counter = getattr(explainer.model, "model", None)
+    if isinstance(counter, BudgetedModel):
+        counter.reset(call_budget)
+    else:
+        counter = None  # backend PyTorch: O gradient não tem o laço sem limite
+    info = {"model_calls": None, "budget_exceeded": False}
+    cfs = _run_dice(explainer, row, constraints, features, dtypes, total_cfs, seed,
+                    plausibility, oversample, is_torch, info)
+    if counter is not None:
+        info["model_calls"] = counter.calls
+    return cfs, info
+
+
+def _run_dice(explainer, row, constraints, features, dtypes, total_cfs, seed, plausibility,
+              oversample, is_torch, info):
     q = row.to_frame().T.astype(dtypes)
     kwargs = dict(
         total_CFs=total_cfs * oversample,
@@ -133,6 +206,10 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
             keep = [not plausibility.is_implausible(row, cf) for _, cf in cfs[features].iterrows()]
             cfs = cfs[keep].head(total_cfs)
         return None if cfs is None or len(cfs) == 0 else cfs.reset_index(drop=True)
+    except CallBudgetExceeded as err:
+        info["budget_exceeded"] = True
+        print(f"  [aviso] teto de chamadas (D32): {err}")
+        return None
     except Exception as err:  # o DiCE levanta erro quando não acha CF
         print(f"  [aviso] sem contrafactual: {err.__class__.__name__}: {str(err)[:80]}")
         return None
