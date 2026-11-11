@@ -20,6 +20,8 @@ data/raw/adult/             Adult (UCI), arquivos originais adult.data e adult.t
 src/diceproj/
   datasets/                 Uma descrição (`Dataset`) por base: german.py, adult.py
   model.py                  Rede neural pequena (1 camada oculta, 20 neurônios), como no artigo
+  model_torch.py            Mesma rede em PyTorch, para o método gradient (opcional)
+  plausibility.py           Pares de categorias raros no treino (métrica e filtro)
   explain.py                Chamada ao DiCE; restrições entram só por `Constraints`
   metrics.py                Validade, proximidade, esparsidade, diversidade, acionabilidade
   reference.py              Listas de referência por base (padrão-ouro, só para avaliação)
@@ -230,7 +232,9 @@ descarta.
 4. **Controles e COMPAS:** Condições de controle (atributos fixos sorteados; só a idade)
    e avaliação única no COMPAS (listas fechadas, D28).
 5. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
-6. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
+6. **Opcional:** Backend PyTorch com o método `gradient` do artigo (`--backend torch`,
+   código pronto; requer `requirements-torch.txt`). Falta a rodada de comparação
+   `genetic` × `gradient` (D31).
 
 ## Referências
 

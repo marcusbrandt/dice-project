@@ -12,6 +12,7 @@ O baseline é `Constraints()` vazio, ou seja, o DiCE original.
 
 from __future__ import annotations
 
+import copy
 import random
 from dataclasses import dataclass, field
 
@@ -97,6 +98,16 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
     # da ordem dos clientes, das condições e do paralelismo.
     random.seed(seed)
     np.random.seed(seed)
+    is_torch = explainer.__class__.__name__ == "DicePyTorch"
+    if is_torch:
+        import torch
+        torch.manual_seed(seed)
+        torch.set_num_threads(1)  # os clientes já rodam em paralelo
+        # O DicePyTorch grava o `permitted_range` no `data_interface` compartilhado,
+        # o que vazaria a faixa de um cliente para o próximo. Cópia por cliente.
+        explainer = copy.deepcopy(explainer)
+        if any(f in constraints.orders for f in constraints.increase_only):
+            raise ValueError("O DiCE (PyTorch) só aceita permitted_range em contínuos")
     q = row.to_frame().T.astype(dtypes)
     kwargs = dict(
         total_CFs=total_cfs * oversample,
@@ -104,6 +115,12 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
         features_to_vary=constraints.features_to_vary,
         permitted_range=constraints.range_for(row),
     )
+    if is_torch and kwargs["permitted_range"]:
+        # O DicePyTorch exige faixa para todos os contínuos (o genetic completa sozinho).
+        full = {f: list(r) for f, r in explainer.data_interface.permitted_range.items()
+                if f in explainer.data_interface.continuous_feature_names}
+        full.update(kwargs["permitted_range"])
+        kwargs["permitted_range"] = full
     # Cada método do DiCE aceita parâmetros diferentes.
     if explainer.__class__.__name__ == "DiceRandom":
         kwargs["random_seed"] = seed  # o random ignora feature_weights

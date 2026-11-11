@@ -1,0 +1,5 @@
+# Opcional: Backend PyTorch com o método gradient do DiCE (run_baseline.py --backend torch).
+# Versão só para CPU (cerca de 200 MB). A GPU não é usada: A rede é pequena e o DiCE não
+# move tensores para a GPU.
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.2

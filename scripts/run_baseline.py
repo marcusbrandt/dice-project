@@ -102,7 +102,10 @@ def main() -> None:
     p.add_argument("--dataset", default="german", choices=list(DATASETS))
     p.add_argument("--n", type=int, default=100, help="número de clientes negados")
     p.add_argument("--k", type=int, default=4, help="contrafactuais por cliente")
-    p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"])
+    p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"],
+                   help="só no backend sklearn; o torch usa sempre o gradient")
+    p.add_argument("--backend", default="sklearn", choices=["sklearn", "torch"],
+                   help="torch: rede do artigo em PyTorch com o método gradient (opcional)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--reference", default="consensus", help="lista em reference.py (D15)")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
@@ -128,14 +131,20 @@ def main() -> None:
     ds = get_dataset(args.dataset)
     if args.reference not in REFERENCES[ds.name]:
         p.error(f"--reference para {ds.name}: {list(REFERENCES[ds.name])}")
-    default_dir = ds.name + (f"-filter{args.oversample}" if args.oversample > 1 else "")
+    default_dir = (ds.name + (f"-filter{args.oversample}" if args.oversample > 1 else "")
+                   + ("-torch" if args.backend == "torch" else ""))
     out = Path(args.out) if args.out else ROOT / "results" / "baseline" / default_dir
     out.mkdir(parents=True, exist_ok=True)
     reference = REFERENCES[ds.name][args.reference]
 
     df = ds.load()
     split = split_data(df, ds.outcome, seed=args.seed)
-    model, model_report = train_model(split, ds, seed=args.seed)
+    if args.backend == "torch":
+        from diceproj.model_torch import build_torch_explainer, train_torch_model
+        args.method = "gradient"
+        model, model_report, torch_data = train_torch_model(split, ds, seed=args.seed)
+    else:
+        model, model_report = train_model(split, ds, seed=args.seed)
     print(f"Base: {ds.name} ({len(df)} linhas). Modelo:", model_report)
 
     denied = split.test[model.predict(split.test[ds.features]) == 0]
@@ -146,14 +155,17 @@ def main() -> None:
     mads = compute_mads(split.train, ds.continuous)
     mads_std = compute_mads(split.train, ds.continuous, zero_fallback="std")
     plausibility = PairPlausibility(split.train, ds.categorical)
-    explainer = build_explainer(split.train, model, ds, method=args.method)
+    if args.backend == "torch":
+        explainer = build_torch_explainer(model, torch_data)
+    else:
+        explainer = build_explainer(split.train, model, ds, method=args.method)
 
     # Caminho relativo à raiz, para o summary.json não depender da máquina.
     config = {**vars(args), "dataset": ds.name, "out": str(out.resolve().relative_to(ROOT))
               if out.resolve().is_relative_to(ROOT) else str(out)}
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
     # Mescla com um summary.json anterior da mesma configuração (só as condições mudam).
-    same = ["dataset", "n", "k", "method", "seed", "reference", "oversample", "threshold",
+    same = ["dataset", "backend", "n", "k", "method", "seed", "reference", "oversample", "threshold",
             "weight_scale", "components"]
     previous = out / "summary.json"
     if previous.exists():

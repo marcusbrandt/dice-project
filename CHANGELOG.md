@@ -18,6 +18,44 @@ Categorias usadas em cada entrada:
 - **Controles para o detector:** Proposta na entrada "Avaliação final no German Credit".
 - **Avaliação final no COMPAS:** Listas fechadas (D28); falta rodar com `--final`.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
+- **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
+
+## 2026-11-10: Backend PyTorch com o método gradient (código, validação pendente)
+
+**Adicionado**
+- `src/diceproj/model_torch.py`: Rede do artigo (1 camada oculta, 20 neurônios, saída
+  sigmoide) em PyTorch, treinada na codificação do DiCE (one-hot e min-max do
+  `data_interface`), e `TorchClassifier`, com `predict`/`predict_proba` sobre DataFrames
+  brutos, para métricas e filtro funcionarem igual nos dois backends.
+- `--backend torch` em `run_baseline.py`: Usa o método `gradient` do DiCE, com os
+  hiperparâmetros padrão do artigo (proximidade 0,5, diversidade 1,0) e o pós-processamento
+  de esparsidade. Os resultados vão para `results/baseline/<base>[-filterN]-torch/`.
+- `requirements-torch.txt` (opcional, versão só para CPU).
+
+**Corrigido (antes de afetar resultados)**
+- O `DicePyTorch` grava o `permitted_range` no `data_interface` compartilhado, o que
+  vazaria a faixa de idade de um cliente para os seguintes. No backend PyTorch, cada
+  cliente usa uma cópia do explainer. O `genetic` não tem esse problema (o
+  `get_features_range` só lê), então os resultados anteriores não são afetados.
+- O `DicePyTorch` exige faixa para todos os contínuos no `permitted_range` (dava
+  `KeyError: 'duration'`). As faixas padrão são completadas antes de sobrepor as do
+  cliente.
+
+**Verificações (só com poucos clientes; nenhum resultado novo)**
+- Rede: AUC no teste de 0,90 no Adult (scikit-learn: 0,905) e 0,74 no German Credit
+  (scikit-learn: 0,75).
+- German Credit, condição `manual` (3 clientes): A idade nunca diminui, o sexo fica fixo
+  e os outros contínuos continuam livres.
+- Execução em paralelo idêntica à sequencial.
+- Filtro de plausibilidade funcionando com o `gradient` (4 clientes do Adult em 25 s).
+
+**Decisões**
+- **D30. PyTorch só na CPU:** A RTX 5080 está visível no WSL, mas não ajuda. O DiCE não
+  move tensores para a GPU no backend PyTorch, e a rede tem cerca de 1.200 pesos. O ganho
+  de tempo vem de gerar clientes em paralelo nos núcleos da CPU.
+- **D31 (pendente). Rodada com o gradient:** Antes de rodar as bases de teste com o
+  `gradient`, registrar o plano (condições, filtro e sementes), como no COMPAS. O detector
+  continua congelado (D26); só muda o método de busca.
 
 ## 2026-11-10: Condições de controle
 
