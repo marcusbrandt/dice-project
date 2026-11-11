@@ -16,7 +16,7 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Avaliação final no German Credit:** Com o detector congelado (D26).
-- **Listas do COMPAS:** Procurar mais listas antes da avaliação final no COMPAS.
+- **Avaliação final no COMPAS:** Listas fechadas (D28); falta rodar com `--final`.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 
 ## 2026-11-10: Detector congelado e COMPAS como base de teste
@@ -61,10 +61,13 @@ Categorias usadas em cada entrada:
   arquivo traz nome e data de nascimento de pessoas reais. O loader baixa de um commit
   fixo (`c062fbb`) e confere o SHA-256. `data/raw/compas/` está no `.gitignore`.
 
-**Pendências**
-- **Mais listas para o COMPAS antes da avaliação final nele:** Com só duas listas, o
-  consenso vira a união das duas (`age`, `sex`, `race`, `c_charge_degree`). As listas
-  precisam estar fechadas antes de ver o resultado do COMPAS.
+- **D28. Listas do COMPAS fechadas antes da avaliação:** Procurei mais listas no MACE
+  (Karimi et al., arXiv 1905.11190v5), no próprio artigo do DiCE (1905.07697v2) e no AReS
+  (Rawal e Lakkaraju, 2009.07165v3). Nenhum define uma lista explícita para o COMPAS (o
+  MACE descreve o mecanismo e dá a idade como exemplo). O COMPAS fica com duas listas,
+  CARLA e Ensemble, e o consenso vira a união das duas (`age`, `sex`, `race`,
+  `c_charge_degree`). Os resultados são reportados contra cada lista e contra o consenso.
+  Registrado antes de qualquer resultado do COMPAS.
 
 ## 2026-11-10: Filtro de plausibilidade e geração em paralelo
 
