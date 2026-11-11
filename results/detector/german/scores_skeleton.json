@@ -1,0 +1,273 @@
+{
+  "config": {
+    "dataset": "german",
+    "modes": [
+      "skeleton",
+      "directed",
+      "background"
+    ],
+    "seed": 42,
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "out": null,
+    "final": true,
+    "mode": "skeleton",
+    "roots": null
+  },
+  "seconds": 47.6,
+  "fixed": [
+    "credit_history",
+    "credit_amount",
+    "employment_since",
+    "property",
+    "age",
+    "housing",
+    "job"
+  ],
+  "scores": {
+    "housing": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 0.3333,
+      "descendants": 0.4737,
+      "connectivity": 0.1579,
+      "causal": 0.1579,
+      "r2": 0.3297,
+      "percentile_cost": 0.6743,
+      "difficulty": 0.731
+    },
+    "property": {
+      "parents": 2,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 0.5,
+      "descendants": 0.4737,
+      "connectivity": 0.2105,
+      "causal": 0.2105,
+      "r2": 0.1988,
+      "percentile_cost": 0.6836,
+      "difficulty": 0.7173
+    },
+    "age": {
+      "parents": 4,
+      "children": 3,
+      "undirected": 0,
+      "exogeneity": 0.4286,
+      "descendants": 0.4737,
+      "connectivity": 0.3684,
+      "causal": 0.3684,
+      "r2": 0.2512,
+      "percentile_cost": 0.1899,
+      "difficulty": 0.6667
+    },
+    "employment_since": {
+      "parents": 4,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.2105,
+      "causal": 0.2105,
+      "r2": 0.1148,
+      "percentile_cost": 0.6924,
+      "difficulty": 0.6647
+    },
+    "job": {
+      "parents": 1,
+      "children": 3,
+      "undirected": 0,
+      "exogeneity": 0.75,
+      "descendants": 0.4737,
+      "connectivity": 0.2105,
+      "causal": 0.2105,
+      "r2": 0.1817,
+      "percentile_cost": 0.6419,
+      "difficulty": 0.6296
+    },
+    "credit_amount": {
+      "parents": 0,
+      "children": 2,
+      "undirected": 1,
+      "exogeneity": 0.8333,
+      "descendants": 0.1053,
+      "connectivity": 0.1579,
+      "causal": 0.1579,
+      "r2": 0.5472,
+      "percentile_cost": 0.1762,
+      "difficulty": 0.6257
+    },
+    "credit_history": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 0.3333,
+      "descendants": 0.0526,
+      "connectivity": 0.1579,
+      "causal": 0.1579,
+      "r2": 0.2146,
+      "percentile_cost": 0.5876,
+      "difficulty": 0.6082
+    },
+    "duration": {
+      "parents": 2,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.1053,
+      "causal": 0.1053,
+      "r2": 0.5024,
+      "percentile_cost": 0.1478,
+      "difficulty": 0.5073
+    },
+    "purpose": {
+      "parents": 2,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.1053,
+      "causal": 0.1053,
+      "r2": 0.083,
+      "percentile_cost": 0.7328,
+      "difficulty": 0.4898
+    },
+    "telephone": {
+      "parents": 1,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 0.6667,
+      "descendants": 0.4737,
+      "connectivity": 0.1579,
+      "causal": 0.1579,
+      "r2": 0.158,
+      "percentile_cost": 0.5195,
+      "difficulty": 0.4854
+    },
+    "residence_since": {
+      "parents": 0,
+      "children": 3,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.5263,
+      "connectivity": 0.1579,
+      "causal": 0.1579,
+      "r2": 0.21,
+      "percentile_cost": 0.1455,
+      "difficulty": 0.4503
+    },
+    "foreign_worker": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.1044,
+      "percentile_cost": 0.9324,
+      "difficulty": 0.4211
+    },
+    "other_debtors": {
+      "parents": 0,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.5263,
+      "connectivity": 0.0526,
+      "causal": 0.0526,
+      "r2": 0.0494,
+      "percentile_cost": 0.8667,
+      "difficulty": 0.4157
+    },
+    "existing_credits": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.3499,
+      "percentile_cost": 0.2236,
+      "difficulty": 0.4035
+    },
+    "personal_status_sex": {
+      "parents": 0,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.5263,
+      "connectivity": 0.1053,
+      "causal": 0.1053,
+      "r2": 0.1226,
+      "percentile_cost": 0.5817,
+      "difficulty": 0.402
+    },
+    "checking_status": {
+      "parents": 2,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.1053,
+      "causal": 0.1053,
+      "r2": 0.067,
+      "percentile_cost": 0.6457,
+      "difficulty": 0.3845
+    },
+    "other_installment_plans": {
+      "parents": 0,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.1053,
+      "connectivity": 0.0526,
+      "causal": 0.0526,
+      "r2": 0.0092,
+      "percentile_cost": 0.7452,
+      "difficulty": 0.3631
+    },
+    "installment_rate": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 1,
+      "exogeneity": 0.5,
+      "descendants": 0.0,
+      "connectivity": 0.0526,
+      "causal": 0.0526,
+      "r2": 0.2904,
+      "percentile_cost": 0.1436,
+      "difficulty": 0.3455
+    },
+    "savings": {
+      "parents": 0,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0526,
+      "connectivity": 0.0526,
+      "causal": 0.0526,
+      "r2": 0.0265,
+      "percentile_cost": 0.6482,
+      "difficulty": 0.2929
+    },
+    "num_dependents": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.2117,
+      "percentile_cost": 0.1369,
+      "difficulty": 0.2105
+    }
+  }
+}

@@ -15,9 +15,50 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Avaliação final no German Credit:** Com o detector congelado (D26).
+- **Controles para o detector:** Proposta na entrada "Avaliação final no German Credit".
 - **Avaliação final no COMPAS:** Listas fechadas (D28); falta rodar com `--final`.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
+
+## 2026-11-10: Avaliação final no German Credit (base de teste)
+
+Rodada única com o detector congelado (D26, commit `5d527a0`):
+`run_detector.py --dataset german --final`, `run_baseline.py --dataset german --final`
+e o mesmo com `--oversample 3`.
+
+**Resultados**
+- **Detector como ranking (fraco):** Fixa `credit_history`, `credit_amount`,
+  `employment_since`, `property`, `age`, `housing` e `job`. Contra o consenso, acerta só
+  `age` (precisão 1/7, recall 1/3). Precisão média de 0,23, contra 0,15 de uma ordem
+  aleatória. `personal_status_sex` fica em 15º lugar e `foreign_worker` em 12º. A variante
+  com fundo (especialista) fica em 0,41.
+- **Detector como restrição (forte), clientes com saída acionável e plausível
+  (consenso):**
+
+  | Condição | Sem filtro | Com filtro |
+  |---|---|---|
+  | Original | 46% | 67% |
+  | Manual (consenso) | 100% | 100% |
+  | **Detector** | **90%** | **94%** |
+  | Detector + fundo | 75% | 90% |
+
+  O detector também melhora a proximidade contínua (0,36 contra 0,86) e a esparsidade
+  (4,3 contra 8,6 atributos alterados).
+- **Por que melhora sem detectar os imutáveis:** Dois efeitos. (1) Ele fixa `age`, e o
+  DiCE original muda a idade de 100% dos clientes, muitas vezes para menos. (2) Ao fixar 7
+  atributos, cada contrafactual muda menos atributos, e cresce a chance de que pelo menos
+  um dos 4 não mexa no sexo. O sexo continua sendo alterado em algum contrafactual para
+  75% dos clientes, como no original. A melhora vem da restrição da busca e da idade,
+  não da identificação de `personal_status_sex` e `foreign_worker`.
+- **Contraste com o Adult:** No desenvolvimento, o mesmo detector piorava o DiCE (54%
+  contra 63%). O efeito no DiCE depende da base, o que reforça a necessidade de uma
+  segunda base de teste (COMPAS).
+
+**Pendências**
+- **Condições de controle (proposta):** Para separar "detectar" de "restringir", faltam
+  controles. Por exemplo, fixar 7 atributos sorteados (várias sementes) e fixar só a
+  idade. Se o controle aleatório chegar perto de 90%, a contribuição do detector é a
+  restrição em si, não a escolha dos atributos. Os controles são só de avaliação (não
+  mudam o detector congelado) e devem entrar no COMPAS desde a rodada única.
 
 ## 2026-11-10: Detector congelado e COMPAS como base de teste
 

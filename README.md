@@ -125,6 +125,26 @@ de comparação: O objetivo é o detector chegar perto dela sem lista escrita à
 - O método genético altera muitos atributos (~8,6 de 20). Vale testar o pós-processamento de
   esparsidade do artigo ou o `proximity_weight` maior.
 
+## Avaliação final no German Credit (detector congelado, D26)
+
+Rodada única, com o detector congelado no Adult. Clientes com ao menos uma saída
+acionável e plausível (consenso):
+
+| Condição | Atributos fixos | Sem filtro | Com filtro |
+|---|---|---|---|
+| Original | – | 46% | 67% |
+| Manual (consenso) | personal_status_sex, foreign_worker; age só aumenta | 100% | 100% |
+| **Detector** | credit_history, credit_amount, employment_since, property, age, housing, job | **90%** | **94%** |
+| Detector + fundo | credit_amount, other_debtors, age, housing, existing_credits, foreign_worker | 75% | 90% |
+
+**Leitura:** Como restrição, o detector melhora muito o DiCE, mas não por ter
+encontrado os atributos imutáveis. Do consenso, ele só fixa a idade (precisão média do
+ranking de 0,23, contra 0,15 do aleatório). A melhora vem de fixar a idade (o DiCE
+original muda a idade de todos os clientes) e de restringir a busca: Com 7 atributos
+fixos, cada contrafactual muda 4,3 atributos (contra 8,6), e cresce a chance de algum dos
+4 não mexer no sexo. Faltam condições de controle para separar esses efeitos
+(`CHANGELOG.md`).
+
 ## Adult (base de desenvolvimento do detector)
 
 Modelo: Acurácia 0,85, AUC 0,90. Consenso: `age`, `race` e `sex` imutáveis. Condições do
@@ -207,9 +227,11 @@ descarta.
    (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
 2. **Filtro de plausibilidade (feito, D22).** Falta decidir o papel da previsibilidade
    (R²) no detector antes de congelar (ver "Em andamento" no `CHANGELOG.md`).
-3. **Congelar o detector e rodar uma vez no German Credit** (`--final`).
-4. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
-5. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
+3. **Feito:** Detector congelado (D26) e avaliação única no German Credit.
+4. **Controles e COMPAS:** Condições de controle (atributos fixos sorteados; só a idade)
+   e avaliação única no COMPAS (listas fechadas, D28).
+5. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
+6. **Opcional:** Backend PyTorch com o método `gradient` do artigo, para comparar `genetic` × `gradient` (detalhes no `CLAUDE.md`).
 
 ## Referências
 
