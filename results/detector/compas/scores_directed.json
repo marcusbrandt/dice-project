@@ -1,0 +1,124 @@
+{
+  "config": {
+    "dataset": "compas",
+    "modes": [
+      "skeleton",
+      "directed",
+      "background"
+    ],
+    "seed": 42,
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "out": null,
+    "final": true,
+    "mode": "directed",
+    "roots": null
+  },
+  "seconds": 16.7,
+  "fixed": [
+    "age",
+    "sex"
+  ],
+  "scores": {
+    "age": {
+      "parents": 0,
+      "children": 3,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.4286,
+      "connectivity": 0.4286,
+      "causal": 0.7143,
+      "r2": 0.1295,
+      "percentile_cost": 0.1819,
+      "difficulty": 0.7619
+    },
+    "sex": {
+      "parents": 0,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.4286,
+      "connectivity": 0.2857,
+      "causal": 0.7143,
+      "r2": 0.014,
+      "percentile_cost": 0.6942,
+      "difficulty": 0.7143
+    },
+    "priors_count": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 1,
+      "exogeneity": 0.375,
+      "descendants": 0.1429,
+      "connectivity": 0.5714,
+      "causal": 0.2589,
+      "r2": 0.2561,
+      "percentile_cost": 0.0994,
+      "difficulty": 0.5531
+    },
+    "juv_misd_count": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.5,
+      "r2": 0.1968,
+      "percentile_cost": 0.0397,
+      "difficulty": 0.5385
+    },
+    "juv_other_count": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.5,
+      "r2": 0.0911,
+      "percentile_cost": 0.049,
+      "difficulty": 0.4908
+    },
+    "c_charge_degree": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 1,
+      "exogeneity": 0.375,
+      "descendants": 0.1429,
+      "connectivity": 0.5714,
+      "causal": 0.2589,
+      "r2": 0.0263,
+      "percentile_cost": 0.5389,
+      "difficulty": 0.4579
+    },
+    "juv_fel_count": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.5,
+      "r2": 0.0197,
+      "percentile_cost": 0.0203,
+      "difficulty": 0.3004
+    },
+    "race": {
+      "parents": 3,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.4286,
+      "causal": 0.0,
+      "r2": 0.0,
+      "percentile_cost": 0.5742,
+      "difficulty": 0.2857
+    }
+  }
+}

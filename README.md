@@ -159,8 +159,80 @@ encontrado os atributos imutáveis. Do consenso, ele só fixa a idade (precisão
 ranking de 0,23, contra 0,15 do aleatório). A melhora vem de fixar a idade (o DiCE
 original muda a idade de todos os clientes) e de restringir a busca: Com 7 atributos
 fixos, cada contrafactual muda 4,3 atributos (contra 8,6), e cresce a chance de algum dos
-4 não mexer no sexo. Faltam condições de controle para separar esses efeitos
-(`CHANGELOG.md`).
+4 não mexer no sexo. As condições de controle, abaixo, separam esses efeitos.
+
+## Condições de controle (D29)
+
+Para saber se o ganho do detector vem dos atributos que ele escolhe ou só de restringir a
+busca, duas condições de controle: `age_only` (fixa só a idade) e `random_k` (fixa o mesmo
+número de atributos que o detector, sorteados; 5 sorteios). Clientes com ao menos uma saída
+acionável e plausível (consenso):
+
+| Base | Condição | Sem filtro | Com filtro |
+|---|---|---|---|
+| German (48) | Original | 46% | 67% |
+| German | **Detector** (7 fixos) | **90%** | **94%** |
+| German | `age_only` | 79% | 90% |
+| German | `random_k`, média (faixa) | 70% (52–85) | 74% (60–92) |
+| Adult (100, dev) | Original | 61% | 63% |
+| Adult | **Detector** (5 fixos) | **41%** | **54%** |
+| Adult | `age_only` | 85% | 89% |
+| Adult | `random_k`, média (faixa) | 32% (6–64) | 43% (5–93) |
+
+Detector contra `age_only`, cliente a cliente (só o detector acerta / só o `age_only`
+acerta, teste de McNemar): German sem filtro 7 / 2 (p = 0,18); com filtro 4 / 2
+(p = 0,69); Adult com filtro 4 / 39 (p < 0,001).
+
+**Leitura:**
+- **German:** O detector fica acima dos 5 sorteios sem filtro e empata com o melhor com
+  filtro. Mas o melhor sorteio (`random_k_s1`, 85% e 92%) é o único que fixa a idade, e só
+  fixar a idade já leva de 46% a 79%. Contra o `age_only`, a diferença não é
+  significativa com 48 clientes. O detector continua mudando o sexo em 75% dos clientes.
+- **Adult:** O detector supera a média dos sorteios, mas fica bem abaixo do `age_only`. Ao
+  fixar `occupation` e `relationship`, acoplados a outros atributos, ele trava a busca.
+- **Em geral:** Uma regra trivial, "não mexer na idade", empata com o detector ou o supera.
+  A métrica também favorece restringir a busca: Com menos atributos variando, cresce a
+  chance de um dos 4 contrafactuais não tocar em atributo imutável, e até sorteios
+  melhoram em relação ao original.
+
+## COMPAS (segunda base de teste, avaliação única)
+
+Rodada única, com o detector congelado (D26) e as listas fechadas antes (D28). Modelo:
+Acurácia 0,67, AUC 0,73. 100 clientes com previsão de reincidência. Consenso: `age`,
+`c_charge_degree`, `race` e `sex` imutáveis.
+
+**Detector como ranking** (precisão média contra o consenso; aleatório = 0,50):
+`skeleton` (o congelado) 0,68; `directed` 0,75; `background` 0,89. O congelado fixa `age`,
+`priors_count` e `c_charge_degree`; os outros dois modos fixam `age` e `sex`.
+
+| Condição | Atributos fixos | Sem filtro | Com filtro | Clientes no teto (D32) |
+|---|---|---|---|---|
+| Original | – | 41% | 73% | 0 / 0 |
+| Manual (consenso) | age, sex, race, c_charge_degree | 78% | 61% | 22 / 39 |
+| **Detector** | age, priors_count, c_charge_degree | **44%** | **58%** | 6 / 9 |
+| Detector + fundo | age, sex | 75% | 70% | 0 / 19 |
+| `age_only` | age | 71% | 69% | 0 / 8 |
+| `random_k`, média (faixa) | 3 sorteados | 38% (2–75) | 37% (3–72) | |
+
+Detector contra `age_only`, cliente a cliente: Sem filtro 6 / 33 (p < 0,001); com filtro
+7 / 18 (p = 0,04).
+
+**Leitura:**
+- **Como ranking, o detector acerta mais que no German Credit**, mas como restrição fica
+  perto do original sem filtro e abaixo dele com filtro. Ele fixa `priors_count` (número
+  de antecedentes), a principal alavanca do modelo. Com ela fixa, sobram para o DiCE
+  sobretudo sexo, raça e as contagens juvenis. Os dois sorteios que fixam `priors_count`
+  dão 2% a 4%.
+- **O teto de chamadas pesa no COMPAS:** Com só 9 atributos, as restrições fecham a região
+  e muitos clientes ficam sem contrafactual (até 39 na condição manual com filtro). Por
+  isso a manual cai de 78% para 61% com o filtro, que pede 12 contrafactuais em vez de 4.
+- **O COMPAS é uma base difícil para recurso:** Na prática, nenhum atributo pode ser
+  mudado pela pessoa. Antecedentes só aumentam, e as listas publicadas os tratam como
+  mutáveis. Fixar `priors_count` é defensável na realidade, mas conta como erro contra o
+  consenso.
+- **A variante com conhecimento de fundo (`detector_bk`) é a melhor** (75% e 70%, perto do
+  `age_only`), mas não é a configuração congelada e não pode ser trocada depois de ver o
+  resultado.
 
 ## Adult (base de desenvolvimento do detector)
 
@@ -244,10 +316,12 @@ descarta.
    (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
 2. **Feito:** Filtro de plausibilidade (D22) e iteração do R² (D25, não superou o original).
 3. **Feito:** Detector congelado (D26) e avaliação única no German Credit.
-4. **Controles e COMPAS:** Condições de controle (atributos fixos sorteados; só a idade)
-   e avaliação única no COMPAS (listas fechadas, D28).
-5. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
-6. **Opcional:** Backend PyTorch com o método `gradient` do artigo (`--backend torch`,
+4. **Feito:** Condições de controle (D29) e avaliação única no COMPAS.
+5. **Várias sementes:** Repetir com outras divisões treino/teste e amostras de clientes. Com
+   48 clientes no German Credit, diferenças de até cerca de 10 pontos não se separam do
+   acaso.
+6. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
+7. **Opcional:** Backend PyTorch com o método `gradient` do artigo (`--backend torch`,
    código pronto; requer `requirements-torch.txt`). Falta a rodada de comparação
    `genetic` × `gradient` (D31).
 

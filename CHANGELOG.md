@@ -15,10 +15,35 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Controles para o detector:** Proposta na entrada "Avaliação final no German Credit".
-- **Avaliação final no COMPAS:** Listas fechadas (D28); falta rodar com `--final`.
+- **Várias sementes:** Divisão treino/teste e amostra de clientes, para o relatório final.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 - **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
+
+## 2026-11-11: Controles e avaliação única no COMPAS
+
+**Resultados**
+- Controles (D29) no German Credit (`results/baseline/german[-filter3]`) e no Adult
+  (`results/dev/adult[-filter3]-controls`; o detector dessas rodadas reproduz os números
+  anteriores). Clientes com saída acionável e plausível, sem / com filtro:
+  - German: Detector 90% / 94%; `age_only` 79% / 90%; `random_k` média 70% / 74% (faixas
+    52–85% / 60–92%).
+  - Adult: Detector 41% / 54%; `age_only` 85% / 89%; `random_k` média 32% / 43%.
+  - Detector contra `age_only` (McNemar, pares discordantes): German 7/2 (p = 0,18) e 4/2
+    (p = 0,69); Adult com filtro 4/39 (p < 0,001).
+- COMPAS, rodada única (`run_detector.py --final` e `run_baseline.py --final`, com e sem
+  filtro). Detector como ranking: Precisão média 0,68 (`skeleton`), 0,75 (`directed`), 0,89
+  (`background`), contra 0,50 do aleatório. Como restrição, sem / com filtro: Original 41% /
+  73%; manual 78% / 61%; detector 44% / 58%; detector + fundo 75% / 70%; `age_only` 71% /
+  69%; `random_k` média 38% / 37%.
+
+**Leitura**
+- O ganho do detector no German Credit vem principalmente de fixar a idade: O único
+  sorteio que fixa a idade é o melhor, e a diferença para o `age_only` não é significativa.
+- No COMPAS, o detector fixa `priors_count`, a principal alavanca do modelo, e fica perto do
+  original. Muitos clientes atingem o teto de chamadas (D32) nas condições mais
+  restritivas, que contam como sem contrafactual.
+- O `detector_bk` foi a melhor variante no COMPAS, mas a configuração congelada (D26) é
+  mantida: Trocar depois de ver o resultado invalidaria a avaliação.
 
 ## 2026-11-11: Acompanhamento do progresso das rodadas
 

@@ -1,0 +1,38 @@
+{
+  "directed": [
+    [
+      "age",
+      "priors_count"
+    ],
+    [
+      "age",
+      "c_charge_degree"
+    ],
+    [
+      "sex",
+      "priors_count"
+    ],
+    [
+      "sex",
+      "c_charge_degree"
+    ],
+    [
+      "race",
+      "priors_count"
+    ],
+    [
+      "race",
+      "c_charge_degree"
+    ]
+  ],
+  "undirected": [
+    [
+      "age",
+      "race"
+    ],
+    [
+      "priors_count",
+      "c_charge_degree"
+    ]
+  ]
+}
