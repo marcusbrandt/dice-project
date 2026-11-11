@@ -163,7 +163,9 @@ def main() -> None:
             summary["config"]["conditions"] = sorted(set(old["config"].get("conditions", []))
                                                      | set(config["conditions"]))
         else:
-            print("[aviso] summary.json anterior tem outra configuração e será substituído")
+            diff = [key for key in same if old["config"].get(key) != config.get(key)]
+            sys.exit(f"{previous} tem outra configuração ({', '.join(diff)}). Use --out para "
+                     "outro diretório ou apague o resumo antigo de propósito.")
     conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
                        args.weight_scale, args.components)
     for name, cons in conds.items():
