@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
-from diceproj.detector import score_features, to_constraints  # noqa: E402
+from diceproj.detector import SCORES, score_features, to_constraints  # noqa: E402
 from diceproj.explain import Constraints, build_explainer, generate  # noqa: E402
 from diceproj.metrics import compute_mads, evaluate_one, summarize  # noqa: E402
 from diceproj.plausibility import PairPlausibility  # noqa: E402
@@ -41,13 +41,14 @@ from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
 
-TEST_DATASET = "german"
+TEST_DATASETS = ["german", "compas"]  # D11 e D24
 DETECTOR_CONDITIONS = ["detector", "detector_bk"]
 ALL_CONDITIONS = ["original", "manual"] + DETECTOR_CONDITIONS
 
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
-               seed: int, threshold: float, weight_scale: float) -> dict[str, Constraints]:
+               seed: int, threshold: float, weight_scale: float,
+               components: list[str]) -> dict[str, Constraints]:
     out = {}
     for name in names:
         if name == "original":
@@ -61,7 +62,8 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
         else:
             mode = "skeleton" if name == "detector" else "background"
             scores = score_features(train, ds.features, ds.continuous, seed=seed,
-                                    causal_mode=mode, roots=ds.background_roots)
+                                    causal_mode=mode, roots=ds.background_roots,
+                                    components=components)
             out[name] = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
             fixed = [f for f in ds.features if f not in out[name].features_to_vary]
             print(f"{name}: atributos fixos = {fixed}")
@@ -78,8 +80,10 @@ def main() -> None:
     p.add_argument("--reference", default="consensus", help="lista em reference.py (D15)")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
     p.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS, choices=ALL_CONDITIONS)
-    p.add_argument("--threshold", type=float, default=0.7, help="limiar do detector")
-    p.add_argument("--weight-scale", type=float, default=2.0,
+    p.add_argument("--threshold", type=float, default=0.6, help="limiar do detector (congelado, D26)")
+    p.add_argument("--components", nargs="+", default=SCORES, choices=SCORES,
+                   help="pontuações que entram na dificuldade do detector")
+    p.add_argument("--weight-scale", type=float, default=0.0,
                    help="peso dos contínuos = (1/MAD) * (1 + weight_scale * dificuldade)")
     p.add_argument("--oversample", type=int, default=1,
                    help="> 1 liga o filtro de plausibilidade: gera k * oversample CFs e "
@@ -89,9 +93,9 @@ def main() -> None:
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
-    if (args.dataset == TEST_DATASET and not args.final
+    if (args.dataset in TEST_DATASETS and not args.final
             and set(args.conditions) & set(DETECTOR_CONDITIONS)):
-        p.error(f"{TEST_DATASET} é a base de teste do detector (D11). Use --conditions "
+        p.error(f"{args.dataset} é base de teste do detector (D11, D24). Use --conditions "
                 "original manual, ou --final para a avaliação única.")
 
     ds = get_dataset(args.dataset)
@@ -122,7 +126,7 @@ def main() -> None:
               if out.resolve().is_relative_to(ROOT) else str(out)}
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
     conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
-                       args.weight_scale)
+                       args.weight_scale, args.components)
     for name, cons in conds.items():
         print(f"\n== Condição: {name} ==")
         t0 = time.time()

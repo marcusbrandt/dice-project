@@ -1,0 +1,126 @@
+{
+  "config": {
+    "dataset": "adult",
+    "n": 100,
+    "k": 4,
+    "method": "genetic",
+    "seed": 42,
+    "reference": "consensus",
+    "out": "results/dev/adult-filter3_v3bk_t0.6",
+    "conditions": [
+      "detector_bk"
+    ],
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "percentile_cost"
+    ],
+    "weight_scale": 0.0,
+    "oversample": 3,
+    "jobs": -1,
+    "final": false
+  },
+  "model": {
+    "accuracy": 0.848424543946932,
+    "f1": 0.6665045001216249,
+    "roc_auc": 0.9046939791347234,
+    "n_test": 9045,
+    "n_denied_test": 7176
+  },
+  "reference": {
+    "name": "consensus",
+    "immutable": [
+      "age",
+      "race",
+      "sex"
+    ],
+    "increase_only": [],
+    "sources": [
+      "c_dice",
+      "carla",
+      "ensemble",
+      "mcce"
+    ],
+    "min_frac": 0.5
+  },
+  "conditions": {
+    "detector_bk": {
+      "found": 0.79,
+      "validity": 0.6025,
+      "proximity_cont": 1873.8084,
+      "proximity_cont_std": 0.7238,
+      "proximity_cat": 0.2712,
+      "sparsity": 2.8407,
+      "diversity_cont": 941.194,
+      "diversity_cont_std": 0.6541,
+      "diversity_cat": 0.1841,
+      "count_diversity": 0.1698,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.79,
+      "has_actionable": 0.79,
+      "has_actionable_plausible": 0.79,
+      "actionable_frac_c_dice": 0.6917,
+      "has_actionable_c_dice": 0.77,
+      "actionable_frac_carla": 0.79,
+      "has_actionable_carla": 0.79,
+      "actionable_frac_ensemble": 0.79,
+      "has_actionable_ensemble": 0.79,
+      "actionable_frac_mcce": 0.79,
+      "has_actionable_mcce": 0.79,
+      "actionable_frac_provisional": 0.79,
+      "has_actionable_provisional": 0.79,
+      "seconds": 240.4,
+      "constraints": {
+        "fixed": [
+          "age",
+          "occupation",
+          "race",
+          "sex",
+          "native_country"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.9,
+            "count": 40
+          },
+          "male": {
+            "mean": 0.717,
+            "count": 60
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.889,
+            "count": 18
+          },
+          ">=25": {
+            "mean": 0.768,
+            "count": 82
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.737,
+            "count": 19
+          },
+          "white": {
+            "mean": 0.802,
+            "count": 81
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.73,
+        "workclass": 0.57,
+        "marital_status": 0.46,
+        "relationship": 0.43,
+        "hours_per_week": 0.35,
+        "capital_gain": 0.29,
+        "capital_loss": 0.01
+      }
+    }
+  }
+}

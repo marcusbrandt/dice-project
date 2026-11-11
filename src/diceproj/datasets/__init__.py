@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from . import adult, german
+from . import adult, compas, german
 from .base import Dataset
 
-DATASETS: dict[str, Dataset] = {"german": german.DATASET, "adult": adult.DATASET}
+DATASETS: dict[str, Dataset] = {
+    "german": german.DATASET, "adult": adult.DATASET, "compas": compas.DATASET,
+}
 
 
 def get_dataset(name: str) -> Dataset:

@@ -15,17 +15,56 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Congelar o detector:** Limiar e fator do filtro, depois dos resultados com filtro no
-  Adult (D18, D19, D22).
-- **COMPAS como segunda base de teste (D24):** Proposta, aguardando confirmação.
-- **Papel da previsibilidade (R²) no detector:** Em discussão. Nas duas bases, os atributos
-  com R² alto são mutáveis segundo as listas (`credit_amount` e `duration` no German;
-  `relationship` e `marital_status` no Adult). Hipótese: R² alto indica atributo
-  *acoplado* (deve mudar junto com os parceiros, o que o filtro já cobra), e não
-  atributo *imutável*.
-- **Avaliação final no German Credit:** Só depois de congelar o detector (D11), com
-  `--final`.
+- **Avaliação final no German Credit:** Com o detector congelado (D26).
+- **Listas do COMPAS:** Procurar mais listas antes da avaliação final no COMPAS.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
+
+## 2026-11-10: Detector congelado e COMPAS como base de teste
+
+**Adicionado**
+- Base **COMPAS** (`src/diceproj/datasets/compas.py`), segunda base de teste (D24
+  confirmada). Os dados não são versionados (ver D27). Atributos: `age`, `sex`, `race`,
+  `juv_fel_count`, `juv_misd_count`, `juv_other_count`, `priors_count` e
+  `c_charge_degree`; 6.172 linhas após os filtros da ProPublica.
+- Listas do COMPAS em `reference.py`: CARLA (apêndice, p. 21: age, sex, race; a tabela 3
+  diz só "Sex, Race") e Ensemble (tabela 2, p. 8: age, sex, race, charge-degree).
+- Opção `--components` em `run_baseline.py` e `run_detector.py`, e escolha automática do
+  limiar pela regra de D18 (`best_f1_threshold` em `evaluation.json`).
+- `FROZEN` em `src/diceproj/detector/__init__.py`, com a configuração congelada.
+
+**Alterado**
+- Padrões dos scripts passam para a configuração congelada: `--threshold 0.6` e
+  `--weight-scale 0`. O filtro continua opcional (`--oversample 3`), e os dois resultados
+  são reportados.
+- `german` e `compas` são bases de teste: Os scripts exigem `--final` para rodar o
+  detector nelas.
+
+**Resultados (Adult, desenvolvimento)**
+- **Iteração do R² (D25), última iteração combinada:** A versão 3, sem R², ordena pior
+  (precisão média contra o consenso de 0,56, contra 0,70 da v2). Com o limiar da regra
+  D18 (0,65), ela fixa `occupation`, `race` e `sex` e chega a 43% de clientes com saída
+  acionável e plausível, abaixo do original com filtro (63%). A v3 com conhecimento de
+  fundo chega a 79%, mas usa especialista e não conta para a regra. Resultados em
+  `results/dev/detector_v3_adult/` e `results/dev/adult-filter3_v3*`.
+
+**Decisões**
+- **D24 (confirmada). COMPAS como segunda base de teste.**
+- **D25. Hipótese do R² como última iteração:** Regra combinada antes de rodar: Se o
+  detector sem R² superasse o original com filtro no Adult (63%), essa versão seria
+  congelada; senão, congelaríamos a versão atual. Ele não superou.
+- **D26. Detector congelado:** v2, com pontuação causal `skeleton`, as três pontuações
+  (causal, R² e custo por percentil), limiar 0,6, sem peso extra nos contínuos e filtro de
+  plausibilidade com fator 3. No Adult (desenvolvimento), ele fica abaixo do DiCE original
+  com filtro (54% contra 63%). O congelamento foi registrado em commit antes de qualquer
+  execução do detector nas bases de teste.
+- **D27. Dados do COMPAS fora do git:** O repositório da ProPublica não tem licença, e o
+  arquivo traz nome e data de nascimento de pessoas reais. O loader baixa de um commit
+  fixo (`c062fbb`) e confere o SHA-256. `data/raw/compas/` está no `.gitignore`.
+
+**Pendências**
+- **Mais listas para o COMPAS antes da avaliação final nele:** Com só duas listas, o
+  consenso vira a união das duas (`age`, `sex`, `race`, `c_charge_degree`). As listas
+  precisam estar fechadas antes de ver o resultado do COMPAS.
 
 ## 2026-11-10: Filtro de plausibilidade e geração em paralelo
 

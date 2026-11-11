@@ -130,9 +130,29 @@ ADULT_MCCE = {
     "increase_only": [],
 }
 
+# --------------------------------------------------------------------- COMPAS
+
+# CARLA, mesma fonte, apêndice (p. 21): "Similar to Adult, the immutable features
+# for COMPAS are age, sex and race." A tabela 3 (p. 8) lista só "Sex, Race" para o
+# COMPAS; usamos o texto, que é explícito, e registramos a divergência.
+COMPAS_CARLA = {
+    "name": "carla",
+    "immutable": ["age", "sex", "race"],
+    "increase_only": [],
+}
+
+# Ensemble: Stępka, Lango e Stefanowski, arXiv 2403.13940v2, tabela 2 (p. 8):
+# "Compas ... age, sex, race, charge-degree".
+COMPAS_ENSEMBLE = {
+    "name": "ensemble",
+    "immutable": ["age", "sex", "race", "c_charge_degree"],
+    "increase_only": [],
+}
+
 PUBLISHED = {
     "german": [GERMAN_C_DICE, GERMAN_CE_OCL, GERMAN_ENSEMBLE, GERMAN_ELLICE],
     "adult": [ADULT_C_DICE, ADULT_CARLA, ADULT_ENSEMBLE, ADULT_MCCE],
+    "compas": [COMPAS_CARLA, COMPAS_ENSEMBLE],
 }
 
 
@@ -153,9 +173,11 @@ def consensus(lists: list[dict], min_frac: float = 0.5) -> dict:
     return out
 
 
+PROVISIONAL = {"german": GERMAN_PROVISIONAL, "adult": ADULT_PROVISIONAL}
+
 # Listas por base: REFERENCES[base][nome]. `consensus` é a principal (D15).
 REFERENCES = {
     name: {"consensus": consensus(lists), **{ref["name"]: ref for ref in lists},
-           "provisional": {"german": GERMAN_PROVISIONAL, "adult": ADULT_PROVISIONAL}[name]}
+           **({"provisional": PROVISIONAL[name]} if name in PROVISIONAL else {})}
     for name, lists in PUBLISHED.items()
 }

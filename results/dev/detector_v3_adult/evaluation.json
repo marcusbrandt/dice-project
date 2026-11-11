@@ -1,0 +1,2023 @@
+{
+  "config": {
+    "dataset": "adult",
+    "modes": [
+      "skeleton",
+      "background"
+    ],
+    "seed": 42,
+    "threshold": 0.7,
+    "components": [
+      "causal",
+      "percentile_cost"
+    ],
+    "out": "results/dev/detector_v3_adult",
+    "final": false,
+    "n_train": 36177
+  },
+  "modes": {
+    "skeleton": {
+      "fixed": [
+        "occupation",
+        "race"
+      ],
+      "references": {
+        "consensus": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.6667,
+          "best_f1_threshold": 0.65,
+          "average_precision": 0.5556,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 6,
+            "race": 2,
+            "sex": 3
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 8,
+              "tp": 3,
+              "precision": 0.375,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "c_dice": {
+          "n_features": 8,
+          "positives": [
+            "age",
+            "education"
+          ],
+          "best_f1": 0.4444,
+          "best_f1_threshold": 0.45,
+          "average_precision": 0.2679,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 4,
+            "education": 7
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 1,
+              "precision": 0.1667,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 4,
+              "tp": 1,
+              "precision": 0.25,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "carla": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.6667,
+          "best_f1_threshold": 0.65,
+          "average_precision": 0.5556,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 6,
+            "race": 2,
+            "sex": 3
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 8,
+              "tp": 3,
+              "precision": 0.375,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "ensemble": {
+          "n_features": 12,
+          "positives": [
+            "native_country",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.6667,
+          "best_f1_threshold": 0.65,
+          "average_precision": 0.5889,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "native_country": 5,
+            "race": 2,
+            "sex": 3
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 8,
+              "tp": 3,
+              "precision": 0.375,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "mcce": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "sex"
+          ],
+          "best_f1": 0.5,
+          "best_f1_threshold": 0.55,
+          "average_precision": 0.3333,
+          "baseline_ap": 0.1667,
+          "positive_ranks": {
+            "age": 6,
+            "sex": 3
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 2,
+              "precision": 0.1667,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 2,
+              "precision": 0.2222,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 9,
+              "tp": 2,
+              "precision": 0.2222,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 6,
+              "tp": 2,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 1,
+              "precision": 0.3333,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 1,
+              "precision": 0.3333,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "provisional": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "native_country",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.8,
+          "best_f1_threshold": 0.55,
+          "average_precision": 0.6083,
+          "baseline_ap": 0.3333,
+          "positive_ranks": {
+            "age": 6,
+            "native_country": 5,
+            "race": 2,
+            "sex": 3
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 4,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 4,
+              "precision": 0.4444,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 9,
+              "tp": 4,
+              "precision": 0.4444,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 8,
+              "tp": 4,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 6,
+              "tp": 4,
+              "precision": 0.6667,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 3,
+              "tp": 2,
+              "precision": 0.6667,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "background": {
+      "fixed": [
+        "native_country"
+      ],
+      "references": {
+        "consensus": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.75,
+          "best_f1_threshold": 0.6,
+          "average_precision": 0.5333,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 4,
+            "race": 2,
+            "sex": 5
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 3,
+              "precision": 0.4286,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        "c_dice": {
+          "n_features": 8,
+          "positives": [
+            "age",
+            "education"
+          ],
+          "best_f1": 0.5,
+          "best_f1_threshold": 0.4,
+          "average_precision": 0.3333,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 3,
+            "education": 6
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 8,
+              "tp": 2,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 6,
+              "tp": 2,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 6,
+              "tp": 2,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 6,
+              "tp": 2,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 5,
+              "tp": 1,
+              "precision": 0.2,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 4,
+              "tp": 1,
+              "precision": 0.25,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 4,
+              "tp": 1,
+              "precision": 0.25,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 4,
+              "tp": 1,
+              "precision": 0.25,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 0,
+              "tp": 0,
+              "precision": null,
+              "recall": 0.0
+            }
+          ]
+        },
+        "carla": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.75,
+          "best_f1_threshold": 0.6,
+          "average_precision": 0.5333,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "age": 4,
+            "race": 2,
+            "sex": 5
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 3,
+              "precision": 0.4286,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 2,
+              "tp": 1,
+              "precision": 0.5,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        "ensemble": {
+          "n_features": 12,
+          "positives": [
+            "native_country",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.8,
+          "best_f1_threshold": 0.65,
+          "average_precision": 0.8667,
+          "baseline_ap": 0.25,
+          "positive_ranks": {
+            "native_country": 1,
+            "race": 2,
+            "sex": 5
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 12,
+              "tp": 3,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 11,
+              "tp": 3,
+              "precision": 0.2727,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 3,
+              "precision": 0.3,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 3,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 3,
+              "precision": 0.4286,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 3,
+              "precision": 0.5,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 5,
+              "tp": 3,
+              "precision": 0.6,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 2,
+              "tp": 2,
+              "precision": 1.0,
+              "recall": 0.6667
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.3333
+            }
+          ]
+        },
+        "mcce": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "sex"
+          ],
+          "best_f1": 0.5714,
+          "best_f1_threshold": 0.6,
+          "average_precision": 0.325,
+          "baseline_ap": 0.1667,
+          "positive_ranks": {
+            "age": 4,
+            "sex": 5
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 2,
+              "precision": 0.1667,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 12,
+              "tp": 2,
+              "precision": 0.1667,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 11,
+              "tp": 2,
+              "precision": 0.1818,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 11,
+              "tp": 2,
+              "precision": 0.1818,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 11,
+              "tp": 2,
+              "precision": 0.1818,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 11,
+              "tp": 2,
+              "precision": 0.1818,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 2,
+              "precision": 0.2,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 2,
+              "precision": 0.2222,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 2,
+              "precision": 0.2857,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 2,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 5,
+              "tp": 2,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 5,
+              "tp": 2,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 2,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 1,
+              "tp": 0,
+              "precision": 0.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        "provisional": {
+          "n_features": 12,
+          "positives": [
+            "age",
+            "native_country",
+            "race",
+            "sex"
+          ],
+          "best_f1": 0.8889,
+          "best_f1_threshold": 0.6,
+          "average_precision": 0.8875,
+          "baseline_ap": 0.3333,
+          "positive_ranks": {
+            "age": 4,
+            "native_country": 1,
+            "race": 2,
+            "sex": 5
+          },
+          "curve": [
+            {
+              "threshold": 0.0,
+              "n_fixed": 12,
+              "tp": 4,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.05,
+              "n_fixed": 12,
+              "tp": 4,
+              "precision": 0.3333,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.1,
+              "n_fixed": 11,
+              "tp": 4,
+              "precision": 0.3636,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.15,
+              "n_fixed": 11,
+              "tp": 4,
+              "precision": 0.3636,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.2,
+              "n_fixed": 11,
+              "tp": 4,
+              "precision": 0.3636,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.25,
+              "n_fixed": 11,
+              "tp": 4,
+              "precision": 0.3636,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.3,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.35,
+              "n_fixed": 10,
+              "tp": 4,
+              "precision": 0.4,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.4,
+              "n_fixed": 9,
+              "tp": 4,
+              "precision": 0.4444,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.45,
+              "n_fixed": 7,
+              "tp": 4,
+              "precision": 0.5714,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.5,
+              "n_fixed": 6,
+              "tp": 4,
+              "precision": 0.6667,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.55,
+              "n_fixed": 5,
+              "tp": 4,
+              "precision": 0.8,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.6,
+              "n_fixed": 5,
+              "tp": 4,
+              "precision": 0.8,
+              "recall": 1.0
+            },
+            {
+              "threshold": 0.65,
+              "n_fixed": 2,
+              "tp": 2,
+              "precision": 1.0,
+              "recall": 0.5
+            },
+            {
+              "threshold": 0.7,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.75,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.8,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.85,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.9,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 0.95,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            },
+            {
+              "threshold": 1.0,
+              "n_fixed": 1,
+              "tp": 1,
+              "precision": 1.0,
+              "recall": 0.25
+            }
+          ]
+        }
+      }
+    }
+  }
+}

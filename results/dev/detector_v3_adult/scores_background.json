@@ -1,0 +1,174 @@
+{
+  "config": {
+    "dataset": "adult",
+    "modes": [
+      "skeleton",
+      "background"
+    ],
+    "seed": 42,
+    "threshold": 0.7,
+    "components": [
+      "causal",
+      "percentile_cost"
+    ],
+    "out": "results/dev/detector_v3_adult",
+    "final": false,
+    "mode": "background",
+    "roots": [
+      "age",
+      "sex",
+      "race",
+      "native_country"
+    ]
+  },
+  "seconds": 92.8,
+  "fixed": [
+    "native_country"
+  ],
+  "scores": {
+    "native_country": {
+      "parents": 0,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.7273,
+      "connectivity": 0.1818,
+      "causal": 0.8636,
+      "r2": 0.147,
+      "percentile_cost": 0.9019,
+      "difficulty": 1.0
+    },
+    "race": {
+      "parents": 2,
+      "children": 2,
+      "undirected": 1,
+      "exogeneity": 0.5,
+      "descendants": 0.2727,
+      "connectivity": 0.4545,
+      "causal": 0.3864,
+      "r2": 0.193,
+      "percentile_cost": 0.7997,
+      "difficulty": 0.6948
+    },
+    "occupation": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 2,
+      "exogeneity": 0.4,
+      "descendants": 0.0909,
+      "connectivity": 0.4545,
+      "causal": 0.2455,
+      "r2": 0.188,
+      "percentile_cost": 0.8667,
+      "difficulty": 0.645
+    },
+    "age": {
+      "parents": 0,
+      "children": 8,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.7273,
+      "connectivity": 0.7273,
+      "causal": 0.8636,
+      "r2": 0.4068,
+      "percentile_cost": 0.2017,
+      "difficulty": 0.6364
+    },
+    "sex": {
+      "parents": 2,
+      "children": 6,
+      "undirected": 1,
+      "exogeneity": 0.7222,
+      "descendants": 0.5455,
+      "connectivity": 0.8182,
+      "causal": 0.6338,
+      "r2": 0.5236,
+      "percentile_cost": 0.5622,
+      "difficulty": 0.6104
+    },
+    "relationship": {
+      "parents": 3,
+      "children": 2,
+      "undirected": 0,
+      "exogeneity": 0.4,
+      "descendants": 0.1818,
+      "connectivity": 0.4545,
+      "causal": 0.2909,
+      "r2": 0.6096,
+      "percentile_cost": 0.6497,
+      "difficulty": 0.5108
+    },
+    "workclass": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 1,
+      "exogeneity": 0.375,
+      "descendants": 0.0909,
+      "connectivity": 0.3636,
+      "causal": 0.233,
+      "r2": 0.158,
+      "percentile_cost": 0.7439,
+      "difficulty": 0.4827
+    },
+    "education": {
+      "parents": 2,
+      "children": 1,
+      "undirected": 1,
+      "exogeneity": 0.375,
+      "descendants": 0.0909,
+      "connectivity": 0.3636,
+      "causal": 0.233,
+      "r2": 0.1598,
+      "percentile_cost": 0.7089,
+      "difficulty": 0.4372
+    },
+    "capital_loss": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.5,
+      "r2": 0.0,
+      "percentile_cost": 0.0,
+      "difficulty": 0.4026
+    },
+    "capital_gain": {
+      "parents": 0,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 1.0,
+      "descendants": 0.0,
+      "connectivity": 0.0,
+      "causal": 0.5,
+      "r2": 0.0171,
+      "percentile_cost": 0.0,
+      "difficulty": 0.3571
+    },
+    "marital_status": {
+      "parents": 3,
+      "children": 1,
+      "undirected": 0,
+      "exogeneity": 0.25,
+      "descendants": 0.0909,
+      "connectivity": 0.3636,
+      "causal": 0.1705,
+      "r2": 0.6035,
+      "percentile_cost": 0.6018,
+      "difficulty": 0.2749
+    },
+    "hours_per_week": {
+      "parents": 8,
+      "children": 0,
+      "undirected": 0,
+      "exogeneity": 0.0,
+      "descendants": 0.0,
+      "connectivity": 0.7273,
+      "causal": 0.0,
+      "r2": 0.2218,
+      "percentile_cost": 0.0248,
+      "difficulty": 0.0909
+    }
+  }
+}

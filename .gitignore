@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 # Resultados são regenerados pelos scripts; só o resumo é versionado.
 results/**/*.csv
+data/raw/compas/

@@ -188,12 +188,19 @@ CAUSAL_MODES = ["skeleton", "directed", "background"]
 
 def score_features(train: pd.DataFrame, features: list[str], continuous: list[str],
                    seed: int = 42, alpha: float = 0.05, causal_mode: str = "skeleton",
-                   roots: list[str] | None = None) -> pd.DataFrame:
+                   roots: list[str] | None = None,
+                   components: list[str] | None = None) -> pd.DataFrame:
     """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
 
     `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
-    `roots` só é usado com `causal_mode="background"`.
+    `roots` só é usado com `causal_mode="background"`. `components` escolhe quais
+    pontuações entram em `difficulty` (padrão: as três). A versão 3 (D25) usa
+    `["causal", "percentile_cost"]`: R² alto indica atributo acoplado, e o
+    acoplamento fica a cargo do filtro de plausibilidade.
     """
+    components = list(components or SCORES)
+    if not set(components) <= set(SCORES):
+        raise ValueError(f"components: subconjunto de {SCORES}")
     if causal_mode not in CAUSAL_MODES:
         raise ValueError(f"causal_mode: {CAUSAL_MODES}")
     if causal_mode == "background" and not roots:
@@ -205,15 +212,22 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
     causal.index = features
     causal["causal"] = causal["connectivity"] if causal_mode == "skeleton" else causal["causal_directed"]
     scores = causal.join(predictability(X, cont, seed=seed)).join(percentile_cost(X, cont))
-    ranks = scores[SCORES].rank(pct=True, method="average")
+    ranks = scores[components].rank(pct=True, method="average")
     scores["difficulty"] = ((ranks - ranks.min()) / (ranks.max() - ranks.min())).mean(axis=1)
     scores["continuous"] = scores.index.isin(cont)
     scores["mad"] = [(_mad(X[f]) if f in cont else np.nan) for f in features]
     return scores.sort_values("difficulty", ascending=False)
 
 
-def to_constraints(scores: pd.DataFrame, threshold: float = 0.7,
-                   weight_scale: float = 2.0) -> Constraints:
+# Configuração congelada (D26 no CHANGELOG), escolhida só no Adult: Pontuação causal
+# `skeleton`, as três pontuações, limiar 0,6, sem peso extra nos contínuos, e filtro
+# de plausibilidade com fator 3 (`run_baseline.py --oversample 3`).
+FROZEN = {"causal_mode": "skeleton", "components": SCORES, "threshold": 0.6,
+          "weight_scale": 0.0, "oversample": 3}
+
+
+def to_constraints(scores: pd.DataFrame, threshold: float = 0.6,
+                   weight_scale: float = 0.0) -> Constraints:
     """Acima do limiar o atributo fica fixo; abaixo, contínuos ficam mais caros.
 
     Peso de um contínuo = (1 / MAD) * (1 + weight_scale * difficulty). Com
