@@ -85,4 +85,5 @@ versus entre indivíduos. O German Credit não tem isso.
 | Mostram o problema, assumem restrições dadas | Cheon et al. (ICLR 2025), https://arxiv.org/pdf/2410.22598 | SHAP/LIME destacam atributos imutáveis. |
 | | Kothari et al. (ICLR 2024) | DiCE gera ações que violam acionabilidade. Boa motivação. |
 | | FRPD, Nguyen et al. (2023), https://arxiv.org/pdf/2302.11213 | Resume a lacuna: Restrições exigem especialista. |
+| | DiCE-Extended, Bakir, Goktas e Akyuz (2025), https://arxiv.org/abs/2504.19027 | Termo de robustez na perda do DiCE (método `gradient`). Imutáveis dados à mão; deixa "restrições do domínio" como trabalho futuro. Usamos a ideia só como métrica (D36). |
 | Padrão-ouro | C-DiCE, https://arxiv.org/pdf/2210.05993 | Lista de restrições para o German Credit. |

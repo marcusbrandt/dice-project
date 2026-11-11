@@ -31,6 +31,7 @@ src/diceproj/
 scripts/run_baseline.py     Condições original, manual, detector, detector_bk e controles, por base
 scripts/run_detector.py     Pontuações, grafo do PC e avaliação do detector, por base
 scripts/progress.py         Andamento das rodadas: Porcentagem, tempo restante, travamentos
+scripts/run_robustness.py   Robustez dos contrafactuais a pequenos desvios (D36), pós-geração
 scripts/run_seeds.sh        Várias sementes (D33): 5 sementes x 3 bases, com filtro
 scripts/aggregate_seeds.py  Junta as sementes em results/seeds/summary.json
 results/baseline/<base>/    summary.json (versionado) e CSVs (regenerados pelo script)

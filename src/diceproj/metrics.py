@@ -129,3 +129,22 @@ def summarize(per_person: pd.DataFrame) -> dict:
             "implausible_frac", "actionable_frac", "has_actionable", "has_actionable_plausible"]
     cols += [c for c in per_person if c.startswith(("actionable_frac_", "has_actionable_"))]
     return {c: round(float(per_person[c].mean()), 4) for c in cols if c in per_person}
+
+
+def noise_validity(cfs: pd.DataFrame, model, train: pd.DataFrame, continuous: list[str],
+                   scale: float = 0.05, draws: int = 100, seed: int = 42) -> np.ndarray:
+    """Fração das cópias com ruído de cada contrafactual que continuam aprovadas (D36).
+
+    O ruído é Normal(0, `scale` x desvio-padrão do treino) em cada atributo contínuo, com
+    corte na faixa do treino. Os categóricos não mudam. Devolve um valor por linha de
+    `cfs`. Mede o quanto o contrafactual está perto da fronteira de decisão: Perto dela,
+    quem segue a recomendação com pouca precisão perde a aprovação.
+    """
+    rng = np.random.default_rng(seed)
+    copies = cfs.loc[cfs.index.repeat(draws)].reset_index(drop=True)
+    for f in continuous:
+        col = train[f].astype(float)
+        noisy = copies[f].astype(float) + rng.normal(0.0, scale * col.std(), len(copies))
+        copies[f] = noisy.clip(col.min(), col.max())
+    approved = model.predict_proba(copies)[:, 1] >= 0.5
+    return approved.reshape(len(cfs), draws).mean(axis=1)

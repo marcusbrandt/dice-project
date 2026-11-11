@@ -151,3 +151,20 @@ def test_single_row_predictor_is_bitwise_identical_on_german():
     fast = check_single_row_predictor(model, split.test[ds.features], n=50)
     row = split.test[ds.features].iloc[[0]]
     assert np.array_equal(fast.predict_proba(row), model.predict_proba(row))
+
+
+def test_noise_validity_is_one_far_from_the_boundary_and_lower_near_it():
+    from diceproj.metrics import noise_validity
+
+    class Threshold:  # aprova quando x >= 10
+        def predict_proba(self, X):
+            p = (X["x"].to_numpy() >= 10).astype(float)
+            return np.column_stack([1 - p, p])
+
+    train = pd.DataFrame({"x": np.arange(0.0, 21.0), "c": ["a"] * 21})
+    cfs = pd.DataFrame({"x": [20.0, 10.0], "c": ["a", "a"]})
+    kept = noise_validity(cfs, Threshold(), train, ["x"], scale=0.05, draws=400, seed=0)
+    assert kept[0] == 1.0
+    assert 0.35 < kept[1] < 0.65
+    again = noise_validity(cfs, Threshold(), train, ["x"], scale=0.05, draws=400, seed=0)
+    assert (kept == again).all()

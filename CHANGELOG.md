@@ -19,6 +19,47 @@ Categorias usadas em cada entrada:
 - **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
 - **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
 
+## 2026-11-11: Leitura do DiCE-Extended e métrica de robustez
+
+**Adicionado**
+- `metrics.noise_validity` e `scripts/run_robustness.py`: Robustez dos contrafactuais a
+  pequenos desvios, calculada depois da geração a partir dos `<condição>_cfs.csv`.
+
+**Decisões**
+- **D36. Robustez como métrica secundária (definição registrada antes de qualquer
+  número):** O DiCE-Extended (Bakir, Goktas e Akyuz, arXiv 2504.19027) põe um termo de
+  robustez na perda do DiCE. Não adotamos o método: Exige alterar a perda dentro do
+  `dice-ml` (regra do projeto), só vale para o `gradient`, e no próprio artigo a robustez
+  medida varia cerca de 0,0003 na grade. Aproveitamos a ideia como métrica. Definição: Para
+  cada contrafactual válido, 100 cópias com ruído Normal de desvio 0,05 × desvio-padrão do
+  treino em cada atributo contínuo (corte na faixa do treino; categóricos intactos);
+  `noise_validity` é a fração de cópias que continuam aprovadas, em média por cliente.
+  Também `fragile_frac` (contrafactuais com menos de 95% das cópias aprovadas) e `margin`
+  (probabilidade média de aprovação). Pergunta: Restringir atributos empurra os
+  contrafactuais para perto da fronteira? É descritiva, vale igual para todas as condições,
+  não entra na métrica principal e não será usada para ajustar o detector. Os valores 0,05
+  e 100 ficam fixos; não serão escolhidos olhando o resultado.
+- **D37. DiCE-Extended nos trabalhos relacionados:** O artigo trata os imutáveis como
+  entrada manual e deixa "integrar restrições do domínio" como trabalho futuro, que é o que
+  o detector tenta automatizar. Citado em `docs/proposta.md`.
+
+**Resultados**
+- Robustez (D36) nas rodadas com filtro da semente 42 (`robustness.json` em cada
+  diretório). `noise_validity` / contrafactuais frágeis:
+  - German: Original 0,98 / 5%; manual 0,98 / 6%; detector 0,98 / 6%; `age_only` 0,99 / 4%.
+  - Adult: Original 0,99 / 8%; manual 0,99 / 7%; detector 0,98 / 11%; `age_only` 0,99 / 8%.
+  - COMPAS: Original 0,87 / 42%; manual 0,92 / 32%; detector 0,88 / 42%; `age_only`
+    0,90 / 37%.
+- Leitura: Restringir atributos não deixa os contrafactuais mais frágeis em nenhuma base
+  (diferenças de 1 a 2 pontos entre condições, sem direção consistente). A diferença está
+  entre bases: No COMPAS, cerca de 4 em 10 contrafactuais ficam colados na fronteira
+  (probabilidade média de 0,55), em todas as condições, o que combina com o modelo fraco
+  de lá (AUC 0,73).
+
+**Pendências**
+- **Base nova para teste (Lending Club):** Em avaliação; ver a discussão sobre a fonte dos
+  dados e a falta de atributos protegidos antes de adotar.
+
 ## 2026-11-11: Revisão geral do código e dos resultados
 
 **Corrigido**

@@ -1,0 +1,80 @@
+{
+  "config": {
+    "scale": 0.05,
+    "draws": 100,
+    "seed": 42,
+    "fragile_below": 0.95
+  },
+  "conditions": {
+    "original": {
+      "noise_validity": 0.9824,
+      "fragile_frac": 0.0469,
+      "margin": 0.8214,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "manual": {
+      "noise_validity": 0.9764,
+      "fragile_frac": 0.0625,
+      "margin": 0.7869,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "detector": {
+      "noise_validity": 0.9792,
+      "fragile_frac": 0.0625,
+      "margin": 0.7298,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "detector_bk": {
+      "noise_validity": 0.9849,
+      "fragile_frac": 0.0469,
+      "margin": 0.7835,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "age_only": {
+      "noise_validity": 0.9896,
+      "fragile_frac": 0.0365,
+      "margin": 0.8056,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "random_k_s0": {
+      "noise_validity": 0.9758,
+      "fragile_frac": 0.0677,
+      "margin": 0.7158,
+      "n_clients": 48,
+      "n_cfs": 192
+    },
+    "random_k_s1": {
+      "noise_validity": 0.986,
+      "fragile_frac": 0.0579,
+      "margin": 0.7076,
+      "n_clients": 48,
+      "n_cfs": 190
+    },
+    "random_k_s2": {
+      "noise_validity": 0.9801,
+      "fragile_frac": 0.0598,
+      "margin": 0.7202,
+      "n_clients": 47,
+      "n_cfs": 184
+    },
+    "random_k_s3": {
+      "noise_validity": 0.9866,
+      "fragile_frac": 0.0489,
+      "margin": 0.7397,
+      "n_clients": 48,
+      "n_cfs": 184
+    },
+    "random_k_s4": {
+      "noise_validity": 0.9899,
+      "fragile_frac": 0.037,
+      "margin": 0.7624,
+      "n_clients": 48,
+      "n_cfs": 189
+    }
+  }
+}
