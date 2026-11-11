@@ -27,6 +27,7 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,14 +43,24 @@ from diceproj.reference import REFERENCES  # noqa: E402
 
 
 TEST_DATASETS = ["german", "compas"]  # D11 e D24
-DETECTOR_CONDITIONS = ["detector", "detector_bk"]
-ALL_CONDITIONS = ["original", "manual"] + DETECTOR_CONDITIONS
+# `random_k` depende do detector (usa o número de atributos que ele fixa), então
+# também exige `--final` nas bases de teste.
+DETECTOR_CONDITIONS = ["detector", "detector_bk", "random_k"]
+CONTROL_SEEDS = [0, 1, 2, 3, 4]
+ALL_CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only", "random_k"]
 
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
                seed: int, threshold: float, weight_scale: float,
                components: list[str]) -> dict[str, Constraints]:
+    """Constraints de cada condição.
+
+    Controles (D29), só de avaliação: `age_only` fixa só a idade; `random_k` fixa o
+    mesmo número de atributos que o detector, sorteados (uma condição por semente em
+    `CONTROL_SEEDS`, chamadas `random_k_s<semente>`).
+    """
     out = {}
+    detector_fixed = None
     for name in names:
         if name == "original":
             out[name] = Constraints()
@@ -59,14 +70,30 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
                 increase_only=list(reference.get("increase_only", [])),
                 orders=ds.orders,
             )
-        else:
-            mode = "skeleton" if name == "detector" else "background"
-            scores = score_features(train, ds.features, ds.continuous, seed=seed,
-                                    causal_mode=mode, roots=ds.background_roots,
-                                    components=components)
-            out[name] = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
-            fixed = [f for f in ds.features if f not in out[name].features_to_vary]
-            print(f"{name}: atributos fixos = {fixed}")
+        elif name == "age_only":
+            out[name] = Constraints(features_to_vary=[f for f in ds.features if f != "age"])
+        elif name in ("detector", "detector_bk") or name == "random_k":
+            mode = "background" if name == "detector_bk" else "skeleton"
+            if name == "random_k" and detector_fixed is not None:
+                fixed = detector_fixed
+            else:
+                scores = score_features(train, ds.features, ds.continuous, seed=seed,
+                                        causal_mode=mode, roots=ds.background_roots,
+                                        components=components)
+                cons = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
+                fixed = [f for f in ds.features if f not in cons.features_to_vary]
+            if name == "detector":
+                detector_fixed = fixed
+            if name == "random_k":
+                for s in CONTROL_SEEDS:
+                    rng = np.random.default_rng(s)
+                    drawn = [str(f) for f in rng.choice(ds.features, size=len(fixed), replace=False)]
+                    out[f"random_k_s{s}"] = Constraints(
+                        features_to_vary=[f for f in ds.features if f not in drawn])
+                    print(f"random_k_s{s}: atributos fixos = {sorted(drawn)}")
+            else:
+                out[name] = cons
+                print(f"{name}: atributos fixos = {fixed}")
     return out
 
 
@@ -125,6 +152,18 @@ def main() -> None:
     config = {**vars(args), "dataset": ds.name, "out": str(out.resolve().relative_to(ROOT))
               if out.resolve().is_relative_to(ROOT) else str(out)}
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
+    # Mescla com um summary.json anterior da mesma configuração (só as condições mudam).
+    same = ["dataset", "n", "k", "method", "seed", "reference", "oversample", "threshold",
+            "weight_scale", "components"]
+    previous = out / "summary.json"
+    if previous.exists():
+        old = json.loads(previous.read_text())
+        if all(old["config"].get(key) == config.get(key) for key in same):
+            summary["conditions"] = old["conditions"]
+            summary["config"]["conditions"] = sorted(set(old["config"].get("conditions", []))
+                                                     | set(config["conditions"]))
+        else:
+            print("[aviso] summary.json anterior tem outra configuração e será substituído")
     conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
                        args.weight_scale, args.components)
     for name, cons in conds.items():

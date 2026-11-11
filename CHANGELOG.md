@@ -19,6 +19,21 @@ Categorias usadas em cada entrada:
 - **Avaliação final no COMPAS:** Listas fechadas (D28); falta rodar com `--final`.
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 
+## 2026-11-10: Condições de controle
+
+**Adicionado**
+- Condições `age_only` e `random_k` em `run_baseline.py` (D29). `random_k` gera uma
+  condição por semente (`random_k_s0` a `random_k_s4`).
+- `run_baseline.py` mescla as condições novas no `summary.json` existente quando a
+  configuração é a mesma (antes, rodar um subconjunto de condições sobrescrevia o resumo).
+
+**Decisões**
+- **D29. Controles para separar "detectar" de "restringir":** `age_only` fixa só a idade.
+  `random_k` fixa o mesmo número de atributos que o detector, sorteados uniformemente,
+  com 5 sementes. Os controles são só de avaliação e não mudam o detector congelado.
+  *Transparência:* No German Credit, eles foram adicionados depois de ver o resultado do
+  detector. No COMPAS, entram desde a rodada única.
+
 ## 2026-11-10: Avaliação final no German Credit (base de teste)
 
 Rodada única com o detector congelado (D26, commit `5d527a0`):
