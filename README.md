@@ -225,8 +225,7 @@ descarta.
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
    para teste), painel de listas publicadas com consenso, avaliação do detector
    (`scripts/run_detector.py`) e condições `detector` e `detector_bk` no baseline.
-2. **Filtro de plausibilidade (feito, D22).** Falta decidir o papel da previsibilidade
-   (R²) no detector antes de congelar (ver "Em andamento" no `CHANGELOG.md`).
+2. **Feito:** Filtro de plausibilidade (D22) e iteração do R² (D25, não superou o original).
 3. **Feito:** Detector congelado (D26) e avaliação única no German Credit.
 4. **Controles e COMPAS:** Condições de controle (atributos fixos sorteados; só a idade)
    e avaliação única no COMPAS (listas fechadas, D28).
