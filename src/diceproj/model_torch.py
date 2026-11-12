@@ -35,6 +35,50 @@ class TorchClassifier:
         self.data_interface = data_interface
         self.features = features
         self.columns: list[str] | None = None  # colunas da codificação do treino
+        self._fast = None  # caminho rápido de uma linha, só depois de conferido
+
+    def enable_fast_path(self, X: pd.DataFrame, n: int = 300, seed: int = 0) -> bool:
+        """Liga a codificação rápida de uma linha, se ela for idêntica à do DiCE.
+
+        A codificação do DiCE concatena a linha com uma tabela-base e refaz o one-hot a
+        cada chamada (cerca de 17 ms). O `genetic` chama o modelo linha a linha, até 150
+        mil vezes por cliente, e isso tornava o controle da D31 inviável no COMPAS. Aqui a
+        linha é codificada direto num vetor. Como no `SingleRowPredictor`, só vale se as
+        probabilidades forem iguais bit a bit em `n` linhas; senão fica desligada.
+        """
+        di = self.data_interface
+        col = {c: j for j, c in enumerate(self.columns)}
+        cont = [(f, col[f], float(di.data_df[f].min()), float(di.data_df[f].max()))
+                for f in di.continuous_feature_names]
+        cat = [(f, {str(v): col[f"{f}_{v}"] for v in di.data_df[f].unique() if f"{f}_{v}" in col})
+               for f in di.categorical_feature_names]
+        fast = (cont, cat)
+        sample = X[self.features].sample(n=min(n, len(X)), random_state=seed)
+        for i in range(len(sample)):
+            row = sample.iloc[[i]]
+            if not np.array_equal(self._proba_fast(row, fast), self._proba_slow(row)):
+                print("  [aviso] caminho rápido do PyTorch difere do DiCE; desligado.")
+                return False
+        self._fast = fast
+        return True
+
+    def _proba_fast(self, row: pd.DataFrame, fast) -> np.ndarray:
+        cont, cat = fast
+        v = np.zeros(len(self.columns), dtype=np.float64)
+        for f, j, mn, mx in cont:
+            v[j] = 0.0 if mn == mx else (float(row[f].iloc[0]) - mn) / (mx - mn)
+        for f, slot in cat:
+            j = slot.get(str(row[f].iloc[0]))  # categoria desconhecida fica zerada
+            if j is not None:
+                v[j] = 1.0
+        with torch.no_grad():
+            p = self.net(torch.tensor(v[None, :]).float()).numpy().ravel()
+        return np.column_stack([1 - p, p])
+
+    def _proba_slow(self, X: pd.DataFrame) -> np.ndarray:
+        with torch.no_grad():
+            p = self.net(self.encode(X)).numpy().ravel()
+        return np.column_stack([1 - p, p])
 
     def encode(self, X: pd.DataFrame) -> torch.Tensor:
         enc = self.data_interface.get_ohe_min_max_normalized_data(X[self.features])
@@ -49,9 +93,9 @@ class TorchClassifier:
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
         self.net.eval()
-        with torch.no_grad():
-            p = self.net(self.encode(X)).numpy().ravel()
-        return np.column_stack([1 - p, p])
+        if self._fast is not None and len(X) == 1:
+            return self._proba_fast(X, self._fast)
+        return self._proba_slow(X)
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:
         return (self.predict_proba(X)[:, 1] >= 0.5).astype(int)
@@ -88,6 +132,8 @@ def train_torch_model(split: Split, ds: Dataset, seed: int = 42, epochs: int = 2
             loss_fn(net(X[idx]), y[idx]).backward()
             opt.step()
     clf.net = net
+    net.eval()
+    clf.enable_fast_path(pd.concat([split.train, split.test]))
 
     yt = split.test[ds.outcome]
     proba = clf.predict_proba(split.test)[:, 1]

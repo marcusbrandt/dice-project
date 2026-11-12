@@ -1,0 +1,522 @@
+{
+  "config": {
+    "dataset": "german",
+    "n": 100,
+    "k": 4,
+    "method": "gradient",
+    "backend": "torch",
+    "seed": 42,
+    "reference": "consensus",
+    "out": "results/seeds-torch/german/seed42",
+    "conditions": [
+      "original",
+      "manual",
+      "detector",
+      "detector_bk",
+      "age_only"
+    ],
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "weight_scale": 0.0,
+    "oversample": 3,
+    "jobs": 8,
+    "call_budget": null,
+    "final": true
+  },
+  "model": {
+    "backend": "torch",
+    "accuracy": 0.705,
+    "f1": 0.7900355871886121,
+    "roc_auc": 0.7414285714285715,
+    "n_test": 200,
+    "n_denied_test": 59,
+    "epochs": 200,
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 64
+  },
+  "reference": {
+    "name": "consensus",
+    "immutable": [
+      "foreign_worker",
+      "personal_status_sex"
+    ],
+    "increase_only": [
+      "age"
+    ],
+    "sources": [
+      "c_dice",
+      "ce_ocl",
+      "ensemble",
+      "ellice"
+    ],
+    "min_frac": 0.5
+  },
+  "conditions": {
+    "original": {
+      "found": 1.0,
+      "validity": 0.9746,
+      "proximity_cont": 0.9235,
+      "proximity_cont_std": 1.0217,
+      "proximity_cat": 0.3171,
+      "sparsity": 7.5763,
+      "diversity_cont": 1.5899,
+      "diversity_cont_std": 1.7504,
+      "diversity_cat": 0.5007,
+      "count_diversity": 0.5517,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.4605,
+      "has_actionable": 0.9492,
+      "has_actionable_plausible": 0.9492,
+      "actionable_frac_c_dice": 0.6653,
+      "has_actionable_c_dice": 1.0,
+      "actionable_frac_ce_ocl": 0.1469,
+      "has_actionable_ce_ocl": 0.5085,
+      "actionable_frac_ensemble": 0.9534,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.2556,
+      "has_actionable_ellice": 0.7288,
+      "actionable_frac_provisional": 0.4605,
+      "has_actionable_provisional": 0.9492,
+      "seconds": 457.7,
+      "call_budget": {
+        "limit": null,
+        "exceeded": 0,
+        "max_calls": null,
+        "median_calls": null
+      },
+      "constraints": {
+        "fixed": [],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.9,
+            "count": 20
+          },
+          "male": {
+            "mean": 0.974,
+            "count": 39
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 1.0,
+            "count": 7
+          },
+          ">=25": {
+            "mean": 0.942,
+            "count": 52
+          }
+        },
+        "foreign_worker": {
+          "no": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "yes": {
+            "mean": 0.948,
+            "count": 58
+          }
+        }
+      },
+      "features_changed_freq": {
+        "age": 1.0,
+        "credit_amount": 1.0,
+        "duration": 1.0,
+        "purpose": 0.983,
+        "savings": 0.932,
+        "checking_status": 0.932,
+        "employment_since": 0.881,
+        "property": 0.881,
+        "installment_rate": 0.864,
+        "credit_history": 0.864,
+        "residence_since": 0.814,
+        "job": 0.797,
+        "existing_credits": 0.763,
+        "housing": 0.712,
+        "personal_status_sex": 0.712,
+        "other_installment_plans": 0.644,
+        "telephone": 0.644,
+        "other_debtors": 0.576,
+        "num_dependents": 0.492,
+        "foreign_worker": 0.186
+      }
+    },
+    "manual": {
+      "found": 1.0,
+      "validity": 0.9661,
+      "proximity_cont": 0.8798,
+      "proximity_cont_std": 0.9758,
+      "proximity_cat": 0.3239,
+      "sparsity": 7.5395,
+      "diversity_cont": 1.4733,
+      "diversity_cont_std": 1.6481,
+      "diversity_cat": 0.4896,
+      "count_diversity": 0.5216,
+      "implausible_frac": 0.0,
+      "actionable_frac": 1.0,
+      "has_actionable": 1.0,
+      "has_actionable_plausible": 1.0,
+      "actionable_frac_c_dice": 1.0,
+      "has_actionable_c_dice": 1.0,
+      "actionable_frac_ce_ocl": 0.2782,
+      "has_actionable_ce_ocl": 0.7797,
+      "actionable_frac_ensemble": 1.0,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.4661,
+      "has_actionable_ellice": 0.6102,
+      "actionable_frac_provisional": 1.0,
+      "has_actionable_provisional": 1.0,
+      "seconds": 449.0,
+      "call_budget": {
+        "limit": null,
+        "exceeded": 0,
+        "max_calls": null,
+        "median_calls": null
+      },
+      "constraints": {
+        "fixed": [
+          "personal_status_sex",
+          "foreign_worker"
+        ],
+        "increase_only": [
+          "age"
+        ]
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 1.0,
+            "count": 20
+          },
+          "male": {
+            "mean": 1.0,
+            "count": 39
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 1.0,
+            "count": 7
+          },
+          ">=25": {
+            "mean": 1.0,
+            "count": 52
+          }
+        },
+        "foreign_worker": {
+          "no": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "yes": {
+            "mean": 1.0,
+            "count": 58
+          }
+        }
+      },
+      "features_changed_freq": {
+        "credit_amount": 1.0,
+        "duration": 1.0,
+        "property": 0.949,
+        "purpose": 0.949,
+        "credit_history": 0.932,
+        "checking_status": 0.932,
+        "employment_since": 0.898,
+        "age": 0.847,
+        "installment_rate": 0.831,
+        "savings": 0.831,
+        "job": 0.814,
+        "telephone": 0.814,
+        "residence_since": 0.78,
+        "housing": 0.729,
+        "num_dependents": 0.661,
+        "existing_credits": 0.627,
+        "other_debtors": 0.627,
+        "other_installment_plans": 0.627
+      }
+    },
+    "detector": {
+      "found": 0.9322,
+      "validity": 0.7076,
+      "proximity_cont": 1.0274,
+      "proximity_cont_std": 1.1593,
+      "proximity_cat": 0.273,
+      "sparsity": 6.3742,
+      "diversity_cont": 1.0134,
+      "diversity_cont_std": 1.2299,
+      "diversity_cat": 0.3715,
+      "count_diversity": 0.3602,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.4732,
+      "has_actionable": 0.7458,
+      "has_actionable_plausible": 0.7458,
+      "actionable_frac_c_dice": 0.9322,
+      "has_actionable_c_dice": 0.9322,
+      "actionable_frac_ce_ocl": 0.1144,
+      "has_actionable_ce_ocl": 0.2203,
+      "actionable_frac_ensemble": 0.8121,
+      "has_actionable_ensemble": 0.9322,
+      "actionable_frac_ellice": 0.4732,
+      "has_actionable_ellice": 0.7458,
+      "actionable_frac_provisional": 0.4732,
+      "has_actionable_provisional": 0.7458,
+      "seconds": 441.7,
+      "call_budget": {
+        "limit": null,
+        "exceeded": 0,
+        "max_calls": null,
+        "median_calls": null
+      },
+      "constraints": {
+        "fixed": [
+          "credit_history",
+          "credit_amount",
+          "employment_since",
+          "property",
+          "age",
+          "housing",
+          "job"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.9,
+            "count": 20
+          },
+          "male": {
+            "mean": 0.667,
+            "count": 39
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.857,
+            "count": 7
+          },
+          ">=25": {
+            "mean": 0.731,
+            "count": 52
+          }
+        },
+        "foreign_worker": {
+          "no": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "yes": {
+            "mean": 0.741,
+            "count": 58
+          }
+        }
+      },
+      "features_changed_freq": {
+        "duration": 0.932,
+        "purpose": 0.831,
+        "checking_status": 0.797,
+        "installment_rate": 0.797,
+        "savings": 0.797,
+        "telephone": 0.729,
+        "residence_since": 0.712,
+        "personal_status_sex": 0.661,
+        "other_debtors": 0.627,
+        "existing_credits": 0.559,
+        "other_installment_plans": 0.542,
+        "num_dependents": 0.441,
+        "foreign_worker": 0.305
+      }
+    },
+    "detector_bk": {
+      "found": 1.0,
+      "validity": 0.9831,
+      "proximity_cont": 0.7915,
+      "proximity_cont_std": 0.867,
+      "proximity_cat": 0.4241,
+      "sparsity": 7.8814,
+      "diversity_cont": 0.8729,
+      "diversity_cont_std": 0.9745,
+      "diversity_cat": 0.5606,
+      "count_diversity": 0.4773,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.5085,
+      "has_actionable": 0.9661,
+      "has_actionable_plausible": 0.9661,
+      "actionable_frac_c_dice": 1.0,
+      "has_actionable_c_dice": 1.0,
+      "actionable_frac_ce_ocl": 0.0805,
+      "has_actionable_ce_ocl": 0.2712,
+      "actionable_frac_ensemble": 1.0,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.5085,
+      "has_actionable_ellice": 0.9661,
+      "actionable_frac_provisional": 0.5085,
+      "has_actionable_provisional": 0.9661,
+      "seconds": 322.5,
+      "call_budget": {
+        "limit": null,
+        "exceeded": 0,
+        "max_calls": null,
+        "median_calls": null
+      },
+      "constraints": {
+        "fixed": [
+          "credit_amount",
+          "other_debtors",
+          "age",
+          "housing",
+          "existing_credits",
+          "foreign_worker"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 1.0,
+            "count": 20
+          },
+          "male": {
+            "mean": 0.949,
+            "count": 39
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 1.0,
+            "count": 7
+          },
+          ">=25": {
+            "mean": 0.962,
+            "count": 52
+          }
+        },
+        "foreign_worker": {
+          "no": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "yes": {
+            "mean": 0.966,
+            "count": 58
+          }
+        }
+      },
+      "features_changed_freq": {
+        "duration": 1.0,
+        "employment_since": 1.0,
+        "purpose": 1.0,
+        "savings": 0.983,
+        "checking_status": 0.966,
+        "credit_history": 0.966,
+        "job": 0.966,
+        "personal_status_sex": 0.966,
+        "property": 0.966,
+        "other_installment_plans": 0.915,
+        "installment_rate": 0.898,
+        "residence_since": 0.898,
+        "telephone": 0.881,
+        "num_dependents": 0.746
+      }
+    },
+    "age_only": {
+      "found": 1.0,
+      "validity": 0.9576,
+      "proximity_cont": 0.8097,
+      "proximity_cont_std": 0.9013,
+      "proximity_cat": 0.3457,
+      "sparsity": 7.3206,
+      "diversity_cont": 1.3586,
+      "diversity_cont_std": 1.511,
+      "diversity_cat": 0.5311,
+      "count_diversity": 0.5236,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.6511,
+      "has_actionable": 0.9661,
+      "has_actionable_plausible": 0.9661,
+      "actionable_frac_c_dice": 1.0,
+      "has_actionable_c_dice": 1.0,
+      "actionable_frac_ce_ocl": 0.1723,
+      "has_actionable_ce_ocl": 0.5424,
+      "actionable_frac_ensemble": 0.9237,
+      "has_actionable_ensemble": 1.0,
+      "actionable_frac_ellice": 0.6511,
+      "has_actionable_ellice": 0.9661,
+      "actionable_frac_provisional": 0.6511,
+      "has_actionable_provisional": 0.9661,
+      "seconds": 414.2,
+      "call_budget": {
+        "limit": null,
+        "exceeded": 0,
+        "max_calls": null,
+        "median_calls": null
+      },
+      "constraints": {
+        "fixed": [
+          "age"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.95,
+            "count": 20
+          },
+          "male": {
+            "mean": 0.974,
+            "count": 39
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 1.0,
+            "count": 7
+          },
+          ">=25": {
+            "mean": 0.962,
+            "count": 52
+          }
+        },
+        "foreign_worker": {
+          "no": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "yes": {
+            "mean": 0.966,
+            "count": 58
+          }
+        }
+      },
+      "features_changed_freq": {
+        "credit_amount": 1.0,
+        "purpose": 1.0,
+        "duration": 0.983,
+        "checking_status": 0.915,
+        "employment_since": 0.915,
+        "savings": 0.915,
+        "property": 0.898,
+        "credit_history": 0.864,
+        "installment_rate": 0.814,
+        "housing": 0.814,
+        "job": 0.78,
+        "personal_status_sex": 0.78,
+        "residence_since": 0.763,
+        "existing_credits": 0.644,
+        "other_installment_plans": 0.627,
+        "telephone": 0.61,
+        "other_debtors": 0.593,
+        "num_dependents": 0.559,
+        "foreign_worker": 0.271
+      }
+    }
+  }
+}

@@ -66,6 +66,14 @@ Categorias usadas em cada entrada:
   treino, e a categoria nova vira tudo zero, como no `handle_unknown="ignore"` do Pipeline.
   Nas outras sementes as colunas já eram as mesmas, então nada muda nelas. A semente 2 foi
   relançada (sessão `d31b` do tmux).
+- **Controle (b) inviável no COMPAS por lentidão:** Cada consulta de uma linha à rede
+  PyTorch levava cerca de 17 ms (a codificação do DiCE refaz o one-hot a cada chamada), e o
+  `genetic` faz até 150 mil por cliente no teto. Em 2h30 as sementes do COMPAS concluíram
+  uns 15 clientes da condição `manual`. As rodadas foram interrompidas (12/11, 10h07; a
+  condição `original`, já gravada, foi mantida). `TorchClassifier.enable_fast_path`
+  codifica a linha direto num vetor (0,2 ms) e só é ligada se as probabilidades forem
+  iguais bit a bit em 300 linhas, como o `SingleRowPredictor`. As previsões não mudam,
+  então as rodadas já concluídas (Adult e German) continuam válidas.
 - Com a rede PyTorch e o `genetic`, o PyTorch passa a usar 1 thread por cliente (antes só
   com o `gradient`), para não disputar núcleos com os clientes em paralelo.
 

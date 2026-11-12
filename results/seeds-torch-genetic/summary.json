@@ -449,6 +449,454 @@
         "sex": 5,
         "marital_status": 4
       }
+    },
+    "german": {
+      "seeds": {
+        "seed1": {
+          "n_clients": 52,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.77,
+            "f1": 0.8402777777777778,
+            "roc_auc": 0.7557142857142858,
+            "n_test": 200,
+            "n_denied_test": 52,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.5962,
+            "manual": 1.0,
+            "detector": 0.8654,
+            "detector_bk": 0.8654,
+            "age_only": 0.8846
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 1.0,
+            "detector": 1.0,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 0,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "personal_status_sex",
+              "foreign_worker"
+            ],
+            "detector": [
+              "credit_amount",
+              "employment_since",
+              "property",
+              "age",
+              "housing",
+              "job"
+            ],
+            "detector_bk": [
+              "duration",
+              "purpose",
+              "age",
+              "housing",
+              "existing_credits",
+              "foreign_worker"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 14,
+              "only_second": 0,
+              "p_mcnemar": 0.0001
+            },
+            "detector_vs_age_only": {
+              "only_first": 1,
+              "only_second": 2,
+              "p_mcnemar": 1.0
+            }
+          }
+        },
+        "seed2": {
+          "n_clients": 50,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.67,
+            "f1": 0.7724137931034483,
+            "roc_auc": 0.6846428571428571,
+            "n_test": 200,
+            "n_denied_test": 50,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.62,
+            "manual": 1.0,
+            "detector": 0.84,
+            "detector_bk": 0.86,
+            "age_only": 0.84
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 1.0,
+            "detector": 1.0,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 0,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "personal_status_sex",
+              "foreign_worker"
+            ],
+            "detector": [
+              "credit_amount",
+              "employment_since",
+              "property",
+              "age",
+              "housing",
+              "job"
+            ],
+            "detector_bk": [
+              "duration",
+              "purpose",
+              "age",
+              "housing",
+              "job",
+              "foreign_worker"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 14,
+              "only_second": 3,
+              "p_mcnemar": 0.0127
+            },
+            "detector_vs_age_only": {
+              "only_first": 3,
+              "only_second": 3,
+              "p_mcnemar": 1.0
+            }
+          }
+        },
+        "seed3": {
+          "n_clients": 57,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.715,
+            "f1": 0.7985865724381626,
+            "roc_auc": 0.7545238095238095,
+            "n_test": 200,
+            "n_denied_test": 57,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.6491,
+            "manual": 1.0,
+            "detector": 0.8772,
+            "detector_bk": 0.8947,
+            "age_only": 0.8772
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 1.0,
+            "detector": 1.0,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 0,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "personal_status_sex",
+              "foreign_worker"
+            ],
+            "detector": [
+              "credit_amount",
+              "employment_since",
+              "property",
+              "age",
+              "housing",
+              "job"
+            ],
+            "detector_bk": [
+              "duration",
+              "other_debtors",
+              "age",
+              "housing",
+              "foreign_worker"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 18,
+              "only_second": 5,
+              "p_mcnemar": 0.0106
+            },
+            "detector_vs_age_only": {
+              "only_first": 6,
+              "only_second": 6,
+              "p_mcnemar": 1.0
+            }
+          }
+        },
+        "seed4": {
+          "n_clients": 44,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.79,
+            "f1": 0.8581081081081081,
+            "roc_auc": 0.8458333333333333,
+            "n_test": 200,
+            "n_denied_test": 44,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.5909,
+            "manual": 1.0,
+            "detector": 0.7955,
+            "detector_bk": 0.7955,
+            "age_only": 0.7727
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 1.0,
+            "detector": 1.0,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 0,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "personal_status_sex",
+              "foreign_worker"
+            ],
+            "detector": [
+              "credit_amount",
+              "employment_since",
+              "property",
+              "age",
+              "housing",
+              "job"
+            ],
+            "detector_bk": [
+              "property",
+              "age",
+              "housing",
+              "foreign_worker"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 12,
+              "only_second": 3,
+              "p_mcnemar": 0.0352
+            },
+            "detector_vs_age_only": {
+              "only_first": 3,
+              "only_second": 2,
+              "p_mcnemar": 1.0
+            }
+          }
+        },
+        "seed42": {
+          "n_clients": 59,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.705,
+            "f1": 0.7900355871886121,
+            "roc_auc": 0.7414285714285715,
+            "n_test": 200,
+            "n_denied_test": 59,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.5254,
+            "manual": 1.0,
+            "detector": 0.9322,
+            "detector_bk": 0.8644,
+            "age_only": 0.8475
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 1.0,
+            "detector": 1.0,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 0,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "personal_status_sex",
+              "foreign_worker"
+            ],
+            "detector": [
+              "credit_history",
+              "credit_amount",
+              "employment_since",
+              "property",
+              "age",
+              "housing",
+              "job"
+            ],
+            "detector_bk": [
+              "credit_amount",
+              "other_debtors",
+              "age",
+              "housing",
+              "existing_credits",
+              "foreign_worker"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 24,
+              "only_second": 0,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 5,
+              "only_second": 0,
+              "p_mcnemar": 0.0625
+            }
+          }
+        }
+      },
+      "across_seeds": {
+        "original": {
+          "mean": 0.5963,
+          "std": 0.0458,
+          "min": 0.5254,
+          "max": 0.6491,
+          "n_seeds": 5
+        },
+        "manual": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n_seeds": 5
+        },
+        "detector": {
+          "mean": 0.8621,
+          "std": 0.0502,
+          "min": 0.7955,
+          "max": 0.9322,
+          "n_seeds": 5
+        },
+        "detector_bk": {
+          "mean": 0.856,
+          "std": 0.0365,
+          "min": 0.7955,
+          "max": 0.8947,
+          "n_seeds": 5
+        },
+        "age_only": {
+          "mean": 0.8444,
+          "std": 0.0443,
+          "min": 0.7727,
+          "max": 0.8846,
+          "n_seeds": 5
+        }
+      },
+      "differences": {
+        "detector_minus_original": {
+          "mean": 0.2657,
+          "std": 0.0824,
+          "min": 0.2046,
+          "max": 0.4068,
+          "n_seeds": 5,
+          "seeds_detector_better": 5,
+          "seeds_detector_worse": 0
+        },
+        "detector_minus_age_only": {
+          "mean": 0.0177,
+          "std": 0.0403,
+          "min": -0.0192,
+          "max": 0.0847,
+          "n_seeds": 5,
+          "seeds_detector_better": 2,
+          "seeds_detector_worse": 1
+        }
+      },
+      "detector_fixed_counts": {
+        "credit_amount": 5,
+        "employment_since": 5,
+        "property": 5,
+        "age": 5,
+        "housing": 5,
+        "job": 5,
+        "credit_history": 1
+      }
     }
   }
 }

@@ -1,0 +1,132 @@
+{
+  "config": {
+    "dataset": "compas",
+    "n": 100,
+    "k": 4,
+    "method": "genetic",
+    "backend": "torch",
+    "seed": 1,
+    "reference": "consensus",
+    "out": "results/seeds-torch-genetic/compas/seed1",
+    "conditions": [
+      "original",
+      "manual",
+      "detector",
+      "detector_bk",
+      "age_only"
+    ],
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "weight_scale": 0.0,
+    "oversample": 3,
+    "jobs": 8,
+    "call_budget": 50000,
+    "final": true
+  },
+  "model": {
+    "backend": "torch",
+    "accuracy": 0.6817813765182186,
+    "f1": 0.7190850607576841,
+    "roc_auc": 0.7355126300148589,
+    "n_test": 1235,
+    "n_denied_test": 509,
+    "epochs": 200,
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 64
+  },
+  "reference": {
+    "name": "consensus",
+    "immutable": [
+      "age",
+      "c_charge_degree",
+      "race",
+      "sex"
+    ],
+    "increase_only": [],
+    "sources": [
+      "carla",
+      "ensemble"
+    ],
+    "min_frac": 0.5
+  },
+  "conditions": {
+    "original": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.9737,
+      "proximity_cont_std": 1.0638,
+      "proximity_cat": 0.2308,
+      "sparsity": 1.79,
+      "diversity_cont": 0.3444,
+      "diversity_cont_std": 0.3872,
+      "diversity_cat": 0.3194,
+      "count_diversity": 0.2652,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.3025,
+      "has_actionable": 0.7,
+      "has_actionable_plausible": 0.7,
+      "actionable_frac_carla": 0.3525,
+      "has_actionable_carla": 0.79,
+      "actionable_frac_ensemble": 0.3025,
+      "has_actionable_ensemble": 0.7,
+      "seconds": 514.3,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1509,
+        "median_calls": 389.0
+      },
+      "constraints": {
+        "fixed": [],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.833,
+            "count": 6
+          },
+          "male": {
+            "mean": 0.691,
+            "count": 94
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.323,
+            "count": 31
+          },
+          ">=25": {
+            "mean": 0.87,
+            "count": 69
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.667,
+            "count": 81
+          },
+          "white": {
+            "mean": 0.842,
+            "count": 19
+          }
+        }
+      },
+      "features_changed_freq": {
+        "priors_count": 0.82,
+        "sex": 0.64,
+        "age": 0.59,
+        "race": 0.58,
+        "c_charge_degree": 0.46,
+        "juv_other_count": 0.17,
+        "juv_misd_count": 0.12,
+        "juv_fel_count": 0.03
+      }
+    }
+  }
+}
