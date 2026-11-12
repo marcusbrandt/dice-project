@@ -25,6 +25,20 @@ Categorias usadas em cada entrada:
 - `metrics.noise_validity` e `scripts/run_robustness.py`: Robustez dos contrafactuais a
   pequenos desvios, calculada depois da geração a partir dos `<condição>_cfs.csv`.
 
+**Alterado**
+- `scripts/run_seeds.sh` roda várias sementes ao mesmo tempo (`PARALLEL`, padrão 4, com
+  `JOBS` clientes por rodada, padrão 8). Medido nas rodadas em série: A geração usou 27%
+  dos 16 núcleos no German e 78% no Adult, porque cada condição espera os últimos clientes
+  lentos com os outros núcleos parados. As sementes 1 a 4 do COMPAS já rodaram em paralelo
+  (a fila em série foi interrompida depois do Adult). O resultado não depende disso.
+- `scripts/run_seeds.sh` retoma rodadas interrompidas: Roda só as condições que ainda não
+  estão no `summary.json` (gravado a cada condição) e acrescenta ao `run.log`. O computador
+  reiniciou às 18h56 de 11/11/2026 com as sementes 1 a 4 do COMPAS em andamento; as
+  condições já gravadas (original, manual e, nas sementes 1 e 2, detector) foram mantidas e
+  só as restantes foram refeitas, dentro do `tmux` (sessão `seeds`). Cada condição é
+  independente (mesma semente por cliente), então o resultado é o de uma rodada contínua. O
+  campo `seconds` e o `progress.json` dessas rodadas contam só o trecho retomado.
+
 **Decisões**
 - **D36. Robustez como métrica secundária (definição registrada antes de qualquer
   número):** O DiCE-Extended (Bakir, Goktas e Akyuz, arXiv 2504.19027) põe um termo de
@@ -43,6 +57,12 @@ Categorias usadas em cada entrada:
   entrada manual e deixa "integrar restrições do domínio" como trabalho futuro, que é o que
   o detector tenta automatizar. Citado em `docs/proposta.md`.
 
+- **D38. Taiwan como nova base de teste:** Escolha do grupo (11/11/2026). Dados idênticos
+  aos do artigo de referência, licença CC BY 4.0 e atributos para a auditoria por subgrupo
+  (sexo, idade, escolaridade, estado civil). As outras candidatas ficam guardadas em
+  `data/candidates/` para testes futuros. Antes de rodar o detector nela: Procurar uma
+  segunda lista publicada, fechar as listas e registrar o protocolo (como na D28).
+
 **Resultados**
 - Robustez (D36) nas rodadas com filtro da semente 42 (`robustness.json` em cada
   diretório). `noise_validity` / contrafactuais frágeis:
@@ -55,10 +75,69 @@ Categorias usadas em cada entrada:
   entre bases: No COMPAS, cerca de 4 em 10 contrafactuais ficam colados na fronteira
   (probabilidade média de 0,55), em todas as condições, o que combina com o modelo fraco
   de lá (AUC 0,73).
+- Várias sementes (D33), 5 por base, com filtro (`results/seeds/summary.json`; tabela no
+  README). `has_actionable_plausible`, média (desvio):
+  - German: Original 62,2 (5,2); manual 100,0 (0,0); detector 88,0 (6,4); detector + fundo
+    88,6 (5,0); `age_only` 87,6 (2,8).
+  - Adult: Original 62,6 (6,2); manual 94,8 (0,8); detector 71,2 (13,0); detector + fundo
+    74,2 (10,9); `age_only` 89,2 (2,8).
+  - COMPAS: Original 74,4 (2,4); manual 65,4 (20,5); detector 46,6 (17,4); detector + fundo
+    67,0 (17,4); `age_only` 70,8 (13,4).
+  - Detector − `age_only`: German +0,4 (melhor em 3 de 5 sementes); Adult −18,0 (pior em 5
+    de 5); COMPAS −24,2 (pior em 5 de 5). O resultado central se mantém.
+  - Detector − original: German +25,8 (melhor em 5 de 5); Adult +8,6 (melhor em 4 de 5; a
+    semente 42 era a pior, 54% contra 63%); COMPAS −27,8 (pior em 5 de 5). A frase do README
+    "o detector ainda fica abaixo do DiCE original no Adult" foi corrigida.
+  - COMPAS, clientes no teto de chamadas (D32) por semente (manual / detector / detector +
+    fundo / `age_only`): 42: 20 / 7 / 4 / 0; 1: 32 / 12 / 16 / 2; 2: 13 / 9 / 5 / 0;
+    3: 43 / 26 / 18 / 1; 4: 65 / 61 / 62 / 45. O original não bate no teto. A semente 4
+    puxa as médias e os desvios do COMPAS para baixo e para cima.
+- Robustez (D36) nas 5 sementes (`robustness.json` em cada diretório de semente), média de
+  `noise_validity` / frágeis: German 0,99 / 3% a 4% em todas as condições; Adult 0,98 / 7%
+  a 11%; COMPAS original 0,88 / 44%, manual 0,94 / 23%, detector 0,87 / 45%, detector +
+  fundo 0,90 / 36%, `age_only` 0,90 / 33%.
 
 **Pendências**
-- **Base nova para teste (Lending Club):** Em avaliação; ver a discussão sobre a fonte dos
-  dados e a falta de atributos protegidos antes de adotar.
+- **Teto de chamadas no COMPAS:** Nas condições com restrição, separar "não existe saída" de
+  "a busca não terminou dentro do teto" (a semente 4 tem 45 a 65 clientes no teto).
+- **Base nova para teste, candidatas comparadas com os artigos**
+  (`scripts/compare_candidates.py`, só estatísticas descritivas; arquivos em
+  `data/candidates/`, fora do git; nenhum modelo nem detector rodado nelas):
+  - **Lending Club** (github.com/Rohini2505/Lending-Club-Loan-Analysis, `loan.csv` por
+    LFS, sha256 429fd8fa..., cópia do Kaggle 2007-2015, sem licença): 887.379 linhas;
+    42.535 de 2007 a 2011, 37.725 encerrados, 14,8% inadimplentes. O DiCE relata treino de
+    8.133 (cerca de 10.166 no total) e cerca de 20% inadimplentes: Nenhum filtro simples
+    reproduz esse recorte (o mais perto, só 60 meses, dá 8.430 e 27%). Sem sexo, raça ou
+    idade, e sem lista publicada de imutáveis.
+  - **Taiwan, default of credit card clients** (UCI, CC BY 4.0): 30.000 x 23 atributos,
+    22,1% inadimplentes, com sexo, idade, escolaridade e estado civil. A cópia de Ustun,
+    Spangher e Liu (2019, github.com/ustunb/actionable-recourse, BSD-3) é idêntica ao
+    arquivo da UCI, célula a célula. Lista publicada (tabela 1 do apêndice, conferida no
+    PDF): Imutáveis estado civil, idade e histórico de atraso; escolaridade só aumenta. A
+    versão processada deles (17 atributos derivados) não inclui o sexo.
+  - **Give Me Some Credit** (Kaggle 2011; cópias em ustunb/actionable-recourse e
+    carla-recourse/cf-data, MIT): 150.000 x 10, 6,7% com problema; 120.269 sem faltantes
+    (a versão processada do CARLA tem 115.527). Duas listas publicadas, conferidas nos
+    PDFs: Ustun (imutáveis `age` e `NumberOfDependents`) e CARLA (`age`). Só idade como
+    atributo protegido; todos os atributos são numéricos.
+  - **Lending Club, o que os artigos dizem:** O DiCE (seção 4.3) e o DiCE-Extended (v1 e
+    v2) descrevem 2007 a 2011, não 2007 a 2015. O DiCE cita o pré-processamento de JFdarre
+    (2015) e Davenport (2015), sem código publicado. A v2 do DiCE-Extended cita como fonte
+    o `loans_full_schema` do OpenIntro, que baixamos: 10.000 empréstimos de janeiro a
+    março de 2018, 94% ainda em andamento. Não bate com o texto do próprio artigo. Nenhum
+    dos dois artigos publica código para o Lending Club.
+  - **Os dois tutoriais de 2015 citados pelo DiCE, lidos:** JFdarre (rpubs.com/jfdarre/119147)
+    usa 2007 a 2015, tira pontuação FICO abaixo de 660 e fica com os empréstimos "maduros"
+    (36 meses emitidos até junho de 2012, 60 meses até junho de 2010; cerca de 46,5 mil);
+    inadimplente = "Charged Off"; histórico de crédito = anos entre a primeira linha de
+    crédito e a emissão. Davenport (gist kevindavenport/998c9ec12706ab9a2ef0) usa 2013 e
+    2014 e prevê a taxa de juros, descartando a situação do empréstimo; `emp_length` vira
+    inteiro (sem informação = 0). Nenhum dos dois leva às 10.166 linhas do DiCE: Eles dão
+    as transformações dos atributos, não o recorte. O arquivo do Kaggle não tem as colunas
+    FICO, então o filtro do JFdarre não pode ser repetido nele.
+  - Somas sha256 (início): `lc_repo/loan.csv` 429fd8fa; `lc_openintro/loans_full_schema.csv`
+    9c8d2c64; `taiwan_uci/taiwan.zip` 56c885f8; `taiwan_ustun/credit_raw.csv` de869733;
+    `gmc_ustun/cs-training.csv` e333eb80; `gmc_carla/raw_givemecredit.csv` 1bd46da4.
 
 ## 2026-11-11: Revisão geral do código e dos resultados
 

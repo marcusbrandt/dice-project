@@ -1,31 +1,61 @@
 #!/usr/bin/env bash
 # Rodadas de várias sementes (D33): 5 sementes x 3 bases, 5 condições, com filtro.
-# Uso: bash scripts/run_seeds.sh            (todas as bases)
-#      bash scripts/run_seeds.sh german     (só uma)
-# Uma rodada por vez, com todos os núcleos. Rodadas já concluídas são puladas.
+# Uso: bash scripts/run_seeds.sh                       (todas as bases)
+#      bash scripts/run_seeds.sh german                (só uma)
+#      PARALLEL=4 JOBS=8 bash scripts/run_seeds.sh     (4 rodadas ao mesmo tempo)
+#
+# PARALLEL: Rodadas simultâneas (padrão 4). JOBS: Clientes em paralelo por rodada (padrão 8).
+# Uma rodada sozinha deixa núcleos parados enquanto espera os últimos clientes lentos de
+# cada condição (medido: 27% de uso no German, 78% no Adult). Rodar várias ao mesmo tempo
+# ocupa esses núcleos. O resultado não muda: O teto é por número de chamadas, não por tempo.
+# Rodadas concluídas são puladas e as interrompidas retomam da condição que faltava.
+# Rodar dentro do tmux para não depender do terminal: tmux new -d -s seeds 'bash scripts/run_seeds.sh'
 # Acompanhar: python scripts/progress.py --watch 60
 set -u
 cd "$(dirname "$0")/.."
-PY=${PYTHON:-.venv/bin/python}
+export PY=${PYTHON:-.venv/bin/python}
+export JOBS=${JOBS:-8}
+PARALLEL=${PARALLEL:-4}
 SEEDS=${SEEDS:-"42 1 2 3 4"}
 BASES=${*:-"german adult compas"}
-CONDITIONS="original manual detector detector_bk age_only"
 
-for base in $BASES; do
+run_one() {
+  base=$1; seed=$2
+  out="results/seeds/$base/seed$seed"
+  if grep -q '"status": "done"' "$out/progress.json" 2>/dev/null; then
+    echo "$out: Já concluída, pulando."
+    return
+  fi
   final=""
   [ "$base" != "adult" ] && final="--final"
+  mkdir -p "$out"
+  # Retomada: Só as condições que ainda não estão no summary.json (gravado a cada condição).
+  # Cada condição é independente das outras (mesma semente por cliente), então o resultado
+  # é o mesmo de uma rodada sem interrupção.
+  todo=$("$PY" - "$out/summary.json" <<'PYEOF'
+import json, sys
+try:
+    done = json.load(open(sys.argv[1]))["conditions"]
+except (OSError, ValueError, KeyError):
+    done = {}
+print(" ".join(c for c in "original manual detector detector_bk age_only".split() if c not in done))
+PYEOF
+)
+  if [ -z "$todo" ]; then
+    echo "$out: Todas as condições já estão no resumo, pulando."
+    return
+  fi
+  echo "== $out: $todo =="
+  # shellcheck disable=SC2086
+  "$PY" scripts/run_baseline.py --dataset "$base" --seed "$seed" --oversample 3 \
+    --conditions $todo $final --jobs "$JOBS" \
+    --out "$out" >> "$out/run.log" 2>&1 || echo "$out: Falhou (ver $out/run.log)."
+}
+export -f run_one
+
+for base in $BASES; do
   for seed in $SEEDS; do
-    out="results/seeds/$base/seed$seed"
-    if grep -q '"status": "done"' "$out/progress.json" 2>/dev/null; then
-      echo "$out: Já concluída, pulando."
-      continue
-    fi
-    mkdir -p "$out"
-    echo "== $out =="
-    # shellcheck disable=SC2086
-    "$PY" scripts/run_baseline.py --dataset "$base" --seed "$seed" --oversample 3 \
-      --conditions $CONDITIONS $final --out "$out" > "$out/run.log" 2>&1 \
-      || echo "$out: Falhou (ver $out/run.log)."
+    echo "$base $seed"
   done
-done
+done | xargs -P "$PARALLEL" -n 2 bash -c 'run_one "$0" "$1"'
 "$PY" scripts/aggregate_seeds.py

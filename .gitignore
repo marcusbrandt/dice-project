@@ -10,3 +10,5 @@ results/**/progress.json
 results/**/progress.json.tmp
 results/**/run.log
 results/*.log
+data/candidates/
+results/**/run_seeds.log

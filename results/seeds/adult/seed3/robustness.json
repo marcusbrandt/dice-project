@@ -1,0 +1,45 @@
+{
+  "config": {
+    "scale": 0.05,
+    "draws": 100,
+    "seed": 3,
+    "fragile_below": 0.95
+  },
+  "conditions": {
+    "original": {
+      "noise_validity": 0.9809,
+      "fragile_frac": 0.1075,
+      "margin": 0.6005,
+      "n_clients": 100,
+      "n_cfs": 400
+    },
+    "manual": {
+      "noise_validity": 0.975,
+      "fragile_frac": 0.1105,
+      "margin": 0.5997,
+      "n_clients": 94,
+      "n_cfs": 344
+    },
+    "detector": {
+      "noise_validity": 0.9833,
+      "fragile_frac": 0.066,
+      "margin": 0.7908,
+      "n_clients": 82,
+      "n_cfs": 212
+    },
+    "detector_bk": {
+      "noise_validity": 0.975,
+      "fragile_frac": 0.13,
+      "margin": 0.5952,
+      "n_clients": 89,
+      "n_cfs": 323
+    },
+    "age_only": {
+      "noise_validity": 0.9742,
+      "fragile_frac": 0.1307,
+      "margin": 0.5923,
+      "n_clients": 100,
+      "n_cfs": 398
+    }
+  }
+}

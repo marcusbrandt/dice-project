@@ -385,6 +385,90 @@
         "relationship": 0.27,
         "capital_loss": 0.07
       }
+    },
+    "age_only": {
+      "found": 1.0,
+      "validity": 0.985,
+      "proximity_cont": 3.9863,
+      "proximity_cont_std": 0.1494,
+      "proximity_cat": 0.3909,
+      "sparsity": 3.3825,
+      "diversity_cont": 4.0056,
+      "diversity_cont_std": 0.0652,
+      "diversity_cat": 0.2227,
+      "count_diversity": 0.1643,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.81,
+      "has_actionable": 0.92,
+      "has_actionable_plausible": 0.92,
+      "actionable_frac_c_dice": 0.975,
+      "has_actionable_c_dice": 1.0,
+      "actionable_frac_carla": 0.81,
+      "has_actionable_carla": 0.92,
+      "actionable_frac_ensemble": 0.785,
+      "has_actionable_ensemble": 0.89,
+      "actionable_frac_mcce": 0.8875,
+      "has_actionable_mcce": 0.98,
+      "actionable_frac_provisional": 0.785,
+      "has_actionable_provisional": 0.89,
+      "seconds": 310.4,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1095,
+        "median_calls": 95.0
+      },
+      "constraints": {
+        "fixed": [
+          "age"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.829,
+            "count": 35
+          },
+          "male": {
+            "mean": 0.969,
+            "count": 65
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.882,
+            "count": 17
+          },
+          ">=25": {
+            "mean": 0.928,
+            "count": 83
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.455,
+            "count": 11
+          },
+          "white": {
+            "mean": 0.978,
+            "count": 89
+          }
+        }
+      },
+      "features_changed_freq": {
+        "occupation": 0.91,
+        "education": 0.87,
+        "marital_status": 0.61,
+        "relationship": 0.6,
+        "workclass": 0.45,
+        "hours_per_week": 0.27,
+        "sex": 0.23,
+        "race": 0.12,
+        "capital_gain": 0.03,
+        "native_country": 0.03,
+        "capital_loss": 0.02
+      }
     }
   }
 }

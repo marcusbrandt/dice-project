@@ -318,10 +318,60 @@ contrafactuais são implausíveis. Com o filtro, sobram contrafactuais plausíve
 contrafactuais em vez de 4) e o descarte dos implausíveis. Na condição original, pedir 12
 e ficar com os 4 primeiros, sem descartar nenhum, já dá os mesmos 67% (German), 63% (Adult)
 e 73% (COMPAS): Ali o ganho vem da busca maior. O descarte pesa onde há muitos
-implausíveis, como no Adult com restrições. O detector ainda fica abaixo do
-DiCE original no Adult: Ao fixar atributos acoplados (`relationship`, `occupation`), ele
-bloqueia os caminhos coerentes, e o DiCE só encontra mudanças incoerentes, que o filtro
-descarta.
+implausíveis, como no Adult com restrições. Na semente 42 o detector fica abaixo do
+DiCE original no Adult (54% contra 63%), mas isso não se repete nas outras sementes (ver a
+seção seguinte): Em média ele fica 9 pontos acima. O mecanismo continua valendo onde ele
+perde: Ao fixar atributos acoplados (`relationship`, `occupation`), ele bloqueia os caminhos
+coerentes, e o DiCE só encontra mudanças incoerentes, que o filtro descarta.
+
+## Várias sementes (D33)
+
+Cinco sementes (42, 1, 2, 3 e 4) por base: Cada uma muda a divisão treino/teste, o modelo e a
+amostra de clientes negados. Cinco condições, com filtro (`--oversample 3`). Métrica
+principal: Clientes com ao menos uma saída acionável e plausível, em %; média e
+desvio-padrão entre sementes. Reproduzir: `bash scripts/run_seeds.sh`; resumo em
+`results/seeds/summary.json`.
+
+| Condição | German | Adult | COMPAS |
+|---|---|---|---|
+| Original | 62,2 (±5,2) | 62,6 (±6,2) | 74,4 (±2,4) |
+| Manual | 100,0 (±0,0) | 94,8 (±0,8) | 65,4 (±20,5) |
+| Detector | 88,0 (±6,4) | 71,2 (±13,0) | 46,6 (±17,4) |
+| Detector + fundo | 88,6 (±5,0) | 74,2 (±10,9) | 67,0 (±17,4) |
+| `age_only` | 87,6 (±2,8) | 89,2 (±2,8) | 70,8 (±13,4) |
+
+Clientes por semente: 44 a 59 no German, 100 no Adult e no COMPAS.
+
+| Diferença (pontos) | German | Adult | COMPAS |
+|---|---|---|---|
+| Detector − original | +25,8 (+13,6 a +38,3), melhor em 5 de 5 | +8,6 (−9,0 a +18,0), melhor em 4 de 5 | −27,8 (−55,0 a −15,0), pior em 5 de 5 |
+| Detector − `age_only` | +0,4 (−9,1 a +6,4), melhor em 3 de 5 | −18,0 (−35,0 a −5,0), pior em 5 de 5 | −24,2 (−32,0 a −13,0), pior em 5 de 5 |
+
+**Leitura:**
+
+- **O sinal de viés do DiCE original é estável:** Entre 62% e 74% dos clientes recebem
+  alguma saída acionável e plausível, com desvio pequeno entre sementes.
+- **O detector não supera o `age_only` em nenhuma base:** Empata no German e perde em
+  todas as sementes do Adult e do COMPAS. As sementes confirmam o resultado central.
+- **Contra o original, o resultado depende da base:** O detector ganha no German em todas
+  as sementes, ganha no Adult em 4 de 5 (a semente 42, usada até aqui, era a pior) e perde
+  no COMPAS em todas.
+- **O detector é instável como restrição:** O desvio entre sementes é de 13 pontos no Adult
+  e 17 no COMPAS, contra 3 a 6 do original. Os atributos escolhidos quase não mudam (no
+  COMPAS são os mesmos três nas 5 sementes); o que muda é o efeito de fixá-los.
+- **No COMPAS os números dependem do teto de chamadas (D32):** Clientes no teto contam como
+  sem contrafactual. Na semente 4 foram 65 (manual), 61 (detector), 62 (detector + fundo) e
+  45 (`age_only`) de 100; nas outras sementes, de 0 a 43. A condição original não bate no
+  teto em nenhuma semente. A queda das condições com restrição no COMPAS mistura "não
+  existe saída" com "a busca não terminou dentro do teto".
+- **Robustez (D36), média das 5 sementes** (`noise_validity` / contrafactuais frágeis):
+  German 0,99 / 3% a 4% em todas as condições; Adult 0,98 / 7% a 11%; COMPAS de 0,87 / 45%
+  (detector) e 0,88 / 44% (original) a 0,94 / 23% (manual). O detector não deixa os
+  contrafactuais mais robustos nem mais frágeis que o original.
+
+As comparações cliente a cliente (McNemar) por semente estão em `results/seeds/summary.json`.
+A análise é descritiva: Os clientes de sementes diferentes vêm da mesma base e podem se
+repetir, então não há p-valor conjunto.
 
 ## Próximos passos
 
@@ -331,9 +381,8 @@ descarta.
 2. **Feito:** Filtro de plausibilidade (D22) e iteração do R² (D25, não superou o original).
 3. **Feito:** Detector congelado (D26) e avaliação única no German Credit.
 4. **Feito:** Condições de controle (D29) e avaliação única no COMPAS.
-5. **Várias sementes:** Repetir com outras divisões treino/teste e amostras de clientes. Com
-   48 clientes no German Credit, diferenças de até cerca de 10 pontos não se separam do
-   acaso.
+5. **Feito:** Várias sementes (D33), 5 por base. Falta separar, no COMPAS, o efeito do teto
+   de chamadas do efeito das restrições.
 6. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
 7. **Opcional:** Backend PyTorch com o método `gradient` do artigo (`--backend torch`,
    código pronto; requer `requirements-torch.txt`). Falta a rodada de comparação
