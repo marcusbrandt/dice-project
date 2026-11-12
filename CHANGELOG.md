@@ -18,6 +18,14 @@ Categorias usadas em cada entrada:
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
 - **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
 
+## 2026-11-12: Seção de limitações no README
+
+**Adicionado**
+- Seção "Limitações" no README: Espaço de busca pequeno depois das restrições (o teto de
+  chamadas não distingue "sem saída" de "saída rara"; números da comparação cliente a
+  cliente no COMPAS), mutabilidade não identificável com dados de um único momento,
+  dependência do método de busca e do filtro, MAD zero no Adult.
+
 ## 2026-11-11: Rodada com o gradient (D31)
 
 **Decisões**

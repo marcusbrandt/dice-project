@@ -431,6 +431,24 @@ Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) 
 
 Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
 
+## Limitações
+
+- **Espaço de busca pequeno depois das restrições:** Em bases com poucos atributos, como o
+  COMPAS (8), fixar alguns deles deixa pouco para a busca mexer. Isso pode eliminar a saída
+  de fato ou só torná-la rara demais para o `genetic` achá-la dentro do teto de chamadas
+  (D32), e as duas coisas aparecem como "sem contrafactual". Na rede PyTorch, o `gradient`
+  (sem teto) mostrou que, na condição manual, 219 dos 301 clientes no teto tinham saída; na
+  condição do detector, nenhum dos 220 (`scripts/compare_budget.py`). No German Credit (20
+  atributos) nenhum cliente bate no teto.
+- **Mutabilidade não é identificável com dados de um único momento:** O detector mede
+  acoplamento entre atributos e custo de mudança, não se o atributo pode mudar. Ele gera
+  candidatos; não substitui uma lista conferida.
+- **O resultado depende do método de busca e do filtro:** O detector supera o `age_only`
+  com o `gradient` no Adult, mas não com o `genetic`, e o ganho some sem o filtro de
+  plausibilidade (D31).
+- **MAD zero em `capital_gain` e `capital_loss` (Adult):** Distorce a proximidade contínua;
+  contrafactuais "acionáveis e plausíveis" ali podem pedir mudanças grandes.
+
 ## Próximos passos
 
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
