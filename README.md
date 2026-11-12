@@ -421,7 +421,11 @@ Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) 
   nessas duas condições. A condição manual, que fixa a raça, chega a 83,6%.
 - **O teto de chamadas esconde saídas no COMPAS:** Na condição manual, o `gradient` (sem
   teto) acha saída para 83,6% dos clientes; o `genetic`, na mesma rede e nos mesmos
-  clientes, para 39,8%, com 48 a 68 clientes no teto por semente.
+  clientes, para 39,8%, com 48 a 68 clientes no teto por semente. Dos 301 clientes no teto
+  nas 5 sementes, 219 têm saída pelo `gradient` (`scripts/compare_budget.py`).
+- **O teto não explica a queda do detector no COMPAS:** Dos 220 clientes do detector no
+  teto, nenhum tem saída acionável pelo `gradient`. O detector falha porque deixa a raça
+  livre e fixa antecedentes e grau da acusação.
 - **No COMPAS a troca de rede também pesa:** O controle não repete a rodada com o
   scikit-learn nas condições com restrição (detector 3,2% contra 46,6%).
 
@@ -435,12 +439,11 @@ Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
 2. **Feito:** Filtro de plausibilidade (D22) e iteração do R² (D25, não superou o original).
 3. **Feito:** Detector congelado (D26) e avaliação única no German Credit.
 4. **Feito:** Condições de controle (D29) e avaliação única no COMPAS.
-5. **Feito:** Várias sementes (D33), 5 por base. Falta separar, no COMPAS, o efeito do teto
-   de chamadas do efeito das restrições.
+5. **Feito:** Várias sementes (D33), 5 por base. No COMPAS, o efeito do teto de chamadas foi
+   separado na rodada D31 (item 7), na rede PyTorch.
 6. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
 7. **Feito:** Rodada com o método `gradient` do artigo e controle `genetic` sobre a rede
-   PyTorch (D31). Falta a comparação cliente a cliente no COMPAS para separar o teto de
-   chamadas da falta de saída.
+   PyTorch (D31), com a comparação cliente a cliente no COMPAS.
 
 ## Referências
 

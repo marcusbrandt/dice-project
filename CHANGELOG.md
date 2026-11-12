@@ -16,7 +16,6 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
-- **COMPAS:** Separar "não existe saída" de "a busca não terminou dentro do teto" (D31, D33).
 - **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
 
 ## 2026-11-11: Rodada com o gradient (D31)
@@ -169,8 +168,15 @@ Categorias usadas em cada entrada:
   saída acionável para 83,6% dos clientes, e o `genetic` na mesma rede e nos mesmos
   clientes, para 39,8%, com 48 a 68 no teto. Na rede PyTorch, a queda do manual com o `genetic`
   é em boa parte busca que não terminou, não falta de saída. Para a rede do scikit-learn
-  (D33) isso é só um indício, porque a rede e os clientes são outros. Falta a comparação
-  cliente a cliente para fechar a conta.
+  (D33) isso é só um indício, porque a rede e os clientes são outros.
+- **Comparação cliente a cliente no COMPAS** (`scripts/compare_budget.py`, 5 sementes
+  somadas, 500 clientes por condição): No manual, 301 clientes bateram no teto com o
+  `genetic` e 219 deles (73%) têm saída acionável pelo `gradient`; nenhum cliente fora do
+  teto ficou sem saída. No detector, 220 bateram no teto e nenhum tem saída acionável pelo
+  `gradient` (só 17 têm algum contrafactual válido); outros 264 terminaram a busca sem
+  saída acionável. No detector + fundo, 20 no teto (semente 2), nenhum com saída pelo
+  `gradient`. Conclusão: O teto explica a queda do manual, não a do detector. O detector
+  falha no COMPAS porque deixa a raça livre e fixa o que o cliente poderia mudar.
 - **Robustez (D36):** Com o `gradient`, `noise_validity` de 0,97 a 1,00 e até 7% de
   contrafactuais frágeis em todas as bases e condições (ele para longe da fronteira). Com o
   `genetic` na rede PyTorch: German 0,99 a 1,00 / 1% a 2%; Adult 0,96 a 0,97 / 9% a 11%;
