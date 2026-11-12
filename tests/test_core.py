@@ -6,6 +6,7 @@ plausibilidade, restrições por cliente, teto de chamadas e preditor rápido.
 
 from __future__ import annotations
 
+import copy
 import pickle
 import sys
 from pathlib import Path
@@ -168,3 +169,36 @@ def test_noise_validity_is_one_far_from_the_boundary_and_lower_near_it():
     assert 0.35 < kept[1] < 0.65
     again = noise_validity(cfs, Threshold(), train, ["x"], scale=0.05, draws=400, seed=0)
     assert (kept == again).all()
+
+
+# ------------------------------------------------------------ backend PyTorch (D31)
+
+def test_torch_gradient_respects_constraints_and_does_not_leak_ranges():
+    """Com o `gradient`: Atributo fixo não muda, a idade não diminui e a faixa de um
+    cliente não vaza para o seguinte (o DicePyTorch grava a faixa no `data_interface`)."""
+    pytest.importorskip("torch")
+    from diceproj.explain import generate
+    from diceproj.model_torch import build_torch_explainer, train_torch_model
+
+    ds = DATASETS["german"]
+    split = split_data(ds.load(), ds.outcome, seed=42)
+    clf, report, data = train_torch_model(split, ds, seed=42, epochs=30)
+    clf2, report2, _ = train_torch_model(split, ds, seed=42, epochs=30)
+    assert report == report2  # treino reprodutível (o run_robustness.py depende disso)
+
+    explainer = build_torch_explainer(clf, data)
+    denied = split.test[clf.predict(split.test[ds.features]) == 0]
+    # O mais velho primeiro: Se a faixa vazasse, o segundo cliente herdaria o piso dele.
+    queries = denied.sort_values("age", ascending=False).iloc[[0, -1]].reset_index(drop=True)
+    cons = Constraints(features_to_vary=[f for f in ds.features if f != "personal_status_sex"],
+                       increase_only=["age"])
+    before = copy.deepcopy(explainer.data_interface.permitted_range)
+    sets = generate(explainer, queries, cons, ds.features, total_cfs=2, seed=42,
+                    train=split.train, n_jobs=1, call_budget=None)
+    assert explainer.data_interface.permitted_range == before
+    assert any(s is not None for s in sets)
+    for (_, q), cfs in zip(queries.iterrows(), sets):
+        if cfs is None:
+            continue
+        assert (cfs["personal_status_sex"] == q["personal_status_sex"]).all()
+        assert (cfs["age"].astype(float) >= q["age"]).all()

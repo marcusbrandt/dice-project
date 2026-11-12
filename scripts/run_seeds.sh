@@ -3,6 +3,11 @@
 # Uso: bash scripts/run_seeds.sh                       (todas as bases)
 #      bash scripts/run_seeds.sh german                (só uma)
 #      PARALLEL=4 JOBS=8 bash scripts/run_seeds.sh     (4 rodadas ao mesmo tempo)
+#      BACKEND=torch bash scripts/run_seeds.sh adult   (rede PyTorch + gradient, D31)
+#      BACKEND=torch METHOD=genetic bash scripts/run_seeds.sh adult   (controle da D31)
+#
+# Saída: results/seeds/ (sklearn), results/seeds-torch/ (gradient) e
+# results/seeds-torch-genetic/ (rede PyTorch com o genetic).
 #
 # PARALLEL: Rodadas simultâneas (padrão 4). JOBS: Clientes em paralelo por rodada (padrão 8).
 # Uma rodada sozinha deixa núcleos parados enquanto espera os últimos clientes lentos de
@@ -17,17 +22,25 @@ export PY=${PYTHON:-.venv/bin/python}
 export JOBS=${JOBS:-8}
 PARALLEL=${PARALLEL:-4}
 SEEDS=${SEEDS:-"42 1 2 3 4"}
+export BACKEND=${BACKEND:-sklearn}
+export METHOD=${METHOD:-}
+ROOT_OUT=results/seeds
+[ "$BACKEND" = "torch" ] && ROOT_OUT=results/seeds-torch
+[ "$BACKEND" = "torch" ] && [ "$METHOD" = "genetic" ] && ROOT_OUT=results/seeds-torch-genetic
+export ROOT_OUT
 BASES=${*:-"german adult compas"}
 
 run_one() {
   base=$1; seed=$2
-  out="results/seeds/$base/seed$seed"
+  out="$ROOT_OUT/$base/seed$seed"
   if grep -q '"status": "done"' "$out/progress.json" 2>/dev/null; then
     echo "$out: Já concluída, pulando."
     return
   fi
   final=""
   [ "$base" != "adult" ] && final="--final"
+  method=""
+  [ -n "$METHOD" ] && method="--method $METHOD"
   mkdir -p "$out"
   # Retomada: Só as condições que ainda não estão no summary.json (gravado a cada condição).
   # Cada condição é independente das outras (mesma semente por cliente), então o resultado
@@ -48,7 +61,7 @@ PYEOF
   echo "== $out: $todo =="
   # shellcheck disable=SC2086
   "$PY" scripts/run_baseline.py --dataset "$base" --seed "$seed" --oversample 3 \
-    --conditions $todo $final --jobs "$JOBS" \
+    --conditions $todo $final --jobs "$JOBS" --backend "$BACKEND" $method \
     --out "$out" >> "$out/run.log" 2>&1 || echo "$out: Falhou (ver $out/run.log)."
 }
 export -f run_one
@@ -58,4 +71,4 @@ for base in $BASES; do
     echo "$base $seed"
   done
 done | xargs -P "$PARALLEL" -n 2 bash -c 'run_one "$0" "$1"'
-"$PY" scripts/aggregate_seeds.py
+"$PY" scripts/aggregate_seeds.py --root "$ROOT_OUT"

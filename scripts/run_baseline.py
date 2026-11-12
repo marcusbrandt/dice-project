@@ -106,10 +106,11 @@ def main() -> None:
     p.add_argument("--dataset", default="german", choices=list(DATASETS))
     p.add_argument("--n", type=int, default=100, help="número de clientes negados")
     p.add_argument("--k", type=int, default=4, help="contrafactuais por cliente")
-    p.add_argument("--method", default="genetic", choices=["genetic", "random", "kdtree"],
-                   help="só no backend sklearn; o torch usa sempre o gradient")
+    p.add_argument("--method", default=None, choices=["genetic", "random", "kdtree", "gradient"],
+                   help="padrão: genetic no backend sklearn e gradient no torch. No torch, "
+                        "genetic é o controle da D31 (mesma rede, outra busca)")
     p.add_argument("--backend", default="sklearn", choices=["sklearn", "torch"],
-                   help="torch: rede do artigo em PyTorch com o método gradient (opcional)")
+                   help="torch: rede do artigo em PyTorch (opcional)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--reference", default="consensus", help="lista em reference.py (D15)")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
@@ -131,7 +132,13 @@ def main() -> None:
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
-    if args.backend == "torch":
+    if args.method is None:
+        args.method = "gradient" if args.backend == "torch" else "genetic"
+    if args.backend == "sklearn" and args.method == "gradient":
+        p.error("O método gradient exige --backend torch.")
+    if args.backend == "torch" and args.method not in ("gradient", "genetic"):
+        p.error("No backend torch: --method gradient (padrão) ou genetic (controle, D31).")
+    if args.method == "gradient":
         args.call_budget = None  # o gradient não usa o laço sem limite do genetic (D32)
     if (args.dataset in TEST_DATASETS and not args.final
             and set(args.conditions) & set(DETECTOR_CONDITIONS)):
@@ -142,7 +149,8 @@ def main() -> None:
     if args.reference not in REFERENCES[ds.name]:
         p.error(f"--reference para {ds.name}: {list(REFERENCES[ds.name])}")
     default_dir = (ds.name + (f"-filter{args.oversample}" if args.oversample > 1 else "")
-                   + ("-torch" if args.backend == "torch" else ""))
+                   + ("-torch" if args.backend == "torch" else "")
+                   + ("-genetic" if args.backend == "torch" and args.method == "genetic" else ""))
     out = Path(args.out) if args.out else ROOT / "results" / "baseline" / default_dir
     out.mkdir(parents=True, exist_ok=True)
     reference = REFERENCES[ds.name][args.reference]
@@ -151,7 +159,6 @@ def main() -> None:
     split = split_data(df, ds.outcome, seed=args.seed)
     if args.backend == "torch":
         from diceproj.model_torch import build_torch_explainer, train_torch_model
-        args.method = "gradient"
         model, model_report, torch_data = train_torch_model(split, ds, seed=args.seed)
     else:
         model, model_report = train_model(split, ds, seed=args.seed)
@@ -165,7 +172,7 @@ def main() -> None:
     mads = compute_mads(split.train, ds.continuous)
     mads_std = compute_mads(split.train, ds.continuous, zero_fallback="std")
     plausibility = PairPlausibility(split.train, ds.categorical)
-    if args.backend == "torch":
+    if args.method == "gradient":
         explainer = build_torch_explainer(model, torch_data)
     else:
         explainer = build_explainer(split.train, model, ds, method=args.method)

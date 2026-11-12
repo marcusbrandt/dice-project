@@ -48,12 +48,13 @@ def run(path: Path, scale: float, draws: int) -> dict | None:
         return None
     summary = json.loads(summary_file.read_text())
     config = summary["config"]
-    if config.get("backend", "sklearn") != "sklearn":
-        print(f"{path}: Só o backend sklearn é suportado, pulando.")
-        return None
     ds = get_dataset(config["dataset"])
     split = split_data(ds.load(), ds.outcome, seed=config["seed"])
-    model, report = train_model(split, ds, seed=config["seed"])
+    if config.get("backend", "sklearn") == "torch":
+        from diceproj.model_torch import train_torch_model
+        model, report, _ = train_torch_model(split, ds, seed=config["seed"])
+    else:
+        model, report = train_model(split, ds, seed=config["seed"])
     if report != summary["model"]:
         sys.exit(f"{path}: O modelo treinado ({report}) difere do registrado "
                  f"({summary['model']}).")

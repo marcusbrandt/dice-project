@@ -16,8 +16,66 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
-- **Backend PyTorch:** Código pronto; falta o plano da rodada com o `gradient` (D31).
+- **Backend PyTorch (D31):** Plano registrado; rodadas em andamento (Adult primeiro).
 - **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
+
+## 2026-11-11: Rodada com o gradient (D31)
+
+**Decisões**
+- **D31. Plano da rodada com o `gradient` (registrado antes de rodar as bases de teste;
+  aprovado pelo grupo em 11/11/2026):**
+  - **Arranjos:** (a) Rede PyTorch + `gradient`, o método do artigo, em
+    `results/seeds-torch/`; (b) rede PyTorch + `genetic`, em `results/seeds-torch-genetic/`,
+    como controle. A rede PyTorch não é a mesma do scikit-learn (outros clientes negados),
+    então a comparação cliente a cliente do método de busca é (a) contra (b). As rodadas da
+    D33 (scikit-learn + `genetic`) entram só lado a lado, por médias.
+  - **Condições, filtro e sementes:** As mesmas da D33: `original`, `manual`, `detector`,
+    `detector_bk` e `age_only`; com filtro (`--oversample 3`); sementes 42, 1, 2, 3 e 4.
+  - **Ordem:** Adult primeiro (base de desenvolvimento). German Credit e COMPAS (`--final`)
+    só depois de conferir o Adult. A Taiwan (D38) fica por último, depois de tudo.
+  - **Detector:** Congelado (D26). Ele só usa os dados de treino e a semente, então fixa os
+    mesmos atributos da D33; muda só o método de busca. Nenhuma escolha do detector será
+    feita a partir destas rodadas.
+  - **Hiperparâmetros do `gradient`:** Os padrões do DiCE 0.12 (proximidade 0,5,
+    diversidade 1,0, limiar 0,5), sem ajuste. O teto de chamadas (D32) não se aplica ao
+    `gradient`; no controle (b) vale o mesmo teto da D33.
+  - **Métricas:** Principal `has_actionable_plausible` contra o consenso; secundárias as do
+    artigo (validade, proximidade, esparsidade, diversidade) e a robustez (D36).
+  - **Sem filtro:** Só no Adult, semente 42 (`results/baseline/adult-torch/`), para ter os
+    números na forma do artigo, que não usa filtro. Nas bases de teste, só com pedido.
+  - **Relato:** Descritivo, como na D33. As bases de teste já foram vistas.
+
+**Adicionado**
+- `run_baseline.py --backend torch --method genetic`: O `genetic` sobre a rede PyTorch
+  (controle da D31). Sem `--method`, o backend torch continua usando o `gradient`.
+- `run_seeds.sh`: `BACKEND` e `METHOD` (saída em `results/seeds-torch[-genetic]/`).
+- `run_robustness.py` aceita rodadas do backend torch (treina de novo a mesma rede).
+- Teste do backend PyTorch em `tests/test_core.py` (treino reprodutível, atributo fixo,
+  idade que só aumenta, faixa de um cliente que não vaza para o seguinte).
+
+**Corrigido (antes de afetar resultados)**
+- **`gradient` fora da faixa permitida:** O `DicePyTorch` (0.12) pode devolver um contínuo
+  1 unidade abaixo do piso do `permitted_range` (arredondamento na borda). Medido no German
+  Credit, condição `manual`, semente 42: 8 de 233 contrafactuais com idade igual à do
+  cliente menos 1, nunca mais que isso. Sem modificar a biblioteca, `explain._run_dice`
+  descarta o contrafactual fora da faixa (só no backend torch com `gradient`). Hoje só a
+  condição `manual` do German usa faixa. O `genetic` não é afetado.
+- Com a rede PyTorch e o `genetic`, o PyTorch passa a usar 1 thread por cliente (antes só
+  com o `gradient`), para não disputar núcleos com os clientes em paralelo.
+
+**Verificações (antes das rodadas; nenhum resultado para o relatório)**
+- Adult, 16 clientes, `gradient`, 5 condições com filtro: Todas rodam. O `gradient` devolve
+  12 contrafactuais válidos para todos os clientes, com ou sem a idade fixa, mas muda em
+  média 3 a 4 dos 8 categóricos de cada um, e o filtro de plausibilidade descarta quase
+  todos: Sobram 1 a 4 de 12 sem restrição e 0 a 2 de 12 com a idade fixa. Por isso muitos
+  clientes ficam sem saída plausível com o `gradient` no Adult. Conferido chamando o DiCE
+  direto: Não é erro da nossa chamada.
+- Adult, 16 clientes, rede PyTorch + `genetic`, `original` e `manual`: Roda, sem cliente no
+  teto.
+- German Credit, semente 42, `gradient`, só `original` e `manual` (permitidas sem
+  `--final`), para medir o desvio da faixa acima.
+- Tempo do `gradient` com filtro (12 contrafactuais): 40 a 60 s por cliente com todos os
+  núcleos ocupados, cerca de 4 a 5 min por condição. Não é mais rápido que o `genetic`.
 
 ## 2026-11-11: Leitura do DiCE-Extended e métrica de robustez
 

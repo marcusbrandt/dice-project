@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import copy
 import random
+import sys
 import time
 from dataclasses import dataclass, field
 
@@ -195,10 +196,11 @@ def _generate_one(explainer, row, constraints, features, dtypes, total_cfs, seed
     random.seed(seed)
     np.random.seed(seed)
     is_torch = explainer.__class__.__name__ == "DicePyTorch"
-    if is_torch:
+    if "torch" in sys.modules:  # rede PyTorch, com o gradient ou com o genetic (D31)
         import torch
         torch.manual_seed(seed)
         torch.set_num_threads(1)  # os clientes já rodam em paralelo
+    if is_torch:
         # O DicePyTorch grava o `permitted_range` no `data_interface` compartilhado,
         # o que vazaria a faixa de um cliente para o próximo. Cópia por cliente.
         explainer = copy.deepcopy(explainer)
@@ -242,6 +244,15 @@ def _run_dice(explainer, row, constraints, features, dtypes, total_cfs, seed, pl
     try:
         exp = explainer.generate_counterfactuals(q, **kwargs)
         cfs = exp.cf_examples_list[0].final_cfs_df
+        if is_torch and cfs is not None and len(cfs) and constraints.range_for(row):
+            # O gradient do DiCE 0.12 pode devolver um contínuo 1 unidade fora da faixa
+            # (arredondamento na borda; medido: 8 de 233 no German, sempre idade - 1).
+            # Sem modificar a biblioteca, o contrafactual fora da faixa é descartado.
+            inside = pd.Series(True, index=cfs.index)
+            for feat, rng in constraints.range_for(row).items():
+                if feat not in constraints.orders:
+                    inside &= cfs[feat].astype(float).between(rng[0], rng[1])
+            cfs = cfs[inside]
         if cfs is not None and len(cfs) and plausibility is not None:
             keep = [not plausibility.is_implausible(row, cf) for _, cf in cfs[features].iterrows()]
             cfs = cfs[keep].head(total_cfs)

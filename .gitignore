@@ -12,3 +12,4 @@ results/**/run.log
 results/*.log
 data/candidates/
 results/**/run_seeds.log
+results/**/run_seeds*.log
