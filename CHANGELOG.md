@@ -60,6 +60,12 @@ Categorias usadas em cada entrada:
   cliente menos 1, nunca mais que isso. Sem modificar a biblioteca, `explain._run_dice`
   descarta o contrafactual fora da faixa (só no backend torch com `gradient`). Hoje só a
   condição `manual` do German usa faixa. O `genetic` não é afetado.
+- **Categoria só no teste:** A semente 2 do Adult falhou no treino da rede PyTorch
+  (`native_country = Holand-Netherlands` tem 1 linha, que caiu no teste; a codificação do
+  DiCE criava uma coluna a mais). `TorchClassifier.encode` passa a usar as colunas do
+  treino, e a categoria nova vira tudo zero, como no `handle_unknown="ignore"` do Pipeline.
+  Nas outras sementes as colunas já eram as mesmas, então nada muda nelas. A semente 2 foi
+  relançada (sessão `d31b` do tmux).
 - Com a rede PyTorch e o `genetic`, o PyTorch passa a usar 1 thread por cliente (antes só
   com o `gradient`), para não disputar núcleos com os clientes em paralelo.
 
@@ -76,6 +82,42 @@ Categorias usadas em cada entrada:
   `--final`), para medir o desvio da faixa acima.
 - Tempo do `gradient` com filtro (12 contrafactuais): 40 a 60 s por cliente com todos os
   núcleos ocupados, cerca de 4 a 5 min por condição. Não é mais rápido que o `genetic`.
+
+**Resultados (Adult, D31; German Credit e COMPAS em andamento)**
+- `has_actionable_plausible`, 5 sementes, com filtro, média (desvio):
+
+  | Condição | (a) PyTorch + `gradient` | (b) PyTorch + `genetic` | scikit-learn + `genetic` (D33) |
+  |---|---|---|---|
+  | Original | 31,4 (3,6) | 65,0 (5,3) | 62,6 (6,2) |
+  | Manual | 71,0 (4,7) | 95,4 (2,9) | 94,8 (0,8) |
+  | Detector | 86,2 (10,7) | 70,6 (12,1) | 71,2 (13,0) |
+  | Detector + fundo | 89,4 (9,0) | 68,0 (17,1) | 74,2 (10,9) |
+  | `age_only` | 63,2 (6,7) | 89,0 (1,6) | 89,2 (2,8) |
+
+- **O controle (b) repete a D33:** Com o `genetic`, trocar a rede do scikit-learn pela do
+  PyTorch quase não muda nada (AUC 0,90 a 0,91 nas duas). A diferença de (a) vem do método
+  de busca, não do modelo.
+- **Com o `gradient` a ordem se inverte:** O detector supera o `age_only` nas 5 sementes
+  (+23,0 pontos, faixa +11 a +33) e o original nas 5 (+54,8). Com o `genetic` (b), perde do
+  `age_only` nas 5 (−18,4).
+- **(a) contra (b), mesmos clientes e mesma rede** (clientes com saída só no `gradient` /
+  só no `genetic`, sementes 42, 1, 2, 3 e 4): Original 12/57, 13/52, 9/40, 19/44, 13/41;
+  manual 6/22, 4/21, 2/30, 1/34, 3/31; detector 25/9, 23/8, 27/6, 12/2, 24/8; detector +
+  fundo 34/0, 39/1, 26/1, 2/15, 24/1; `age_only` 4/36, 9/25, 7/39, 7/26, 7/37.
+- **Mecanismo:** O `gradient` acha contrafactuais válidos para todos, mas muda muitos
+  categóricos e o filtro descarta a maioria (sem filtro, semente 42: 55% a 59% dos
+  contrafactuais implausíveis no original, no manual e no `age_only`). O detector fixa
+  `relationship`, `occupation` e `marital_status`, e o que sobra são mudanças só nos
+  contínuos (distância categórica 0,01; no original, 0,12). Ressalva: Essas mudanças são
+  grandes em `capital_gain` (MAD zero, pendência conhecida), então "acionável e plausível"
+  aqui não quer dizer "fácil".
+- Sem filtro, semente 42, `gradient` (`results/baseline/adult-torch/`): Validade 100% em
+  todas as condições; `has_actionable` 94% (original) e 100% (demais);
+  `has_actionable_plausible` 64% (original), 99% (manual), 31% (detector), 70% (detector +
+  fundo), 100% (`age_only`). Sem filtro o detector é o pior (92% dos contrafactuais
+  implausíveis); com filtro, o melhor. O resultado do detector com o `gradient` depende do
+  filtro.
+- Nenhum cliente no teto de chamadas no Adult, em nenhum arranjo.
 
 ## 2026-11-11: Leitura do DiCE-Extended e métrica de robustez
 

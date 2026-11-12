@@ -34,9 +34,17 @@ class TorchClassifier:
         self.net = net
         self.data_interface = data_interface
         self.features = features
+        self.columns: list[str] | None = None  # colunas da codificação do treino
 
     def encode(self, X: pd.DataFrame) -> torch.Tensor:
         enc = self.data_interface.get_ohe_min_max_normalized_data(X[self.features])
+        # Categoria que não aparece no treino (ex.: Um país raro só no teste) criaria uma
+        # coluna a mais. Fica com as colunas do treino: A categoria nova vira tudo zero,
+        # como no `handle_unknown="ignore"` do Pipeline do scikit-learn.
+        if self.columns is None:
+            self.columns = list(enc.columns)  # primeira chamada: O treino
+        else:
+            enc = enc.reindex(columns=self.columns, fill_value=0)
         return torch.tensor(enc.to_numpy(dtype=np.float64)).float()
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
