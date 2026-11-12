@@ -450,6 +450,427 @@
         "marital_status": 4
       }
     },
+    "compas": {
+      "seeds": {
+        "seed1": {
+          "n_clients": 100,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.6817813765182186,
+            "f1": 0.7190850607576841,
+            "roc_auc": 0.7355126300148589,
+            "n_test": 1235,
+            "n_denied_test": 509,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.7,
+            "manual": 0.38,
+            "detector": 0.03,
+            "detector_bk": 0.73,
+            "age_only": 0.66
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.38,
+            "detector": 0.56,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 62,
+            "detector": 43,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "age",
+              "sex",
+              "race",
+              "c_charge_degree"
+            ],
+            "detector": [
+              "age",
+              "priors_count",
+              "c_charge_degree"
+            ],
+            "detector_bk": [
+              "age",
+              "sex"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 0,
+              "only_second": 67,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 63,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed2": {
+          "n_clients": 100,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.6809716599190283,
+            "f1": 0.7217514124293786,
+            "roc_auc": 0.7250929338543622,
+            "n_test": 1235,
+            "n_denied_test": 492,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.63,
+            "manual": 0.39,
+            "detector": 0.05,
+            "detector_bk": 0.7,
+            "age_only": 0.68
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.39,
+            "detector": 0.54,
+            "detector_bk": 0.8,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 61,
+            "detector": 46,
+            "detector_bk": 20,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "age",
+              "sex",
+              "race",
+              "c_charge_degree"
+            ],
+            "detector": [
+              "age",
+              "priors_count",
+              "c_charge_degree"
+            ],
+            "detector_bk": [
+              "age",
+              "sex"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 0,
+              "only_second": 58,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 63,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed3": {
+          "n_clients": 100,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.682591093117409,
+            "f1": 0.7289073305670816,
+            "roc_auc": 0.7231932759778545,
+            "n_test": 1235,
+            "n_denied_test": 462,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.7,
+            "manual": 0.52,
+            "detector": 0.03,
+            "detector_bk": 0.79,
+            "age_only": 0.79
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.52,
+            "detector": 0.48,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 48,
+            "detector": 52,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "age",
+              "sex",
+              "race",
+              "c_charge_degree"
+            ],
+            "detector": [
+              "age",
+              "priors_count",
+              "c_charge_degree"
+            ],
+            "detector_bk": [
+              "age",
+              "sex"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 0,
+              "only_second": 67,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 76,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed4": {
+          "n_clients": 100,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.6672064777327935,
+            "f1": 0.707056307911618,
+            "roc_auc": 0.7059390417369508,
+            "n_test": 1235,
+            "n_denied_test": 505,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.71,
+            "manual": 0.38,
+            "detector": 0.03,
+            "detector_bk": 0.78,
+            "age_only": 0.77
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.38,
+            "detector": 0.59,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 62,
+            "detector": 41,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "age",
+              "sex",
+              "race",
+              "c_charge_degree"
+            ],
+            "detector": [
+              "age",
+              "priors_count",
+              "c_charge_degree"
+            ],
+            "detector_bk": [
+              "age",
+              "sex"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 1,
+              "only_second": 69,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 74,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed42": {
+          "n_clients": 100,
+          "model": {
+            "backend": "torch",
+            "accuracy": 0.6631578947368421,
+            "f1": 0.6989869753979739,
+            "roc_auc": 0.719411145717111,
+            "n_test": 1235,
+            "n_denied_test": 526,
+            "epochs": 200,
+            "lr": 0.001,
+            "weight_decay": 0.001,
+            "batch_size": 64
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.51,
+            "manual": 0.32,
+            "detector": 0.02,
+            "detector_bk": 0.57,
+            "age_only": 0.52
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.32,
+            "detector": 0.62,
+            "detector_bk": 1.0,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 68,
+            "detector": 38,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [],
+            "manual": [
+              "age",
+              "sex",
+              "race",
+              "c_charge_degree"
+            ],
+            "detector": [
+              "age",
+              "priors_count",
+              "c_charge_degree"
+            ],
+            "detector_bk": [
+              "age",
+              "sex"
+            ],
+            "age_only": [
+              "age"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 0,
+              "only_second": 49,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 50,
+              "p_mcnemar": 0.0
+            }
+          }
+        }
+      },
+      "across_seeds": {
+        "original": {
+          "mean": 0.65,
+          "std": 0.0846,
+          "min": 0.51,
+          "max": 0.71,
+          "n_seeds": 5
+        },
+        "manual": {
+          "mean": 0.398,
+          "std": 0.0736,
+          "min": 0.32,
+          "max": 0.52,
+          "n_seeds": 5
+        },
+        "detector": {
+          "mean": 0.032,
+          "std": 0.011,
+          "min": 0.02,
+          "max": 0.05,
+          "n_seeds": 5
+        },
+        "detector_bk": {
+          "mean": 0.714,
+          "std": 0.0885,
+          "min": 0.57,
+          "max": 0.79,
+          "n_seeds": 5
+        },
+        "age_only": {
+          "mean": 0.684,
+          "std": 0.1074,
+          "min": 0.52,
+          "max": 0.79,
+          "n_seeds": 5
+        }
+      },
+      "differences": {
+        "detector_minus_original": {
+          "mean": -0.618,
+          "std": 0.0823,
+          "min": -0.68,
+          "max": -0.49,
+          "n_seeds": 5,
+          "seeds_detector_better": 0,
+          "seeds_detector_worse": 5
+        },
+        "detector_minus_age_only": {
+          "mean": -0.652,
+          "std": 0.1043,
+          "min": -0.76,
+          "max": -0.5,
+          "n_seeds": 5,
+          "seeds_detector_better": 0,
+          "seeds_detector_worse": 5
+        }
+      },
+      "detector_fixed_counts": {
+        "age": 5,
+        "priors_count": 5,
+        "c_charge_degree": 5
+      }
+    },
     "german": {
       "seeds": {
         "seed1": {

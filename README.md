@@ -373,6 +373,60 @@ As comparações cliente a cliente (McNemar) por semente estão em `results/seed
 A análise é descritiva: Os clientes de sementes diferentes vêm da mesma base e podem se
 repetir, então não há p-valor conjunto.
 
+## Método `gradient` do artigo (D31)
+
+Mesma rodada das várias sementes (5 condições, com filtro, 5 sementes), agora com uma rede
+PyTorch e o método `gradient`, que é o do artigo do DiCE. O controle usa o `genetic` sobre
+a mesma rede e os mesmos clientes, para separar o efeito do método do efeito do modelo.
+Reproduzir: `BACKEND=torch bash scripts/run_seeds.sh` e `BACKEND=torch METHOD=genetic bash
+scripts/run_seeds.sh`; resumos em `results/seeds-torch/` e `results/seeds-torch-genetic/`.
+
+Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) entre sementes:
+
+| Base | Condição | PyTorch + `gradient` | PyTorch + `genetic` | scikit-learn + `genetic` (D33) |
+|---|---|---|---|---|
+| Adult | Original | 31,4 (±3,6) | 65,0 (±5,3) | 62,6 (±6,2) |
+| Adult | Manual | 71,0 (±4,7) | 95,4 (±2,9) | 94,8 (±0,8) |
+| Adult | Detector | 86,2 (±10,7) | 70,6 (±12,1) | 71,2 (±13,0) |
+| Adult | Detector + fundo | 89,4 (±9,0) | 68,0 (±17,1) | 74,2 (±10,9) |
+| Adult | `age_only` | 63,2 (±6,7) | 89,0 (±1,6) | 89,2 (±2,8) |
+| German | Original | 88,9 (±4,7) | 59,6 (±4,6) | 62,2 (±5,2) |
+| German | Manual | 100,0 (±0,0) | 100,0 (±0,0) | 100,0 (±0,0) |
+| German | Detector | 78,5 (±5,0) | 86,2 (±5,0) | 88,0 (±6,4) |
+| German | Detector + fundo | 92,7 (±3,7) | 85,6 (±3,6) | 88,6 (±5,0) |
+| German | `age_only` | 95,8 (±0,7) | 84,4 (±4,4) | 87,6 (±2,8) |
+| COMPAS | Original | 0,4 (±0,9) | 65,0 (±8,5) | 74,4 (±2,4) |
+| COMPAS | Manual | 83,6 (±9,2) | 39,8 (±7,4) | 65,4 (±20,5) |
+| COMPAS | Detector | 0,0 (±0,0) | 3,2 (±1,1) | 46,6 (±17,4) |
+| COMPAS | Detector + fundo | 30,4 (±7,4) | 71,4 (±8,8) | 67,0 (±17,4) |
+| COMPAS | `age_only` | 6,4 (±6,2) | 68,4 (±10,7) | 70,8 (±13,4) |
+
+| Detector − `age_only` (pontos) | PyTorch + `gradient` | PyTorch + `genetic` |
+|---|---|---|
+| Adult (desenvolvimento) | +23,0, melhor em 5 de 5 | −18,4, pior em 5 de 5 |
+| German (teste) | −17,3, pior em 5 de 5 | +1,8, melhor em 2 e pior em 1 de 5 |
+| COMPAS (teste) | −6,4, pior em 3 de 5 e igual em 2 | −65,2, pior em 5 de 5 |
+
+**Leitura:**
+
+- **O resultado depende do método de busca:** No Adult e no German o controle repete a
+  rodada com o scikit-learn, então a diferença do `gradient` vem do método, não da rede.
+- **O ganho do detector com o `gradient` só aparece no Adult:** Lá ele supera o `age_only`
+  em todas as sementes, mas o Adult é a base de desenvolvimento, e o ganho depende do filtro
+  (sem filtro, na semente 42, o detector é o pior). Nas duas bases de teste o detector
+  perde do `age_only` também com o `gradient`.
+- **No COMPAS o `gradient` passa pela raça:** Ele troca a raça em 44% a 82% dos
+  contrafactuais do original e em 93% a 100% dos do detector, que fixa idade, antecedentes
+  e grau da acusação e deixa a raça livre. Por isso nenhum cliente recebe saída acionável
+  nessas duas condições. A condição manual, que fixa a raça, chega a 83,6%.
+- **O teto de chamadas esconde saídas no COMPAS:** Na condição manual, o `gradient` (sem
+  teto) acha saída para 83,6% dos clientes; o `genetic`, na mesma rede e nos mesmos
+  clientes, para 39,8%, com 48 a 68 clientes no teto por semente.
+- **No COMPAS a troca de rede também pesa:** O controle não repete a rodada com o
+  scikit-learn nas condições com restrição (detector 3,2% contra 46,6%).
+
+Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
+
 ## Próximos passos
 
 1. **Feito:** Detector v2, protocolo de validação (Adult para desenvolvimento, German Credit
@@ -384,9 +438,9 @@ repetir, então não há p-valor conjunto.
 5. **Feito:** Várias sementes (D33), 5 por base. Falta separar, no COMPAS, o efeito do teto
    de chamadas do efeito das restrições.
 6. **Depois:** Lista do próprio grupo, como complemento ao painel (D15).
-7. **Opcional:** Backend PyTorch com o método `gradient` do artigo (`--backend torch`,
-   código pronto; requer `requirements-torch.txt`). Falta a rodada de comparação
-   `genetic` × `gradient` (D31).
+7. **Feito:** Rodada com o método `gradient` do artigo e controle `genetic` sobre a rede
+   PyTorch (D31). Falta a comparação cliente a cliente no COMPAS para separar o teto de
+   chamadas da falta de saída.
 
 ## Referências
 

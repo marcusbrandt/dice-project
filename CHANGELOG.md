@@ -16,7 +16,7 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Lista do grupo:** Complemento ao painel, para depois (D15).
-- **Backend PyTorch (D31):** Plano registrado; rodadas em andamento (Adult primeiro).
+- **COMPAS:** Separar "não existe saída" de "a busca não terminou dentro do teto" (D31, D33).
 - **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
 
 ## 2026-11-11: Rodada com o gradient (D31)
@@ -91,7 +91,7 @@ Categorias usadas em cada entrada:
 - Tempo do `gradient` com filtro (12 contrafactuais): 40 a 60 s por cliente com todos os
   núcleos ocupados, cerca de 4 a 5 min por condição. Não é mais rápido que o `genetic`.
 
-**Resultados (Adult, D31; German Credit e COMPAS em andamento)**
+**Resultados no Adult (D31)**
 - `has_actionable_plausible`, 5 sementes, com filtro, média (desvio):
 
   | Condição | (a) PyTorch + `gradient` | (b) PyTorch + `genetic` | scikit-learn + `genetic` (D33) |
@@ -126,6 +126,59 @@ Categorias usadas em cada entrada:
   implausíveis); com filtro, o melhor. O resultado do detector com o `gradient` depende do
   filtro.
 - Nenhum cliente no teto de chamadas no Adult, em nenhum arranjo.
+
+**Resultados no German Credit e no COMPAS (D31, 12/11/2026)**
+- Rodadas concluídas nas 5 sementes, sem falhas; detector congelado, nada ajustado. A rede
+  PyTorch nega mais clientes que a do scikit-learn (COMPAS: 526 contra 477 no teste;
+  German: 59 contra 48), então os clientes de (a) e (b) são os mesmos entre si, mas não os
+  mesmos da D33.
+- `has_actionable_plausible`, com filtro, média (desvio):
+
+  | Base | Condição | (a) PyTorch + `gradient` | (b) PyTorch + `genetic` | scikit-learn + `genetic` (D33) |
+  |---|---|---|---|---|
+  | German | Original | 88,9 (4,7) | 59,6 (4,6) | 62,2 (5,2) |
+  | German | Manual | 100,0 (0,0) | 100,0 (0,0) | 100,0 (0,0) |
+  | German | Detector | 78,5 (5,0) | 86,2 (5,0) | 88,0 (6,4) |
+  | German | Detector + fundo | 92,7 (3,7) | 85,6 (3,6) | 88,6 (5,0) |
+  | German | `age_only` | 95,8 (0,7) | 84,4 (4,4) | 87,6 (2,8) |
+  | COMPAS | Original | 0,4 (0,9) | 65,0 (8,5) | 74,4 (2,4) |
+  | COMPAS | Manual | 83,6 (9,2) | 39,8 (7,4) | 65,4 (20,5) |
+  | COMPAS | Detector | 0,0 (0,0) | 3,2 (1,1) | 46,6 (17,4) |
+  | COMPAS | Detector + fundo | 30,4 (7,4) | 71,4 (8,8) | 67,0 (17,4) |
+  | COMPAS | `age_only` | 6,4 (6,2) | 68,4 (10,7) | 70,8 (13,4) |
+
+- **German:** O controle (b) repete a D33 (detector − `age_only` +1,8; detector − original
+  +26,6, melhor em 5 de 5). Com o `gradient`, o detector é o pior: −10,4 contra o original
+  e −17,3 contra o `age_only`, pior nas 5 sementes nos dois casos. Com 6 ou 7 atributos
+  fixos, a validade do `gradient` cai (78% dos contrafactuais pedidos, contra 93% a 96% nas
+  outras condições). O resultado do Adult com o `gradient` (detector melhor que o
+  `age_only`) não se repete nas bases de teste.
+- **COMPAS com o `gradient`:** O zero do original e do detector não é erro. O `gradient`
+  troca a raça em 44% a 82% dos contrafactuais do original, 62% a 94% do `age_only` e 93% a
+  100% do detector (quase sempre para "Asian"), e a idade em 95% a 98% do original. Com o
+  `genetic` na mesma rede, a raça muda em 23% a 39% (original). O detector fixa `age`,
+  `priors_count` e `c_charge_degree` nas 5 sementes e deixa a raça livre: Sobra ao método
+  praticamente só a raça. A condição manual, que fixa raça, sexo e idade, chega a 83,6%.
+- **COMPAS, controle (b):** Não repete a D33 nas condições com restrição (manual 39,8
+  contra 65,4; detector 3,2 contra 46,6). Clientes no teto de chamadas, sementes 42, 1, 2,
+  3 e 4: Manual 68, 62, 61, 48, 62; detector 38, 43, 46, 52, 41; detector + fundo só na
+  semente 2 (20); original e `age_only`, nenhum. No detector, 81% a 86% dos contrafactuais
+  achados trocam a raça. No COMPAS a troca de rede muda o resultado, ao contrário do Adult
+  e do German.
+- **O teto esconde saídas que existem:** Na condição manual, o `gradient` (sem teto) acha
+  saída acionável para 83,6% dos clientes, e o `genetic` na mesma rede e nos mesmos
+  clientes, para 39,8%, com 48 a 68 no teto. Na rede PyTorch, a queda do manual com o `genetic`
+  é em boa parte busca que não terminou, não falta de saída. Para a rede do scikit-learn
+  (D33) isso é só um indício, porque a rede e os clientes são outros. Falta a comparação
+  cliente a cliente para fechar a conta.
+- **Robustez (D36):** Com o `gradient`, `noise_validity` de 0,97 a 1,00 e até 7% de
+  contrafactuais frágeis em todas as bases e condições (ele para longe da fronteira). Com o
+  `genetic` na rede PyTorch: German 0,99 a 1,00 / 1% a 2%; Adult 0,96 a 0,97 / 9% a 11%;
+  COMPAS 0,94 a 0,98 / 7% a 23%.
+- Caminho rápido de uma linha na rede PyTorch (`TorchClassifier.enable_fast_path`): Cada
+  consulta levava 17 ms e o controle do COMPAS não terminaria (150 mil consultas por
+  cliente no teto). O caminho rápido (0,2 ms) só é ligado se as probabilidades forem
+  idênticas bit a bit em 300 linhas; conferido nas três bases.
 
 ## 2026-11-11: Leitura do DiCE-Extended e métrica de robustez
 
