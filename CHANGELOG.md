@@ -15,8 +15,103 @@ Categorias usadas em cada entrada:
 
 ## Em andamento
 
-- **Lista do grupo:** Complemento ao painel, para depois (D15).
-- **Medida independente de plausibilidade:** O filtro e a métrica usam a mesma regra.
+- **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
+- **Sensibilidade da MAD zero (D41):** Rodada no Adult com `capital_gain` e `capital_loss` fixos.
+
+## 2026-11-12: Enquadramento do relatório e métricas pós-geração (D39 a D41)
+
+**Decisões** (registradas antes de calcular qualquer número novo)
+- **D39 (proposta do Marcus; o grupo ainda não respondeu). Enquadramento do relatório:**
+  - Espinha (A + B): Manter a pergunta original e reportar o resultado negativo (o detector
+    não supera o controle `age_only` de forma confiável), e mostrar o que o detector mede de
+    fato: Atributos acoplados entre si e caros de mudar, não imutabilidade.
+  - Fonte semântica com LLM (C): Fica como trabalho futuro proposto, ou como indicativo,
+    conforme a análise desejada ou a necessidade de dispensar especialistas. Não roda agora.
+  - Dados longitudinais (D): Ficam para a base Taiwan, a última (D38).
+  - Próximas tarefas: Medida de plausibilidade independente (D40), efeito da MAD zero
+    (D41) e lista do grupo (D15). O relatório é feito em conjunto.
+  - *Atenção:* A mensagem enviada ao grupo dizia que, com o `gradient`, "a história se
+    inverte". Isso só vale no Adult: Nas bases de teste o detector perde do `age_only`
+    também com o `gradient` (D31).
+- **D40. Plausibilidade independente do filtro (vizinho mais próximo):** Calculada depois
+  da geração, sobre os contrafactuais já gravados, em todas as rodadas de várias sementes
+  (`results/seeds*/`). Não muda o detector nem as rodadas.
+  - Distância de Gower ao vizinho mais próximo no treino: Contínuos divididos pela faixa do
+    treino; categóricos 0 ou 1; média entre os atributos.
+  - Limiar: Percentil 95 da mesma distância para 1.000 pessoas reais do teste (semente da
+    rodada). Um contrafactual acima do limiar está "fora da distribuição": Mais longe dos
+    dados do que 95% das pessoas reais.
+  - Métricas: `knn_out_frac` (fração dos contrafactuais válidos fora da distribuição) e
+    `has_actionable_knn` (cliente com ao menos um contrafactual válido, acionável e dentro
+    da distribuição, sem usar a regra de pares). Secundária; a principal continua a D23.
+- **D41. Efeito da MAD zero:** Atributos contínuos com MAD zero no treino (o DiCE usa peso
+  1 em vez de 1/MAD) aparecem nas três bases, não só no Adult. Diagnóstico pós-geração,
+  sem rodar de novo:
+  - `madzero_change_frac`: Fração dos contrafactuais válidos que mudam um atributo de MAD
+    zero.
+  - `has_actionable_plausible_no_madzero`: A métrica principal contando só contrafactuais
+    que não mudam atributo de MAD zero. A diferença para a principal mostra quanto do
+    resultado depende desses atributos.
+  - Tamanho da mudança: Salto mediano em percentis do treino.
+  - Só depois do diagnóstico decidir se vale uma rodada de sensibilidade (no Adult, base de
+    desenvolvimento).
+
+**Adicionado**
+- `scripts/run_posthoc.py`: Métricas da D40 e da D41 sobre rodadas já gravadas
+  (`posthoc.json` em cada diretório; `--aggregate` junta por base). Conferido: A métrica
+  principal recalculada pelo script bate com o `summary.json` (German, semente 42).
+- Lista do grupo (D15): `docs/lista_grupo/modelo.csv` (63 atributos: German, Adult, COMPAS
+  e Taiwan, com descrição e valores), instruções em `docs/lista_grupo/README.md` e
+  `scripts/group_agreement.py` (kappa de Fleiss, conferido no exemplo clássico, 0,210;
+  divergências; lista da maioria no formato de `reference.py`; diferença para o consenso).
+  A Taiwan entra porque é a única base em que a lista do grupo pode ser feita sem ter visto
+  o detector.
+
+**Resultados (D40 e D41; `posthoc.json` nas 45 rodadas de `results/seeds*/`)**
+- Média de 5 sementes, % de clientes. Colunas: Métrica principal (D23) / vizinho mais
+  próximo (D40, `has_actionable_knn`) / sem mudar atributo de MAD zero (D41,
+  `has_actionable_plausible_no_madzero`). Rodada principal (scikit-learn + `genetic`):
+
+  | Condição | German | Adult | COMPAS |
+  |---|---|---|---|
+  | Original | 62,2 / 61,1 / 59,2 | 62,6 / 62,6 / 61,2 | 74,4 / 74,4 / 54,8 |
+  | Manual | 100,0 / 98,4 / 99,2 | 94,8 / 94,2 / 90,4 | 65,4 / 62,8 / 58,8 |
+  | Detector | 88,0 / 86,4 / 83,6 | 71,2 / 59,6 / 26,6 | 46,6 / 3,4 / 0,0 |
+  | Detector + fundo | 88,6 / 86,1 / 86,1 | 74,2 / 65,4 / 39,6 | 67,0 / 65,0 / 58,0 |
+  | `age_only` | 87,6 / 85,1 / 83,9 | 89,2 / 89,0 / 84,8 | 70,8 / 67,4 / 56,0 |
+
+- **D40:** Nas condições original, manual e `age_only`, a medida independente concorda com
+  a regra de pares (diferença de até 3,4 pontos). O detector é a exceção: Contrafactuais
+  fora da distribuição em 23,5% no Adult e 61,1% no COMPAS (original: 0,1% e 2,5%). No
+  German, 6% a 9% em todas as condições. A distância ao detector cresce com a medida
+  independente: Detector − `age_only` vai de −18,0 para −29,4 no Adult e de −24,2 para −64,0
+  no COMPAS; no German fica em +1,3.
+- **D41, Adult:** 58% dos contrafactuais do detector mudam `capital_gain` ou `capital_loss`
+  (original e `age_only`: 5%), com salto mediano de US$ 28 mil (original: US$ 285). Sem
+  esses contrafactuais, o detector cai de 71,2% para 26,6%.
+- **D41, COMPAS:** O detector fixa `age`, `priors_count` e `c_charge_degree`, e 60% dos
+  seus contrafactuais mudam as contagens juvenis, quase sempre para cima (918 aumentos e
+  163 reduções; mediana de 8 ocorrências). Contagem juvenil é histórico e não muda, mas
+  nenhuma lista de referência a marca, então esses contrafactuais contaram como acionáveis.
+  Sem eles, o detector fica em 0%. Ponto para a lista do grupo (D15) e para o relatório.
+- **D41, `gradient` no Adult (D31):** 98% a 100% dos contrafactuais de todas as condições
+  mudam `capital_gain` ou `capital_loss` (salto mediano de US$ 31 mil a 41 mil), e 39% a
+  80% ficam fora da distribuição. Sem esses atributos, todas as condições ficam entre 0% e
+  2%. A vantagem do detector com o `gradient` no Adult é um efeito desses atributos, não
+  saída real.
+- **German com o `gradient`:** 45% a 54% dos contrafactuais fora da distribuição em todas
+  as condições (com o `genetic`, 6% a 9%).
+- O salto em percentis do treino (`madzero_change_frac` à parte) é pouco informativo
+  nesses atributos: Com 92% de zeros, ir de 0 a US$ 28 mil move só uns 8 percentis. O
+  relatório usa o valor absoluto.
+- O corte "sem MAD zero" é um limite inferior: O DiCE não teve a chance de buscar outra
+  saída. Para o valor real, rodada de sensibilidade no Adult com `capital_gain` e
+  `capital_loss` fixos em todas as condições (`--freeze`, `results/seeds-freeze/adult/`;
+  base de desenvolvimento, as bases de teste não rodam). Em andamento.
+
+**Adicionado (sensibilidade)**
+- `run_baseline.py --freeze <atributos>` e `FREEZE=... bash scripts/run_seeds.sh`: Fixa os
+  atributos em todas as condições, inclusive a original. Saída em `results/seeds-freeze/`.
 
 ## 2026-11-12: Seção de limitações no README
 

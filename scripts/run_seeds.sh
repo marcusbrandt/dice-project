@@ -5,9 +5,11 @@
 #      PARALLEL=4 JOBS=8 bash scripts/run_seeds.sh     (4 rodadas ao mesmo tempo)
 #      BACKEND=torch bash scripts/run_seeds.sh adult   (rede PyTorch + gradient, D31)
 #      BACKEND=torch METHOD=genetic bash scripts/run_seeds.sh adult   (controle da D31)
+#      FREEZE="capital_gain capital_loss" bash scripts/run_seeds.sh adult   (sensibilidade, D41)
 #
 # Saída: results/seeds/ (sklearn), results/seeds-torch/ (gradient) e
-# results/seeds-torch-genetic/ (rede PyTorch com o genetic).
+# results/seeds-torch-genetic/ (rede PyTorch com o genetic). Com FREEZE, o nome ganha
+# "-freeze" (ex.: results/seeds-freeze/).
 #
 # PARALLEL: Rodadas simultâneas (padrão 4). JOBS: Clientes em paralelo por rodada (padrão 8).
 # Uma rodada sozinha deixa núcleos parados enquanto espera os últimos clientes lentos de
@@ -27,6 +29,8 @@ export METHOD=${METHOD:-}
 ROOT_OUT=results/seeds
 [ "$BACKEND" = "torch" ] && ROOT_OUT=results/seeds-torch
 [ "$BACKEND" = "torch" ] && [ "$METHOD" = "genetic" ] && ROOT_OUT=results/seeds-torch-genetic
+export FREEZE=${FREEZE:-}
+[ -n "$FREEZE" ] && ROOT_OUT="$ROOT_OUT-freeze"
 export ROOT_OUT
 BASES=${*:-"german adult compas"}
 
@@ -41,6 +45,8 @@ run_one() {
   [ "$base" != "adult" ] && final="--final"
   method=""
   [ -n "$METHOD" ] && method="--method $METHOD"
+  freeze=""
+  [ -n "$FREEZE" ] && freeze="--freeze $FREEZE"
   mkdir -p "$out"
   # Retomada: Só as condições que ainda não estão no summary.json (gravado a cada condição).
   # Cada condição é independente das outras (mesma semente por cliente), então o resultado
@@ -61,7 +67,7 @@ PYEOF
   echo "== $out: $todo =="
   # shellcheck disable=SC2086
   "$PY" scripts/run_baseline.py --dataset "$base" --seed "$seed" --oversample 3 \
-    --conditions $todo $final --jobs "$JOBS" --backend "$BACKEND" $method \
+    --conditions $todo $final --jobs "$JOBS" --backend "$BACKEND" $method $freeze \
     --out "$out" >> "$out/run.log" 2>&1 || echo "$out: Falhou (ver $out/run.log)."
 }
 export -f run_one

@@ -129,6 +129,9 @@ def main() -> None:
                    help="teto de chamadas ao modelo por cliente; acima dele o cliente conta "
                         "como sem contrafactual (D32). O teto efetivo é multiplicado por "
                         "--oversample (D34). 0 desliga")
+    p.add_argument("--freeze", nargs="+", default=[],
+                   help="sensibilidade (D41): Atributos fixados em todas as condições, inclusive "
+                        "a original (ex.: capital_gain capital_loss)")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
@@ -183,7 +186,7 @@ def main() -> None:
     summary = {"config": config, "model": model_report, "reference": reference, "conditions": {}}
     # Mescla com um summary.json anterior da mesma configuração (só as condições mudam).
     same = ["dataset", "backend", "n", "k", "method", "seed", "reference", "oversample", "threshold",
-            "weight_scale", "components", "call_budget"]
+            "weight_scale", "components", "call_budget", "freeze"]
     previous = out / "summary.json"
     if previous.exists():
         old = json.loads(previous.read_text())
@@ -197,6 +200,14 @@ def main() -> None:
                      "outro diretório ou apague o resumo antigo de propósito.")
     conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
                        args.weight_scale, args.components)
+    if args.freeze:
+        unknown = set(args.freeze) - set(ds.features)
+        if unknown:
+            p.error(f"--freeze: Atributos desconhecidos em {ds.name}: {sorted(unknown)}")
+        for cons in conds.values():
+            vary = ds.features if cons.features_to_vary == "all" else cons.features_to_vary
+            cons.features_to_vary = [f for f in vary if f not in args.freeze]
+        print(f"Sensibilidade (D41): {args.freeze} fixos em todas as condições")
     label = config["out"]
     progress = ProgressFile(out, label, list(conds), len(queries))
     for idx, (name, cons) in enumerate(conds.items()):
