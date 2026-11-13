@@ -411,10 +411,12 @@ Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) 
 
 - **O resultado depende do método de busca:** No Adult e no German o controle repete a
   rodada com o scikit-learn, então a diferença do `gradient` vem do método, não da rede.
-- **O ganho do detector com o `gradient` só aparece no Adult:** Lá ele supera o `age_only`
-  em todas as sementes, mas o Adult é a base de desenvolvimento, e o ganho depende do filtro
-  (sem filtro, na semente 42, o detector é o pior). Nas duas bases de teste o detector
-  perde do `age_only` também com o `gradient`.
+- **O ganho do detector com o `gradient` só aparece no Adult, e é artefato:** Lá ele supera
+  o `age_only` em todas as sementes, mas 98% a 100% dos contrafactuais de todas as condições
+  pedem um ganho de capital (mediana de US$ 31 mil a 41 mil); sem eles, todas as condições
+  ficam entre 0% e 2% (D41, abaixo). O ganho também depende do filtro (sem filtro, na
+  semente 42, o detector é o pior). Nas duas bases de teste o detector perde do `age_only`
+  também com o `gradient`.
 - **No COMPAS o `gradient` passa pela raça:** Ele troca a raça em 44% a 82% dos
   contrafactuais do original e em 93% a 100% dos do detector, que fixa idade, antecedentes
   e grau da acusação e deixa a raça livre. Por isso nenhum cliente recebe saída acionável
@@ -431,6 +433,61 @@ Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) 
 
 Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
 
+## Plausibilidade independente e MAD zero (D40, D41)
+
+Duas verificações feitas depois da geração, sobre os contrafactuais já gravados
+(`python scripts/run_posthoc.py results/seeds*/*/seed*`; `posthoc.json` em cada rodada):
+
+- **Plausibilidade independente (D40):** Um contrafactual é implausível se fica mais longe
+  do treino (distância de Gower ao vizinho mais próximo) do que 95% das pessoas reais do
+  teste. Não usa a regra de pares do filtro.
+- **MAD zero (D41):** Atributos contínuos quase sempre zero (`capital_gain` e
+  `capital_loss` no Adult; contagens juvenis no COMPAS; `existing_credits` e
+  `num_dependents` no German) têm MAD zero, e o DiCE usa peso 1 neles. Mede-se quanto do
+  resultado depende de mudá-los.
+
+Rodada principal (scikit-learn + `genetic`, 5 sementes), % de clientes com saída. Em cada
+célula: Métrica principal / plausibilidade independente / sem mudar atributo de MAD zero.
+
+| Condição | German | Adult | COMPAS |
+|---|---|---|---|
+| Original | 62,2 / 61,1 / 59,2 | 62,6 / 62,6 / 61,2 | 74,4 / 74,4 / 54,8 |
+| Manual | 100,0 / 98,4 / 99,2 | 94,8 / 94,2 / 90,4 | 65,4 / 62,8 / 58,8 |
+| Detector | 88,0 / 86,4 / 83,6 | 71,2 / 59,6 / 26,6 | 46,6 / 3,4 / 0,0 |
+| Detector + fundo | 88,6 / 86,1 / 86,1 | 74,2 / 65,4 / 39,6 | 67,0 / 65,0 / 58,0 |
+| `age_only` | 87,6 / 85,1 / 83,9 | 89,2 / 89,0 / 84,8 | 70,8 / 67,4 / 56,0 |
+
+**Sensibilidade no Adult** (base de desenvolvimento): A mesma rodada com `capital_gain` e
+`capital_loss` fixos em todas as condições (`FREEZE="capital_gain capital_loss" bash
+scripts/run_seeds.sh adult`; `results/seeds-freeze/`):
+
+| Condição | Rodada principal | Sem ganho e perda de capital | Clientes no teto (5 sementes) |
+|---|---|---|---|
+| Original | 62,6 (±6,2) | 63,8 (±4,7) | 0 |
+| Manual | 94,8 (±0,8) | 93,2 (±1,9) | 2 |
+| Detector | 71,2 (±13,0) | 31,2 (±5,2) | 285 |
+| Detector + fundo | 74,2 (±10,9) | 41,2 (±27,1) | 124 |
+| `age_only` | 89,2 (±2,8) | 87,8 (±2,9) | 0 |
+
+**Leitura:**
+
+- **Nas condições sem o detector, as duas verificações confirmam a métrica principal:**
+  Diferenças de até 3,4 pontos com a plausibilidade independente, e a sensibilidade no
+  Adult muda o original, o manual e o `age_only` em menos de 2 pontos.
+- **O detector depende de saídas estranhas:** No Adult, 58% dos seus contrafactuais pedem
+  um ganho de capital (mediana de US$ 28 mil; no original, 5% e US$ 285). Sem ganho de
+  capital, ele cai de 71,2% para 31,2% e fica abaixo do original em todas as sementes
+  (−32,6 pontos); a distância para o `age_only` vai de −18 para −57.
+  Os clientes no teto não têm saída: Numa busca exaustiva nos atributos que o detector deixa
+  livres, só 15 dos 285 têm alguma combinação aprovada, e só 1 plausível
+  (`scripts/exhaust_budget.py`).
+- **No COMPAS, o detector pede para aumentar o histórico juvenil:** 60% dos contrafactuais
+  mudam as contagens juvenis, quase sempre para cima (mediana de 8 ocorrências), e 61%
+  ficam fora da distribuição. Histórico não muda, mas nenhuma lista de referência marca
+  esses atributos, então eles contavam como acionáveis. Sem eles, o detector fica em 0%.
+- **German:** Nada muda de forma relevante; o empate entre o detector e o `age_only` se
+  mantém.
+
 ## Limitações
 
 - **Espaço de busca pequeno depois das restrições:** Em bases com poucos atributos, como o
@@ -446,8 +503,12 @@ Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
 - **O resultado depende do método de busca e do filtro:** O detector supera o `age_only`
   com o `gradient` no Adult, mas não com o `genetic`, e o ganho some sem o filtro de
   plausibilidade (D31).
-- **MAD zero em `capital_gain` e `capital_loss` (Adult):** Distorce a proximidade contínua;
-  contrafactuais "acionáveis e plausíveis" ali podem pedir mudanças grandes.
+- **Atributos de MAD zero:** O DiCE dá a eles peso 1 em vez de 1/MAD, e saltos grandes
+  saem baratos na busca (ganho de capital de US$ 28 mil no Adult). Parte dos resultados do
+  detector vinha disso (D41).
+- **A lista de referência não cobre histórico:** As contagens juvenis do COMPAS não estão
+  em nenhuma lista publicada, e aumentá-las contava como acionável. A lista do grupo
+  (D15) deve tratar histórico explicitamente.
 
 ## Próximos passos
 

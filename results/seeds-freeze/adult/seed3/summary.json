@@ -1,0 +1,479 @@
+{
+  "config": {
+    "dataset": "adult",
+    "n": 100,
+    "k": 4,
+    "method": "genetic",
+    "backend": "sklearn",
+    "seed": 3,
+    "reference": "consensus",
+    "out": "results/seeds-freeze/adult/seed3",
+    "conditions": [
+      "original",
+      "manual",
+      "detector",
+      "detector_bk",
+      "age_only"
+    ],
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "weight_scale": 0.0,
+    "oversample": 3,
+    "jobs": 8,
+    "call_budget": 50000,
+    "freeze": [
+      "capital_gain",
+      "capital_loss"
+    ],
+    "final": false
+  },
+  "model": {
+    "accuracy": 0.8487562189054726,
+    "f1": 0.6593625498007968,
+    "roc_auc": 0.9052220953053325,
+    "n_test": 9045,
+    "n_denied_test": 7271
+  },
+  "reference": {
+    "name": "consensus",
+    "immutable": [
+      "age",
+      "race",
+      "sex"
+    ],
+    "increase_only": [],
+    "sources": [
+      "c_dice",
+      "carla",
+      "ensemble",
+      "mcce"
+    ],
+    "min_frac": 0.5
+  },
+  "conditions": {
+    "original": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.2374,
+      "proximity_cont_std": 0.2374,
+      "proximity_cat": 0.4078,
+      "sparsity": 3.82,
+      "diversity_cont": 0.1974,
+      "diversity_cont_std": 0.1974,
+      "diversity_cat": 0.2194,
+      "count_diversity": 0.1964,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.485,
+      "has_actionable": 0.67,
+      "has_actionable_plausible": 0.67,
+      "actionable_frac_c_dice": 0.855,
+      "has_actionable_c_dice": 0.95,
+      "actionable_frac_carla": 0.485,
+      "has_actionable_carla": 0.67,
+      "actionable_frac_ensemble": 0.725,
+      "has_actionable_ensemble": 0.82,
+      "actionable_frac_mcce": 0.5475,
+      "has_actionable_mcce": 0.73,
+      "actionable_frac_provisional": 0.64,
+      "has_actionable_provisional": 0.8,
+      "seconds": 436.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 4279,
+        "median_calls": 2442.5
+      },
+      "constraints": {
+        "fixed": [
+          "capital_gain",
+          "capital_loss"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.585,
+            "count": 41
+          },
+          "male": {
+            "mean": 0.729,
+            "count": 59
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.133,
+            "count": 15
+          },
+          ">=25": {
+            "mean": 0.765,
+            "count": 85
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.143,
+            "count": 14
+          },
+          "white": {
+            "mean": 0.756,
+            "count": 86
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.94,
+        "occupation": 0.93,
+        "marital_status": 0.63,
+        "relationship": 0.63,
+        "age": 0.51,
+        "workclass": 0.34,
+        "sex": 0.28,
+        "hours_per_week": 0.28,
+        "race": 0.14,
+        "native_country": 0.09
+      }
+    },
+    "manual": {
+      "found": 0.94,
+      "validity": 0.85,
+      "proximity_cont": 0.2809,
+      "proximity_cont_std": 0.2809,
+      "proximity_cat": 0.3706,
+      "sparsity": 3.1924,
+      "diversity_cont": 0.1498,
+      "diversity_cont_std": 0.1498,
+      "diversity_cat": 0.1973,
+      "count_diversity": 0.1468,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.94,
+      "has_actionable": 0.94,
+      "has_actionable_plausible": 0.94,
+      "actionable_frac_c_dice": 0.8825,
+      "has_actionable_c_dice": 0.91,
+      "actionable_frac_carla": 0.94,
+      "has_actionable_carla": 0.94,
+      "actionable_frac_ensemble": 0.88,
+      "has_actionable_ensemble": 0.88,
+      "actionable_frac_mcce": 0.94,
+      "has_actionable_mcce": 0.94,
+      "actionable_frac_provisional": 0.88,
+      "has_actionable_provisional": 0.88,
+      "seconds": 2028.2,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 107765,
+        "median_calls": 4360.0
+      },
+      "constraints": {
+        "fixed": [
+          "age",
+          "race",
+          "sex",
+          "capital_gain",
+          "capital_loss"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.976,
+            "count": 41
+          },
+          "male": {
+            "mean": 0.915,
+            "count": 59
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.667,
+            "count": 15
+          },
+          ">=25": {
+            "mean": 0.988,
+            "count": 85
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.786,
+            "count": 14
+          },
+          "white": {
+            "mean": 0.965,
+            "count": 86
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.89,
+        "occupation": 0.79,
+        "marital_status": 0.58,
+        "relationship": 0.58,
+        "workclass": 0.37,
+        "hours_per_week": 0.27,
+        "native_country": 0.06
+      }
+    },
+    "detector": {
+      "found": 0.35,
+      "validity": 0.245,
+      "proximity_cont": 0.5627,
+      "proximity_cont_std": 0.5627,
+      "proximity_cat": 0.1762,
+      "sparsity": 1.7762,
+      "diversity_cont": 0.1756,
+      "diversity_cont_std": 0.1756,
+      "diversity_cat": 0.1176,
+      "count_diversity": 0.1101,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.35,
+      "has_actionable": 0.35,
+      "has_actionable_plausible": 0.35,
+      "actionable_frac_c_dice": 0.345,
+      "has_actionable_c_dice": 0.35,
+      "actionable_frac_carla": 0.35,
+      "has_actionable_carla": 0.35,
+      "actionable_frac_ensemble": 0.33,
+      "has_actionable_ensemble": 0.33,
+      "actionable_frac_mcce": 0.35,
+      "has_actionable_mcce": 0.35,
+      "actionable_frac_provisional": 0.33,
+      "has_actionable_provisional": 0.33,
+      "seconds": 8857.2,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 59,
+        "max_calls": 150001,
+        "median_calls": 150001.0
+      },
+      "constraints": {
+        "fixed": [
+          "age",
+          "marital_status",
+          "occupation",
+          "relationship",
+          "race",
+          "sex",
+          "capital_gain",
+          "capital_loss"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.22,
+            "count": 41
+          },
+          "male": {
+            "mean": 0.441,
+            "count": 59
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 15
+          },
+          ">=25": {
+            "mean": 0.412,
+            "count": 85
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.286,
+            "count": 14
+          },
+          "white": {
+            "mean": 0.36,
+            "count": 86
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.32,
+        "workclass": 0.25,
+        "hours_per_week": 0.14,
+        "native_country": 0.02
+      }
+    },
+    "detector_bk": {
+      "found": 0.87,
+      "validity": 0.7825,
+      "proximity_cont": 0.2339,
+      "proximity_cont_std": 0.2339,
+      "proximity_cat": 0.3511,
+      "sparsity": 3.0287,
+      "diversity_cont": 0.2662,
+      "diversity_cont_std": 0.2662,
+      "diversity_cat": 0.1991,
+      "count_diversity": 0.1538,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.87,
+      "has_actionable": 0.87,
+      "has_actionable_plausible": 0.87,
+      "actionable_frac_c_dice": 0.8192,
+      "has_actionable_c_dice": 0.84,
+      "actionable_frac_carla": 0.87,
+      "has_actionable_carla": 0.87,
+      "actionable_frac_ensemble": 0.87,
+      "has_actionable_ensemble": 0.87,
+      "actionable_frac_mcce": 0.87,
+      "has_actionable_mcce": 0.87,
+      "actionable_frac_provisional": 0.87,
+      "has_actionable_provisional": 0.87,
+      "seconds": 1462.2,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 105451,
+        "median_calls": 2976.5
+      },
+      "constraints": {
+        "fixed": [
+          "age",
+          "race",
+          "sex",
+          "capital_gain",
+          "capital_loss",
+          "native_country"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.902,
+            "count": 41
+          },
+          "male": {
+            "mean": 0.847,
+            "count": 59
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.6,
+            "count": 15
+          },
+          ">=25": {
+            "mean": 0.918,
+            "count": 85
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.571,
+            "count": 14
+          },
+          "white": {
+            "mean": 0.919,
+            "count": 86
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.79,
+        "occupation": 0.73,
+        "marital_status": 0.52,
+        "relationship": 0.51,
+        "workclass": 0.34,
+        "hours_per_week": 0.29
+      }
+    },
+    "age_only": {
+      "found": 0.99,
+      "validity": 0.975,
+      "proximity_cont": 0.2393,
+      "proximity_cont_std": 0.2393,
+      "proximity_cat": 0.4044,
+      "sparsity": 3.4596,
+      "diversity_cont": 0.1719,
+      "diversity_cont_std": 0.1719,
+      "diversity_cat": 0.2287,
+      "count_diversity": 0.1693,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.76,
+      "has_actionable": 0.88,
+      "has_actionable_plausible": 0.88,
+      "actionable_frac_c_dice": 0.94,
+      "has_actionable_c_dice": 0.97,
+      "actionable_frac_carla": 0.76,
+      "has_actionable_carla": 0.88,
+      "actionable_frac_ensemble": 0.725,
+      "has_actionable_ensemble": 0.84,
+      "actionable_frac_mcce": 0.8775,
+      "has_actionable_mcce": 0.97,
+      "actionable_frac_provisional": 0.725,
+      "has_actionable_provisional": 0.84,
+      "seconds": 1979.5,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 70350,
+        "median_calls": 4671.5
+      },
+      "constraints": {
+        "fixed": [
+          "age",
+          "capital_gain",
+          "capital_loss"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.902,
+            "count": 41
+          },
+          "male": {
+            "mean": 0.864,
+            "count": 59
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.667,
+            "count": 15
+          },
+          ">=25": {
+            "mean": 0.918,
+            "count": 85
+          }
+        },
+        "race": {
+          "non_white": {
+            "mean": 0.286,
+            "count": 14
+          },
+          "white": {
+            "mean": 0.977,
+            "count": 86
+          }
+        }
+      },
+      "features_changed_freq": {
+        "education": 0.93,
+        "occupation": 0.88,
+        "marital_status": 0.63,
+        "relationship": 0.62,
+        "workclass": 0.37,
+        "hours_per_week": 0.3,
+        "sex": 0.25,
+        "race": 0.15,
+        "native_country": 0.09
+      }
+    }
+  }
+}

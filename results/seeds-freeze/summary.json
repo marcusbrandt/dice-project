@@ -1,0 +1,486 @@
+{
+  "metric": "has_actionable_plausible",
+  "datasets": {
+    "adult": {
+      "seeds": {
+        "seed1": {
+          "n_clients": 100,
+          "model": {
+            "accuracy": 0.8527363184079602,
+            "f1": 0.6679960119641076,
+            "roc_auc": 0.9122384021951799,
+            "n_test": 9045,
+            "n_denied_test": 7275
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.58,
+            "manual": 0.93,
+            "detector": 0.23,
+            "detector_bk": 0.2,
+            "age_only": 0.88
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.93,
+            "detector": 0.23,
+            "detector_bk": 0.21,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 63,
+            "detector_bk": 29,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [
+              "capital_gain",
+              "capital_loss"
+            ],
+            "manual": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector": [
+              "age",
+              "marital_status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector_bk": [
+              "age",
+              "marital_status",
+              "occupation",
+              "sex",
+              "capital_gain",
+              "capital_loss",
+              "native_country"
+            ],
+            "age_only": [
+              "age",
+              "capital_gain",
+              "capital_loss"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 5,
+              "only_second": 40,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 0,
+              "only_second": 65,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed2": {
+          "n_clients": 100,
+          "model": {
+            "accuracy": 0.8564953012714207,
+            "f1": 0.6787128712871288,
+            "roc_auc": 0.9092654130261838,
+            "n_test": 9045,
+            "n_denied_test": 7247
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.69,
+            "manual": 0.92,
+            "detector": 0.34,
+            "detector_bk": 0.29,
+            "age_only": 0.92
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.92,
+            "detector": 0.34,
+            "detector_bk": 0.29,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 1,
+            "detector": 58,
+            "detector_bk": 38,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [
+              "capital_gain",
+              "capital_loss"
+            ],
+            "manual": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector": [
+              "age",
+              "marital_status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector_bk": [
+              "age",
+              "marital_status",
+              "occupation",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss",
+              "native_country"
+            ],
+            "age_only": [
+              "age",
+              "capital_gain",
+              "capital_loss"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 6,
+              "only_second": 41,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 2,
+              "only_second": 60,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed3": {
+          "n_clients": 100,
+          "model": {
+            "accuracy": 0.8487562189054726,
+            "f1": 0.6593625498007968,
+            "roc_auc": 0.9052220953053325,
+            "n_test": 9045,
+            "n_denied_test": 7271
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.67,
+            "manual": 0.94,
+            "detector": 0.35,
+            "detector_bk": 0.87,
+            "age_only": 0.88
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.94,
+            "detector": 0.35,
+            "detector_bk": 0.87,
+            "age_only": 0.99
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 59,
+            "detector_bk": 0,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [
+              "capital_gain",
+              "capital_loss"
+            ],
+            "manual": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector": [
+              "age",
+              "marital_status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector_bk": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss",
+              "native_country"
+            ],
+            "age_only": [
+              "age",
+              "capital_gain",
+              "capital_loss"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 7,
+              "only_second": 39,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 4,
+              "only_second": 57,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed4": {
+          "n_clients": 100,
+          "model": {
+            "accuracy": 0.8491984521835269,
+            "f1": 0.6635421805624075,
+            "roc_auc": 0.9029387058734517,
+            "n_test": 9045,
+            "n_denied_test": 7233
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.6,
+            "manual": 0.91,
+            "detector": 0.29,
+            "detector_bk": 0.26,
+            "age_only": 0.84
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.91,
+            "detector": 0.29,
+            "detector_bk": 0.26,
+            "age_only": 0.98
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 1,
+            "detector": 65,
+            "detector_bk": 43,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [
+              "capital_gain",
+              "capital_loss"
+            ],
+            "manual": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector": [
+              "age",
+              "marital_status",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector_bk": [
+              "age",
+              "marital_status",
+              "occupation",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss",
+              "native_country"
+            ],
+            "age_only": [
+              "age",
+              "capital_gain",
+              "capital_loss"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 8,
+              "only_second": 39,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 1,
+              "only_second": 56,
+              "p_mcnemar": 0.0
+            }
+          }
+        },
+        "seed42": {
+          "n_clients": 100,
+          "model": {
+            "accuracy": 0.848424543946932,
+            "f1": 0.6665045001216249,
+            "roc_auc": 0.9046939791347234,
+            "n_test": 9045,
+            "n_denied_test": 7176
+          },
+          "call_budget": 50000,
+          "oversample": 3,
+          "metric": {
+            "original": 0.65,
+            "manual": 0.96,
+            "detector": 0.35,
+            "detector_bk": 0.44,
+            "age_only": 0.87
+          },
+          "found": {
+            "original": 1.0,
+            "manual": 0.96,
+            "detector": 0.35,
+            "detector_bk": 0.44,
+            "age_only": 1.0
+          },
+          "budget_exceeded": {
+            "original": 0,
+            "manual": 0,
+            "detector": 40,
+            "detector_bk": 14,
+            "age_only": 0
+          },
+          "fixed": {
+            "original": [
+              "capital_gain",
+              "capital_loss"
+            ],
+            "manual": [
+              "age",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector": [
+              "age",
+              "occupation",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss"
+            ],
+            "detector_bk": [
+              "age",
+              "relationship",
+              "race",
+              "sex",
+              "capital_gain",
+              "capital_loss",
+              "native_country"
+            ],
+            "age_only": [
+              "age",
+              "capital_gain",
+              "capital_loss"
+            ]
+          },
+          "paired": {
+            "detector_vs_original": {
+              "only_first": 4,
+              "only_second": 34,
+              "p_mcnemar": 0.0
+            },
+            "detector_vs_age_only": {
+              "only_first": 3,
+              "only_second": 55,
+              "p_mcnemar": 0.0
+            }
+          }
+        }
+      },
+      "across_seeds": {
+        "original": {
+          "mean": 0.638,
+          "std": 0.0466,
+          "min": 0.58,
+          "max": 0.69,
+          "n_seeds": 5
+        },
+        "manual": {
+          "mean": 0.932,
+          "std": 0.0192,
+          "min": 0.91,
+          "max": 0.96,
+          "n_seeds": 5
+        },
+        "detector": {
+          "mean": 0.312,
+          "std": 0.0522,
+          "min": 0.23,
+          "max": 0.35,
+          "n_seeds": 5
+        },
+        "detector_bk": {
+          "mean": 0.412,
+          "std": 0.2709,
+          "min": 0.2,
+          "max": 0.87,
+          "n_seeds": 5
+        },
+        "age_only": {
+          "mean": 0.878,
+          "std": 0.0286,
+          "min": 0.84,
+          "max": 0.92,
+          "n_seeds": 5
+        }
+      },
+      "differences": {
+        "detector_minus_original": {
+          "mean": -0.326,
+          "std": 0.023,
+          "min": -0.35,
+          "max": -0.3,
+          "n_seeds": 5,
+          "seeds_detector_better": 0,
+          "seeds_detector_worse": 5
+        },
+        "detector_minus_age_only": {
+          "mean": -0.566,
+          "std": 0.0522,
+          "min": -0.65,
+          "max": -0.52,
+          "n_seeds": 5,
+          "seeds_detector_better": 0,
+          "seeds_detector_worse": 5
+        }
+      },
+      "detector_fixed_counts": {
+        "age": 5,
+        "occupation": 5,
+        "relationship": 5,
+        "race": 5,
+        "sex": 5,
+        "capital_gain": 5,
+        "capital_loss": 5,
+        "marital_status": 4
+      }
+    }
+  }
+}

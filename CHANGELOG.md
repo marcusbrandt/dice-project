@@ -16,7 +16,7 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
-- **Sensibilidade da MAD zero (D41):** Rodada no Adult com `capital_gain` e `capital_loss` fixos.
+- **Lista do grupo e histórico:** Decidir como tratar atributos de histórico (contagens juvenis do COMPAS, `credit_history`, meses passados da Taiwan).
 
 ## 2026-11-12: Enquadramento do relatório e métricas pós-geração (D39 a D41)
 
@@ -107,7 +107,25 @@ Categorias usadas em cada entrada:
 - O corte "sem MAD zero" é um limite inferior: O DiCE não teve a chance de buscar outra
   saída. Para o valor real, rodada de sensibilidade no Adult com `capital_gain` e
   `capital_loss` fixos em todas as condições (`--freeze`, `results/seeds-freeze/adult/`;
-  base de desenvolvimento, as bases de teste não rodam). Em andamento.
+  base de desenvolvimento, as bases de teste não rodam).
+- **Sensibilidade no Adult (`results/seeds-freeze/`, 5 sementes, 12/11/2026, 16h09 às
+  22h20):** `has_actionable_plausible`, média (desvio): Original 63,8 (4,7); manual 93,2
+  (1,9); detector 31,2 (5,2); detector + fundo 41,2 (27,1); `age_only` 87,8 (2,9).
+  Detector − original −32,6 (pior em 5 de 5); detector − `age_only` −56,6 (pior em 5 de 5).
+  Clientes no teto: Detector 40, 63, 58, 59, 65 (sementes 42, 1, 2, 3, 4); detector + fundo
+  14, 29, 38, 0, 43; manual 1 nas sementes 2 e 4; original e `age_only`, nenhum. A semente
+  3 do detector + fundo (87%) fixa só 4 atributos (idade, raça, sexo, país) e deixa livres
+  ocupação, estado civil e relação familiar; nas outras, fixa 5 ou 6. A plausibilidade
+  independente concorda (detector 29,6).
+- **Clientes do detector no teto têm saída?** (`scripts/exhaust_budget.py`, busca
+  exaustiva nos atributos livres): Dos 285, só 15 têm alguma combinação aprovada pelo modelo
+  e só 1 tem uma também plausível. A queda do detector aqui é falta de saída, não busca que
+  não terminou (ao contrário do manual no COMPAS, D31).
+- **Leitura:** Sem ganho e perda de capital, as condições original, manual e `age_only`
+  mudam menos de 2 pontos; o detector perde 40. O resultado do detector no Adult vinha em
+  boa parte de pedir ganhos de capital grandes, que a busca acha baratos por causa da MAD
+  zero. A rodada levou cerca de 4h por semente (contra 15 min na principal) por causa dos
+  clientes no teto.
 
 **Adicionado (sensibilidade)**
 - `run_baseline.py --freeze <atributos>` e `FREEZE=... bash scripts/run_seeds.sh`: Fixa os
