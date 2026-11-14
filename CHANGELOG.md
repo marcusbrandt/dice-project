@@ -18,6 +18,18 @@ Categorias usadas em cada entrada:
 - **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
 - **Lista do grupo e histórico:** Decidir como tratar atributos de histórico (contagens juvenis do COMPAS, `credit_history`, meses passados da Taiwan).
 
+## 2026-11-14: Rascunho do relatório (IEEE)
+
+**Adicionado**
+- `docs/relatorio/relatorio.tex`: Rascunho em português com a classe `IEEEtran` (modo
+  conferência; template indicado pelo grupo). Segue o enquadramento A + B da D39; trechos
+  que dependem do grupo ou de conferência estão marcados "PENDENTE" (em vermelho no PDF).
+- Template oficial em `docs/relatorio/template/` (zips do IEEE); preâmbulo e formato dos
+  autores seguem o template. Compila com `latexmk -pdf` (4 páginas, sem erros).
+- Referências conferidas na API do arXiv (títulos e autores). Faltam: Kothari et al.
+  (ICLR 2024), a análise por subgrupo entre sementes (pedida na pergunta da proposta) e a
+  lista do grupo (D15).
+
 ## 2026-11-12: Enquadramento do relatório e métricas pós-geração (D39 a D41)
 
 **Decisões** (registradas antes de calcular qualquer número novo)

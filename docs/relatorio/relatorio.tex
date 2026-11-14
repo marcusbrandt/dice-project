@@ -1,0 +1,354 @@
+% Rascunho do relatório final (PGENE587, XAI). Classe IEEEtran, modo conferência.
+% Compilar no Overleaf (já tem o IEEEtran) ou com `latexmk -pdf relatorio.tex`.
+% Números: README.md e CHANGELOG.md (D33, D31, D40, D41). Cada tabela cita a decisão de
+% onde vem. Trechos marcados com "PENDENTE" dependem do grupo (D39).
+\documentclass[conference]{IEEEtran}
+% Preâmbulo do template oficial (IEEE-conference-template-062824, em template/)
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+% Acrescentados: Português, tabelas e URLs
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{booktabs}
+\usepackage{url}
+\newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+
+\begin{document}
+
+\title{Detecção automática de atributos difíceis de mudar\\para restrições do DiCE:
+um resultado negativo}
+
+% Formato de autores do template: Um bloco por autor, separados por \and.
+\author{\IEEEauthorblockN{Marcus Brandt}
+\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
+\pendente{instituição, cidade, e-mail}}
+\and
+\IEEEauthorblockN{Ricardo Gorayeb}
+\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
+\pendente{instituição, cidade, e-mail}}
+\and
+\IEEEauthorblockN{André Feitosa}
+\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
+\pendente{instituição, cidade, e-mail}}
+}
+
+\maketitle
+
+\begin{abstract}
+Explicações contrafactuais como as do DiCE dizem a um cliente negado o que mudar para ser
+aprovado, mas sem restrições sugerem mudar sexo, raça ou idade. Propusemos um detector que
+identifica, só a partir de dados de um único momento, os atributos difíceis de mudar e os
+passa ao DiCE como restrições, sem especialista. Avaliamos o detector contra o DiCE original,
+contra listas publicadas de restrições e contra um controle trivial que só fixa a idade, em
+três bases (Adult para desenvolvimento; German Credit e COMPAS para teste), cinco sementes e
+dois métodos de busca. O detector não supera o controle trivial em nenhuma base de teste.
+Onde parecia ajudar, os contrafactuais pediam mudanças implausíveis, como ganhos de capital
+de dezenas de milhares de dólares ou aumento do histórico juvenil. Mostramos que o detector
+mede acoplamento entre atributos e custo de mudança, não imutabilidade, e que esta não é
+identificável em dados transversais.
+\pendente{Resumo segue o enquadramento A + B da D39; ajustar se o grupo decidir outro.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+explicações contrafactuais, recurso algorítmico, acionabilidade, DiCE
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------------------------------
+\section{Introdução}
+
+O DiCE~\cite{mothilal2020} gera, para um cliente negado, um conjunto diverso de
+contrafactuais: Versões próximas do cliente que o modelo aprovaria. Sem restrições, essas
+versões mudam atributos que a pessoa não pode ou não deveria mudar. No German Credit, o
+DiCE original sugere mudar o atributo que combina sexo e estado civil para 75\% dos clientes
+negados e altera a idade de todos; só 18\% dos contrafactuais seriam viáveis.
+
+A literatura trata esse problema com restrições definidas por pessoas~\cite{mahajan2019,
+cdice2022} ou aprendidas de trajetórias ao longo do tempo~\cite{asemota2024}. Nossa pergunta
+foi: Que fração dos clientes negados tem uma saída viável, por subgrupo, e como essa fração
+muda quando as restrições são \emph{detectadas automaticamente, por critério matemático e
+sem especialista}, a partir de dados de um único momento?
+
+Contribuições:
+\begin{itemize}
+  \item Um detector de atributos difíceis de mudar a partir de três pontuações (grafo
+  causal, previsibilidade condicional e custo por percentil), convertido em parâmetros do
+  DiCE sem modificar a biblioteca.
+  \item Uma avaliação com protocolo registrado antes de ver as bases de teste, controles
+  (fixar só a idade; fixar atributos sorteados), cinco sementes e dois métodos de busca.
+  \item Um resultado negativo documentado: O detector não supera o controle trivial, e os
+  ganhos aparentes vêm de artefatos de busca e de lacunas das listas de referência.
+\end{itemize}
+\pendente{Introdução escrita para o enquadramento A + B (D39).}
+
+% ------------------------------------------------------------------------------------
+\section{Trabalhos relacionados}
+
+\textbf{Restrições definidas por pessoas.} Mahajan et al.~\cite{mahajan2019} tratam
+viabilidade como restrição causal e aprendem com retorno do usuário. O C-DiCE~\cite{cdice2022}
+usa restrições unânimes de quatro cientistas de dados. Outros trabalhos aprendem custos por
+comparações humanas~\cite{rawal2024}.
+
+\textbf{Restrições a partir de dados ao longo do tempo.} Asemota e Hooker~\cite{asemota2024}
+mostram, com dados longitudinais simulados do Adult, que a fração com recurso cai de 93\% para
+53\% quando as restrições vêm das trajetórias. O DDAR~\cite{ddar2026} infere custos de
+trajetórias frequentes.
+
+\textbf{Causalidade sem imutabilidade.} O FCx~\cite{fcx2026} roda o algoritmo PC antes do
+treino, mas define os imutáveis à mão; é o trabalho mais próximo do nosso em método.
+
+\textbf{O problema, com restrições dadas.} Kothari et al.\ \pendente{incluir referência, ICLR 2024} e Cheon et al.~\cite{cheon2025}
+mostram que métodos de explicação destacam ou mudam atributos imutáveis; Nguyen et
+al.~\cite{frpd2023} apontam que as restrições ainda exigem especialista. O
+DiCE-Extended~\cite{diceext2025} acrescenta robustez à perda do DiCE com imutáveis dados à mão.
+
+\pendente{Repetir a busca bibliográfica perto da entrega (proposta).}
+
+% ------------------------------------------------------------------------------------
+\section{Método}
+
+\subsection{Detector}
+Para cada atributo calculamos três pontuações, só com os dados de treino, sem a variável de
+saída e sem as listas de referência:
+\begin{enumerate}
+  \item \textbf{Grafo causal:} Fração dos outros atributos ligados a este no esqueleto do
+  grafo do algoritmo PC. Usamos só o esqueleto porque a orientação das arestas errou
+  justamente os atributos demográficos (por exemplo, \texttt{job}$\rightarrow$\texttt{age}).
+  \item \textbf{Previsibilidade condicional:} $R^2$ com validação cruzada de uma floresta
+  aleatória que prevê o atributo a partir dos demais (pseudo-$R^2$ de McFadden para
+  categóricos). Alto indica atributo ``amarrado'' aos outros.
+  \item \textbf{Custo por percentil}~\cite{ustun2019}: Deslocamento médio no percentil ao
+  mover o atributo um passo; para categóricos, 1 menos a frequência da categoria alternativa
+  mais comum.
+\end{enumerate}
+A dificuldade é a média dos postos normalizados das três pontuações. Atributos com
+dificuldade $\geq 0{,}6$ ficam fixos (\texttt{features\_to\_vary}); os pesos dos contínuos
+são os do DiCE ($1/\mathrm{MAD}$). O detector foi desenvolvido só no Adult e congelado
+antes da avaliação nas bases de teste. Uma variante (\emph{detector + fundo}) recebe como
+conhecimento de fundo quais atributos são raízes do grafo; ela não é automática e serve só
+de comparação.
+
+\subsection{Condições}
+Todas as condições usam o mesmo modelo, os mesmos clientes negados e $k=4$ contrafactuais:
+\begin{itemize}
+  \item \textbf{Original:} DiCE sem restrições; mostra o sinal de viés.
+  \item \textbf{Manual:} Restrições da lista de consenso (abaixo); é o teto de comparação.
+  \item \textbf{Detector} e \textbf{detector + fundo}.
+  \item \textbf{Controles:} \texttt{age\_only} fixa só a idade; \texttt{random\_k} fixa o
+  mesmo número de atributos que o detector, sorteados.
+\end{itemize}
+
+\subsection{Padrão-ouro}
+Usamos um painel de listas publicadas de restrições, cada uma conferida no artigo de
+origem~\cite{cdice2022,carla2021,ceocl2022,ensemble2024,ellice2026,mcce2021}, e a lista de
+consenso, com os atributos marcados por pelo menos metade das listas: German Credit,
+\texttt{foreign\_worker} e \texttt{personal\_status\_sex} imutáveis e \texttt{age} só aumenta;
+Adult, \texttt{age}, \texttt{race} e \texttt{sex}; COMPAS, \texttt{age},
+\texttt{c\_charge\_degree}, \texttt{race} e \texttt{sex}. As listas divergem muito: Conforme a
+lista, a fração de contrafactuais acionáveis do DiCE original no German Credit vai de 3\% a
+93\%.
+
+\subsection{Métricas}
+A métrica principal é a fração de clientes com ao menos um contrafactual válido,
+\emph{acionável} (não muda atributo imutável do consenso) e \emph{plausível} (não cria um par
+de categorias raro no treino). O DiCE gera 12 contrafactuais por cliente, os implausíveis são
+descartados e ficam até 4. Como o filtro e a métrica usam a mesma regra, verificamos também
+com uma medida independente: Um contrafactual é implausível se fica mais longe do treino
+(distância de Gower ao vizinho mais próximo) do que 95\% das pessoas reais do teste. Reportamos
+ainda as métricas do artigo original (validade, proximidade, esparsidade, diversidade) e a
+robustez a pequenos desvios.
+
+\subsection{Busca e teto de chamadas}
+Usamos o método \texttt{genetic} do DiCE sobre uma rede MLP do scikit-learn e, como
+comparação, o método \texttt{gradient} do artigo original sobre uma rede equivalente em
+PyTorch. A inicialização do \texttt{genetic} sorteia candidatos até achar um número fixo de
+válidos, sem limite de tentativas; quando as restrições deixam pouca região permitida, ela não
+termina. Limitamos as chamadas ao modelo a 150.000 por cliente; acima disso, o cliente conta
+como sem contrafactual.
+
+\subsection{Protocolo}
+O Adult é a base de desenvolvimento; German Credit e COMPAS são bases de teste, vistas uma
+única vez com o detector congelado. Cada base roda com cinco sementes (42, 1, 2, 3 e 4), que
+mudam a divisão treino/teste, o modelo e a amostra de clientes: Todos os negados do teste no
+German Credit (44 a 59) e 100 no Adult e no COMPAS. A análise entre sementes é descritiva;
+dentro de cada semente, comparamos condições cliente a cliente com o teste de McNemar.
+
+% ------------------------------------------------------------------------------------
+\section{Resultados}
+
+\subsection{O detector como ranking}
+Contra o consenso, a precisão média do ranking de dificuldade é 0,70 no Adult (aleatório
+0,25), 0,23 no German Credit (0,15) e 0,68 no COMPAS (0,50). O detector tem sinal como
+ranking, mas os atributos que ele fixa quase não coincidem com os imutáveis: No German Credit,
+do consenso ele só fixa a idade.
+
+\subsection{O detector como restrição}
+A Tabela~\ref{tab:seeds} resume as cinco sementes. O DiCE original deixa de 26\% a 38\% dos
+clientes sem saída viável, e esse sinal é estável entre sementes. O detector não supera o
+controle \texttt{age\_only} em nenhuma base: Empata no German Credit (+0,4 pontos, melhor em 3
+de 5 sementes) e perde em todas as sementes do Adult ($-18{,}0$) e do COMPAS ($-24{,}2$).
+
+\begin{table}[t]
+\centering
+\caption{Clientes com saída acionável e plausível (\%), média (desvio) de 5 sementes,
+\texttt{genetic} (D33).}
+\label{tab:seeds}
+\begin{tabular}{lccc}
+\toprule
+Condição & German & Adult & COMPAS \\
+\midrule
+Original & 62,2 (5,2) & 62,6 (6,2) & 74,4 (2,4) \\
+Manual & 100,0 (0,0) & 94,8 (0,8) & 65,4 (20,5) \\
+Detector & 88,0 (6,4) & 71,2 (13,0) & 46,6 (17,4) \\
+Detector + fundo & 88,6 (5,0) & 74,2 (10,9) & 67,0 (17,4) \\
+\texttt{age\_only} & 87,6 (2,8) & 89,2 (2,8) & 70,8 (13,4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{De onde vêm os ganhos aparentes}
+A Tabela~\ref{tab:posthoc} repete a métrica principal com a medida independente de
+plausibilidade e sem os contrafactuais que mudam atributos de MAD zero (atributos quase sempre
+zero, como \texttt{capital\_gain}, em que o DiCE usa peso 1 em vez de $1/\mathrm{MAD}$ e saltos
+grandes saem baratos). Nas condições sem o detector, as três versões concordam. O detector
+depende de saídas implausíveis:
+\begin{itemize}
+  \item \textbf{Adult:} 58\% dos seus contrafactuais pedem ganho de capital (mediana de
+  US\$~28 mil; no original, 5\% e US\$~285). Rodando de novo com \texttt{capital\_gain} e
+  \texttt{capital\_loss} fixos em todas as condições, o detector cai de 71,2\% para 31,2\%,
+  abaixo do original (63,8\%) em todas as sementes, enquanto original, manual e
+  \texttt{age\_only} mudam menos de 2 pontos. Uma busca exaustiva nos atributos que o detector
+  deixa livres mostrou que só 1 dos 285 clientes no teto tinha saída plausível.
+  \item \textbf{COMPAS:} O detector fixa idade, antecedentes e grau da acusação. Sobram as
+  contagens juvenis, que 60\% dos contrafactuais aumentam (mediana de 8 ocorrências), e 61\%
+  ficam fora da distribuição. Histórico não muda, mas nenhuma lista publicada marca esses
+  atributos.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Clientes com saída (\%), média de 5 sementes: Métrica principal / plausibilidade
+independente / sem atributos de MAD zero (D40, D41).}
+\label{tab:posthoc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Condição & German & Adult & COMPAS \\
+\midrule
+Original & 62 / 61 / 59 & 63 / 63 / 61 & 74 / 74 / 55 \\
+Manual & 100 / 98 / 99 & 95 / 94 / 90 & 65 / 63 / 59 \\
+Detector & 88 / 86 / 84 & 71 / 60 / 27 & 47 / 3 / 0 \\
+\texttt{age\_only} & 88 / 85 / 84 & 89 / 89 / 85 & 71 / 67 / 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Método de busca}
+Com o \texttt{gradient} (Tabela~\ref{tab:gradient}), o detector supera o \texttt{age\_only}
+no Adult (+23 pontos), mas é artefato: 98\% a 100\% dos contrafactuais de todas as condições
+pedem ganho de capital, e sem eles todas ficam entre 0\% e 2\%. Nas bases de teste o detector
+perde também com o \texttt{gradient}. No COMPAS, o \texttt{gradient} troca a raça em quase
+todos os contrafactuais do original e do detector, que deixa a raça livre. Um controle com o
+\texttt{genetic} sobre a mesma rede PyTorch reproduz os resultados da rede do scikit-learn no
+Adult e no German Credit, então a diferença vem do método de busca.
+
+\begin{table}[t]
+\centering
+\caption{Detector $-$ \texttt{age\_only} (pontos), média de 5 sementes, rede PyTorch (D31).}
+\label{tab:gradient}
+\begin{tabular}{lcc}
+\toprule
+Base & \texttt{gradient} & \texttt{genetic} \\
+\midrule
+Adult (desenvolvimento) & $+23{,}0$ & $-18{,}4$ \\
+German (teste) & $-17{,}3$ & $+1{,}8$ \\
+COMPAS (teste) & $-6{,}4$ & $-65{,}2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Teto de chamadas}
+No COMPAS, na condição manual, de 13 a 65 clientes por semente batem no teto com a rede do
+scikit-learn, e de 48 a 68 com a rede PyTorch. Na
+condição manual, o \texttt{gradient}, que não tem teto, encontra saída para 219 dos 301
+clientes que o \texttt{genetic} deixou no teto; na condição do detector, para nenhum dos 220.
+O teto esconde saídas na condição manual, mas não explica a queda do detector.
+
+\pendente{Resultados por subgrupo (sexo, idade, raça) nas cinco sementes: A pergunta da
+proposta pede essa análise e ela ainda não foi feita entre sementes.}
+
+% ------------------------------------------------------------------------------------
+\section{Discussão}
+
+\textbf{O que o detector mede.} As três pontuações capturam acoplamento entre atributos
+(estado civil e relação familiar; antecedentes e acusação) e custo de mudança, não
+imutabilidade. As listas publicadas são quase só demografia (idade, sexo, raça); saber que o
+sexo não muda é conhecimento sobre o significado da coluna, que não aparece numa tabela de um
+único momento. Fixar atributos acoplados bloqueia os caminhos coerentes, e o DiCE passa a
+pedir mudanças raras e grandes.
+
+\textbf{Por que um controle trivial empata.} A métrica premia não mexer em atributo imutável.
+Como o DiCE original muda a idade de quase todos, fixar só a idade já recupera a maior parte
+do ganho possível.
+
+\textbf{As listas de referência.} Elas divergem entre si e não tratam histórico (contagens
+juvenis do COMPAS). Uma lista do grupo, com medida de concordância, está em preparação.
+\pendente{Incluir a lista do grupo (D15) quando estiver pronta.}
+
+% ------------------------------------------------------------------------------------
+\section{Limitações}
+\begin{itemize}
+  \item Mutabilidade não é identificável com dados de um único momento; o detector gera
+  candidatos, não uma lista confiável.
+  \item Em bases com poucos atributos (COMPAS, 8), as restrições deixam pouco espaço de busca,
+  e o teto de chamadas não distingue ``sem saída'' de ``saída rara''.
+  \item O tratamento de MAD zero no DiCE favorece saltos grandes em atributos quase sempre
+  zero.
+  \item As bases de teste já tinham sido vistas uma vez antes das cinco sementes; a análise
+  entre sementes é descritiva.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------
+\section{Conclusão e trabalhos futuros}
+Um detector estatístico de atributos difíceis de mudar, a partir de dados transversais, não
+melhora de forma confiável as restrições do DiCE: Um controle que só fixa a idade empata ou
+vence, e os ganhos aparentes vêm de contrafactuais implausíveis. Como trabalhos futuros,
+propomos (i) uma fonte semântica, como um modelo de linguagem que julgue a mutabilidade pelo
+nome e descrição do atributo, e (ii) dados longitudinais, na base de crédito de Taiwan, que
+tem seis meses de histórico por cliente.
+\pendente{Conclusão segue a D39; resultado da Taiwan entra aqui se rodar antes da entrega.}
+
+% ------------------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\bibitem{mothilal2020} R.~K. Mothilal, A.~Sharma e C.~Tan, ``Explaining machine learning
+classifiers through diverse counterfactual explanations,'' em \emph{Proc. FAT*}, 2020.
+\bibitem{ustun2019} B.~Ustun, A.~Spangher e Y.~Liu, ``Actionable recourse in linear
+classification,'' em \emph{Proc. FAT*}, 2019.
+\bibitem{mahajan2019} D.~Mahajan, C.~Tan e A.~Sharma, ``Preserving causal constraints in
+counterfactual explanations for machine learning classifiers,'' arXiv:1912.03277, 2019.
+\bibitem{cdice2022} A.~Afrabandpey e M.~Spranger, ``Feasible and desirable counterfactual
+generation by preserving human defined constraints,'' arXiv:2210.05993, 2022.
+\bibitem{asemota2024} A.~Asemota e G.~Hooker, ``Longitudinal counterfactuals: Constraints and opportunities,'' arXiv:2403.00105, 2024.
+\bibitem{ddar2026} N.~Madaan e S.~Bedathur, ``Follow the herd: A data-driven approach for actionable recourse,'' arXiv:2610.36580, 2026.
+\bibitem{fcx2026} K.~Markou, V.~Kalogeraki e D.~Gunopulos, ``FCx: An algorithm for finding feasible counterfactual explanations,'' arXiv:2609.19383, 2026.
+\bibitem{rawal2024} K.~Rawal e H.~Lakkaraju, ``Learning recourse costs from pairwise feature comparisons,'' arXiv:2409.13940, 2024.
+\bibitem{cheon2025} H.~Cheon, A.~Wernerfelt, S.~A. Friedler e B.~Ustun, ``Feature responsiveness scores: Model-agnostic explanations for recourse,'' em \emph{Proc. ICLR}, 2025. arXiv:2410.22598.
+\bibitem{frpd2023} D.~Nguyen, N.~Bui e V.~A. Nguyen, ``Feasible recourse plan via diverse interpolation,'' arXiv:2302.11213, 2023.
+\bibitem{diceext2025} V.~Bakir, P.~Goktas e S.~Akyuz, ``DiCE-Extended: A robust approach to counterfactual explanations in machine learning,'' arXiv:2504.19027, 2025.
+\bibitem{carla2021} M.~Pawelczyk \emph{et al.}, ``CARLA: A Python library to benchmark
+algorithmic recourse and counterfactual explanation algorithms,'' arXiv:2108.00783, 2021.
+\bibitem{ceocl2022} D.~Maragno, T.~E. Röber e I.~Birbil, ``Counterfactual explanations using
+optimization with constraint learning,'' arXiv:2209.10997, 2022.
+\bibitem{ensemble2024} J.~Stępka, M.~Lango e J.~Stefanowski, ``A multi-criteria approach for
+selecting an explanation from the set of counterfactuals produced by an ensemble of
+explainers,'' arXiv:2403.13940, 2024.
+\bibitem{ellice2026} B.~Turbal, I.~Voitsitska e L.~Semenova, ``ElliCE: Efficient and provably robust algorithmic recourse via the Rashomon sets,'' arXiv:2602.07674, 2026.
+\bibitem{mcce2021} A.~Redelmeier, M.~Jullum, K.~Aas e A.~Løland, ``MCCE: Monte Carlo
+sampling of valid and realistic counterfactual explanations for tabular data,''
+arXiv:2111.09790, 2021.
+\end{thebibliography}
+
+\end{document}

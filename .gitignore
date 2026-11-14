@@ -13,3 +13,14 @@ results/*.log
 data/candidates/
 results/**/run_seeds.log
 results/**/run_seeds*.log
+
+# Relatório: Arquivos gerados pelo LaTeX
+docs/relatorio/*.aux
+docs/relatorio/*.log
+docs/relatorio/*.fls
+docs/relatorio/*.fdb_latexmk
+docs/relatorio/*.out
+docs/relatorio/*.synctex.gz
+docs/relatorio/*.pdf
+docs/relatorio/template/conference/
+docs/relatorio/template/bst/
