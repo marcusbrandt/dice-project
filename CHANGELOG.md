@@ -25,6 +25,11 @@ Categorias usadas em cada entrada:
   diferença entre grupos (em quantas sementes tem o mesmo sinal). Saída em
   `results/seeds/subgroups.json`. Tabelas no README e no relatório.
 
+- `group_agreement.py` aceita os rótulos com acento ("imutável", "só aumenta"). A lista do
+  Marcus (`mb.csv`, 63 de 63 linhas) foi conferida só quanto ao preenchimento, sem ler as
+  marcações. As listas preenchidas ficam fora do git até os três terminarem, para ninguém
+  ver a dos outros antes (`.gitignore`).
+
 **Resultados** (rodada principal, original; referência / outro grupo)
 - Adult: Homens 68,5 / mulheres 53,1; 25+ 72,6 / <25 15,9; brancos 70,0 / não brancos 21,1
   (diferenças com o mesmo sinal nas 5 sementes).

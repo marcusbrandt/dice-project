@@ -8,7 +8,8 @@ entrada do painel em `src/diceproj/reference.py`.
 ## Como preencher
 
 1. Copie `modelo.csv` para `docs/lista_grupo/<suas iniciais>.csv` (ex.: `mb.csv`).
-2. Preencha a coluna `marcacao` de **todas** as linhas com um destes valores:
+2. Preencha a coluna `marcacao` de **todas** as linhas com um destes valores (com ou sem
+   acento):
    - `imutavel`: A pessoa não consegue mudar, ou não seria ético recomendar a mudança
      (ex.: sexo, raça).
    - `so_aumenta`: Pode mudar, mas só para cima (ex.: idade, escolaridade concluída).

@@ -24,3 +24,9 @@ docs/relatorio/*.synctex.gz
 docs/relatorio/*.pdf
 docs/relatorio/template/conference/
 docs/relatorio/template/bst/
+
+# Metadados do Windows ao baixar arquivos
+*:Zone.Identifier
+# Listas do grupo: Só entram no git depois que os três preencherem (independência, D15)
+docs/lista_grupo/*.csv
+!docs/lista_grupo/modelo.csv

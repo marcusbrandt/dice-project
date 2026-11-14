@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +29,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from diceproj.reference import REFERENCES  # noqa: E402
 
 LABELS = ["imutavel", "so_aumenta", "mutavel"]
+
+
+def normalize(label: str) -> str:
+    """Aceita a grafia com acento e espaço ("só aumenta", "imutável")."""
+    plain = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode()
+    return "_".join(plain.strip().lower().split())
 
 
 def fleiss_kappa(counts: np.ndarray) -> float:
@@ -48,7 +55,7 @@ def load(folder: Path) -> pd.DataFrame:
         if f.name == "modelo.csv":
             continue
         df = pd.read_csv(f, dtype=str).fillna("")
-        df["marcacao"] = df["marcacao"].str.strip().str.lower()
+        df["marcacao"] = df["marcacao"].map(normalize)
         merged = template[["base", "atributo"]].merge(df, on=["base", "atributo"], how="left")
         missing = merged[~merged["marcacao"].isin(LABELS)]
         if len(missing):
