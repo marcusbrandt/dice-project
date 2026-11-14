@@ -16,7 +16,19 @@ Categorias usadas em cada entrada:
 ## Em andamento
 
 - **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
-- **Lista do grupo e histórico:** Decidir como tratar atributos de histórico (contagens juvenis do COMPAS, `credit_history`, meses passados da Taiwan).
+
+## 2026-11-14: Critério para atributos de histórico na lista do grupo (D42)
+
+**Decisões**
+- **D42 (proposta do assistente; Marcus concordou em 14/11/2026). Histórico na lista do
+  grupo (D15):** A recomendação pode pedir para o cliente esperar. Passado encerrado e
+  contagens acumuladas são `imutavel`; atributos de janela móvel (últimos meses) são
+  `mutavel`, com o comentário "janela móvel". O critério está em
+  `docs/lista_grupo/README.md`, com exemplos de fora das bases para não adiantar a resposta
+  de cada membro. Motivo: As listas publicadas não tratam histórico, e a métrica contava como
+  acionável aumentar as contagens juvenis do COMPAS. Consequência para a Taiwan: Os meses de
+  pagamento passam a ser mutáveis com espera, o que é um teste que as outras bases não têm.
+  *Atenção:* O critério deve ser apresentado ao Ricardo e ao André antes do preenchimento.
 
 ## 2026-11-14: Rascunho do relatório (IEEE)
 

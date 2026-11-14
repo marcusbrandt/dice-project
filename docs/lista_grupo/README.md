@@ -21,9 +21,23 @@ entrada do painel em `src/diceproj/reference.py`.
 - **Horizonte:** Pense em uma recomendação para os próximos meses ou poucos anos.
 - **Ética:** Mesmo que seja possível mudar (ex.: estado civil), faz sentido um banco
   recomendar isso? Se não, marque `imutavel` e explique no comentário.
-- **Histórico (Taiwan, e `credit_history` no German):** O passado não muda. Um atributo que
-  descreve meses que já passaram é `imutavel`, mesmo que o comportamento futuro possa
-  mudar.
+- **Histórico:** Seguir o critério combinado abaixo.
+
+## Critério combinado para atributos de histórico
+
+Combinado antes do preenchimento (14/11/2026). A recomendação **pode pedir para o cliente
+esperar**: Ele pode mudar o comportamento daqui para frente, mas não o que já fez. Antes de
+marcar um atributo que descreve o passado, decida de qual tipo ele é:
+
+| Tipo | O que é | Exemplo genérico | Marcação |
+|---|---|---|---|
+| Passado encerrado | Período que já terminou e não volta | Multas recebidas antes dos 18 anos, para um adulto | `imutavel` |
+| Acumulado | Contagem de toda a vida, que só cresce | Total de multas já recebidas | `imutavel` (ter menos não é uma saída possível) |
+| Janela móvel | Últimos meses; os antigos saem e entram novos | Atrasos nos últimos 3 meses | `mutavel`, com o comentário "janela móvel" |
+
+Casos mistos (parte do valor pode melhorar com o tempo, parte não): Marque como achar mais
+correto e explique no comentário. Os exemplos acima são de propósito de fora das bases, para
+que cada um classifique os atributos reais sozinho.
 
 ## Cuidados que vão para o relatório
 
