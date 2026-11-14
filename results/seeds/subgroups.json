@@ -1,0 +1,1208 @@
+{
+  "adult": {
+    "original": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 192,
+            "taxa": 0.5312,
+            "faixa": [
+              0.439,
+              0.6341
+            ]
+          },
+          "male": {
+            "n": 308,
+            "taxa": 0.6851,
+            "faixa": [
+              0.6,
+              0.7458
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 15.4,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 88,
+            "taxa": 0.1591,
+            "faixa": [
+              0.0588,
+              0.3333
+            ]
+          },
+          ">=25": {
+            "n": 412,
+            "taxa": 0.7257,
+            "faixa": [
+              0.6543,
+              0.8
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 56.7,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 76,
+            "taxa": 0.2105,
+            "faixa": [
+              0.0769,
+              0.3571
+            ]
+          },
+          "white": {
+            "n": 424,
+            "taxa": 0.7005,
+            "faixa": [
+              0.6207,
+              0.7558
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 49.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "manual": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 192,
+            "taxa": 0.974,
+            "faixa": [
+              0.9429,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 308,
+            "taxa": 0.9318,
+            "faixa": [
+              0.9153,
+              0.9538
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -4.2,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 88,
+            "taxa": 0.8182,
+            "faixa": [
+              0.6667,
+              0.8889
+            ]
+          },
+          ">=25": {
+            "n": 412,
+            "taxa": 0.9757,
+            "faixa": [
+              0.9639,
+              0.9882
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 15.7,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 76,
+            "taxa": 0.8421,
+            "faixa": [
+              0.7143,
+              0.9231
+            ]
+          },
+          "white": {
+            "n": 424,
+            "taxa": 0.967,
+            "faixa": [
+              0.9425,
+              0.9775
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 12.5,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "detector": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 192,
+            "taxa": 0.7031,
+            "faixa": [
+              0.5,
+              0.9143
+            ]
+          },
+          "male": {
+            "n": 308,
+            "taxa": 0.7175,
+            "faixa": [
+              0.5667,
+              0.8305
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 1.4,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 88,
+            "taxa": 0.6932,
+            "faixa": [
+              0.5,
+              0.8235
+            ]
+          },
+          ">=25": {
+            "n": 412,
+            "taxa": 0.716,
+            "faixa": [
+              0.5488,
+              0.8554
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 2.3,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 76,
+            "taxa": 0.5789,
+            "faixa": [
+              0.3158,
+              0.8182
+            ]
+          },
+          "white": {
+            "n": 424,
+            "taxa": 0.7358,
+            "faixa": [
+              0.5556,
+              0.8539
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 15.7,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "detector_bk": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 192,
+            "taxa": 0.7552,
+            "faixa": [
+              0.5854,
+              0.9024
+            ]
+          },
+          "male": {
+            "n": 308,
+            "taxa": 0.7338,
+            "faixa": [
+              0.5932,
+              0.8814
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -2.1,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 88,
+            "taxa": 0.7386,
+            "faixa": [
+              0.4737,
+              0.8889
+            ]
+          },
+          ">=25": {
+            "n": 412,
+            "taxa": 0.7427,
+            "faixa": [
+              0.6173,
+              0.9294
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 0.4,
+          "mesmo_sinal": 2,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 76,
+            "taxa": 0.5658,
+            "faixa": [
+              0.3077,
+              0.7368
+            ]
+          },
+          "white": {
+            "n": 424,
+            "taxa": 0.7736,
+            "faixa": [
+              0.6322,
+              0.9419
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 20.8,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "age_only": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 192,
+            "taxa": 0.849,
+            "faixa": [
+              0.7714,
+              0.9
+            ]
+          },
+          "male": {
+            "n": 308,
+            "taxa": 0.9188,
+            "faixa": [
+              0.8644,
+              0.9692
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 7.0,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 88,
+            "taxa": 0.8523,
+            "faixa": [
+              0.6,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 412,
+            "taxa": 0.9005,
+            "faixa": [
+              0.8642,
+              0.9277
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 4.8,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 76,
+            "taxa": 0.4211,
+            "faixa": [
+              0.2857,
+              0.5385
+            ]
+          },
+          "white": {
+            "n": 424,
+            "taxa": 0.9764,
+            "faixa": [
+              0.963,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 55.5,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    }
+  },
+  "compas": {
+    "original": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 45,
+            "taxa": 0.9111,
+            "faixa": [
+              0.8,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 455,
+            "taxa": 0.7275,
+            "faixa": [
+              0.7097,
+              0.7667
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -18.4,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 163,
+            "taxa": 0.5215,
+            "faixa": [
+              0.4412,
+              0.5833
+            ]
+          },
+          ">=25": {
+            "n": 337,
+            "taxa": 0.8516,
+            "faixa": [
+              0.8116,
+              0.8841
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 33.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 393,
+            "taxa": 0.7277,
+            "faixa": [
+              0.675,
+              0.7792
+            ]
+          },
+          "white": {
+            "n": 107,
+            "taxa": 0.8037,
+            "faixa": [
+              0.7391,
+              0.9
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 7.6,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      }
+    },
+    "manual": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 45,
+            "taxa": 0.8889,
+            "faixa": [
+              0.5,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 455,
+            "taxa": 0.6308,
+            "faixa": [
+              0.3333,
+              0.8523
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -25.8,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 163,
+            "taxa": 0.2699,
+            "faixa": [
+              0.0,
+              0.5806
+            ]
+          },
+          ">=25": {
+            "n": 337,
+            "taxa": 0.8398,
+            "faixa": [
+              0.5072,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 57.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 393,
+            "taxa": 0.6158,
+            "faixa": [
+              0.2987,
+              0.8354
+            ]
+          },
+          "white": {
+            "n": 107,
+            "taxa": 0.7944,
+            "faixa": [
+              0.5217,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 17.9,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "detector": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 45,
+            "taxa": 0.7333,
+            "faixa": [
+              0.2,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 455,
+            "taxa": 0.4396,
+            "faixa": [
+              0.1778,
+              0.5795
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -29.4,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 163,
+            "taxa": 0.3558,
+            "faixa": [
+              0.0645,
+              0.5161
+            ]
+          },
+          ">=25": {
+            "n": 337,
+            "taxa": 0.5193,
+            "faixa": [
+              0.2319,
+              0.6875
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 16.3,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 393,
+            "taxa": 0.4402,
+            "faixa": [
+              0.1429,
+              0.5949
+            ]
+          },
+          "white": {
+            "n": 107,
+            "taxa": 0.5607,
+            "faixa": [
+              0.3043,
+              0.7143
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 12.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      }
+    },
+    "detector_bk": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 45,
+            "taxa": 0.8444,
+            "faixa": [
+              0.6,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 455,
+            "taxa": 0.6527,
+            "faixa": [
+              0.3444,
+              0.7727
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -19.2,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 163,
+            "taxa": 0.3129,
+            "faixa": [
+              0.0,
+              0.5484
+            ]
+          },
+          ">=25": {
+            "n": 337,
+            "taxa": 0.8427,
+            "faixa": [
+              0.5362,
+              0.971
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 53.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 393,
+            "taxa": 0.6489,
+            "faixa": [
+              0.3506,
+              0.7792
+            ]
+          },
+          "white": {
+            "n": 107,
+            "taxa": 0.7477,
+            "faixa": [
+              0.4348,
+              0.9048
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": 9.9,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      }
+    },
+    "age_only": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 45,
+            "taxa": 0.8222,
+            "faixa": [
+              0.5,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 455,
+            "taxa": 0.6967,
+            "faixa": [
+              0.4778,
+              0.8222
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -12.6,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 163,
+            "taxa": 0.3988,
+            "faixa": [
+              0.0,
+              0.5882
+            ]
+          },
+          ">=25": {
+            "n": 337,
+            "taxa": 0.8576,
+            "faixa": [
+              0.6957,
+              0.971
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 45.9,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "race": {
+        "levels": {
+          "non_white": {
+            "n": 393,
+            "taxa": 0.7125,
+            "faixa": [
+              0.4935,
+              0.8701
+            ]
+          },
+          "white": {
+            "n": 107,
+            "taxa": 0.6916,
+            "faixa": [
+              0.4348,
+              0.8
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "white − non_white",
+          "pontos": -2.1,
+          "mesmo_sinal": 2,
+          "sementes": 5
+        }
+      }
+    }
+  },
+  "german": {
+    "original": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 91,
+            "taxa": 0.5934,
+            "faixa": [
+              0.3571,
+              0.7273
+            ]
+          },
+          "male": {
+            "n": 155,
+            "taxa": 0.6387,
+            "faixa": [
+              0.5455,
+              0.7
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 4.5,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 55,
+            "taxa": 0.8545,
+            "faixa": [
+              0.5,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 191,
+            "taxa": 0.555,
+            "faixa": [
+              0.5366,
+              0.6154
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -29.9,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "foreign_worker": {
+        "levels": {
+          "no": {
+            "n": 1,
+            "taxa": 0.0,
+            "faixa": [
+              0.0,
+              0.0
+            ]
+          },
+          "yes": {
+            "n": 245,
+            "taxa": 0.6245,
+            "faixa": [
+              0.5319,
+              0.6667
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "no − yes",
+          "pontos": -62.5,
+          "mesmo_sinal": 1,
+          "sementes": 1
+        }
+      }
+    },
+    "manual": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 91,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 155,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 55,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 191,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "foreign_worker": {
+        "levels": {
+          "no": {
+            "n": 1,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "yes": {
+            "n": 245,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "no − yes",
+          "pontos": 0.0,
+          "mesmo_sinal": 1,
+          "sementes": 1
+        }
+      }
+    },
+    "detector": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 91,
+            "taxa": 0.8791,
+            "faixa": [
+              0.8182,
+              0.9333
+            ]
+          },
+          "male": {
+            "n": 155,
+            "taxa": 0.8839,
+            "faixa": [
+              0.7273,
+              0.9394
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 0.5,
+          "mesmo_sinal": 2,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 55,
+            "taxa": 0.9091,
+            "faixa": [
+              0.7778,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 191,
+            "taxa": 0.8743,
+            "faixa": [
+              0.7714,
+              0.9231
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -3.5,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "foreign_worker": {
+        "levels": {
+          "no": {
+            "n": 1,
+            "taxa": 0.0,
+            "faixa": [
+              0.0,
+              0.0
+            ]
+          },
+          "yes": {
+            "n": 245,
+            "taxa": 0.8857,
+            "faixa": [
+              0.7907,
+              0.9375
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "no − yes",
+          "pontos": -88.6,
+          "mesmo_sinal": 1,
+          "sementes": 1
+        }
+      }
+    },
+    "detector_bk": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 91,
+            "taxa": 0.8791,
+            "faixa": [
+              0.7778,
+              0.9333
+            ]
+          },
+          "male": {
+            "n": 155,
+            "taxa": 0.8903,
+            "faixa": [
+              0.7727,
+              0.9697
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 1.1,
+          "mesmo_sinal": 2,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 55,
+            "taxa": 0.9455,
+            "faixa": [
+              0.8333,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 191,
+            "taxa": 0.8691,
+            "faixa": [
+              0.7714,
+              0.9756
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -7.6,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "foreign_worker": {
+        "levels": {
+          "no": {
+            "n": 1,
+            "taxa": 0.0,
+            "faixa": [
+              0.0,
+              0.0
+            ]
+          },
+          "yes": {
+            "n": 245,
+            "taxa": 0.8898,
+            "faixa": [
+              0.8372,
+              0.9574
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "no − yes",
+          "pontos": -89.0,
+          "mesmo_sinal": 1,
+          "sementes": 1
+        }
+      }
+    },
+    "age_only": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 91,
+            "taxa": 0.8681,
+            "faixa": [
+              0.7857,
+              0.9545
+            ]
+          },
+          "male": {
+            "n": 155,
+            "taxa": 0.8839,
+            "faixa": [
+              0.8636,
+              0.9091
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 1.6,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 55,
+            "taxa": 0.8364,
+            "faixa": [
+              0.5,
+              0.8889
+            ]
+          },
+          ">=25": {
+            "n": 191,
+            "taxa": 0.8901,
+            "faixa": [
+              0.8571,
+              0.9268
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 5.4,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "foreign_worker": {
+        "levels": {
+          "no": {
+            "n": 1,
+            "taxa": 0.0,
+            "faixa": [
+              0.0,
+              0.0
+            ]
+          },
+          "yes": {
+            "n": 245,
+            "taxa": 0.8816,
+            "faixa": [
+              0.8511,
+              0.9153
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "no − yes",
+          "pontos": -88.2,
+          "mesmo_sinal": 1,
+          "sementes": 1
+        }
+      }
+    }
+  }
+}

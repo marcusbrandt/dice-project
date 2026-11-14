@@ -17,6 +17,29 @@ Categorias usadas em cada entrada:
 
 - **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
 
+## 2026-11-14: Análise por subgrupo nas 5 sementes
+
+**Adicionado**
+- `scripts/subgroups.py`: Taxa da métrica principal por subgrupo (sexo, idade, raça ou
+  trabalhador estrangeiro), clientes das 5 sementes somados, com faixa entre sementes e
+  diferença entre grupos (em quantas sementes tem o mesmo sinal). Saída em
+  `results/seeds/subgroups.json`. Tabelas no README e no relatório.
+
+**Resultados** (rodada principal, original; referência / outro grupo)
+- Adult: Homens 68,5 / mulheres 53,1; 25+ 72,6 / <25 15,9; brancos 70,0 / não brancos 21,1
+  (diferenças com o mesmo sinal nas 5 sementes).
+- COMPAS: Homens 72,8 / mulheres 91,1; 25+ 85,2 / <25 52,1; brancos 80,4 / não brancos
+  72,8 (raça: Mesmo sinal em só 3 de 5).
+- German: Homens 63,9 / mulheres 59,3 (3 de 5); 25+ 55,5 / <25 85,5 (4 de 5). Conferido o
+  mecanismo da idade: O DiCE diminui a idade em 56% dos contrafactuais dos clientes com 25
+  anos ou mais e em 22% dos mais jovens.
+- `age_only` no Adult fecha a diferença de idade (+4,8) mas não a de raça (+55,5): Não
+  brancos 42,1%, brancos 97,6%. O detector reduz idade (+2,3) e sexo (+1,4), não raça
+  (+15,7). Manual reduz as três.
+- Trabalhador estrangeiro (German) sem análise: 1 cliente negado não estrangeiro em 246.
+- COMPAS: As condições com restrição dependem do teto de chamadas, que não foi separado por
+  subgrupo.
+
 ## 2026-11-14: Critério para atributos de histórico na lista do grupo (D42)
 
 **Decisões**

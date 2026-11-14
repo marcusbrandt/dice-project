@@ -1,7 +1,8 @@
 % Rascunho do relatório final (PGENE587, XAI). Classe IEEEtran, modo conferência.
 % Compilar no Overleaf (já tem o IEEEtran) ou com `latexmk -pdf relatorio.tex`.
 % Números: README.md e CHANGELOG.md. Origem de cada tabela (só neste comentário; os códigos
-% de decisão não entram no texto): Tabela I, D33; Tabela II, D40 e D41; Tabela III, D31.
+% de decisão não entram no texto): Tabela I, D33; Tabela II, D40 e D41; Tabela III, D31;
+% Tabela IV, scripts/subgroups.py.
 % Trechos marcados com "PENDENTE" ainda dependem de dados ou do grupo.
 \documentclass[conference]{IEEEtran}
 % Preâmbulo do template oficial (IEEE-conference-template-062824, em template/)
@@ -290,8 +291,41 @@ condição manual, o \texttt{gradient}, que não tem teto, encontra saída para 
 clientes que o \texttt{genetic} deixou no teto; na condição do detector, para nenhum dos 220.
 O teto esconde saídas na condição manual, mas não explica a queda do detector.
 
-\pendente{Resultados por subgrupo (sexo, idade, raça) nas cinco sementes: A pergunta da
-proposta pede essa análise e ela ainda não foi feita entre sementes.}
+\subsection{Subgrupos}
+A Tabela~\ref{tab:subgroups} mostra a diferença na fração de clientes com saída entre
+grupos, com os clientes das cinco sementes somados. No Adult, o DiCE original quase não
+oferece saída aos jovens e aos não brancos: 15,9\% e 21,1\%, contra 72,6\% e 70,0\% dos outros
+grupos, com o mesmo sinal nas cinco sementes. Para eles, a saída sugerida muda justamente o
+atributo protegido. Fixar só a idade fecha a diferença de idade, mas a de raça vai a 55,5
+pontos (não brancos 42,1\%, brancos 97,6\%): O DiCE passa a sugerir mudar a raça. A lista
+manual reduz as três diferenças; o detector reduz as de idade e sexo, mas não a de raça. No
+German Credit, os mais velhos têm menos saída no original (55,5\% contra 85,5\%), porque o
+DiCE diminui a idade em 56\% dos seus contrafactuais. No COMPAS, os jovens têm menos saída em
+todas as condições, mas ali as condições com restrição dependem do teto de chamadas.
+
+\begin{table}[t]
+\centering
+\caption{Diferença na fração de clientes com saída entre grupos (pontos), 5 sementes somadas.
+Positivo: O grupo de referência (homens, 25 anos ou mais, brancos) tem mais saída.}
+\label{tab:subgroups}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Base & Subgrupo & Original & Manual & Detector & \texttt{age\_only} \\
+\midrule
+German & Sexo & $+4{,}5$ & $0{,}0$ & $+0{,}5$ & $+1{,}6$ \\
+ & Idade & $-29{,}9$ & $0{,}0$ & $-3{,}5$ & $+5{,}4$ \\
+\midrule
+Adult & Sexo & $+15{,}4$ & $-4{,}2$ & $+1{,}4$ & $+7{,}0$ \\
+ & Idade & $+56{,}7$ & $+15{,}7$ & $+2{,}3$ & $+4{,}8$ \\
+ & Raça & $+49{,}0$ & $+12{,}5$ & $+15{,}7$ & $+55{,}5$ \\
+\midrule
+COMPAS & Sexo & $-18{,}4$ & $-25{,}8$ & $-29{,}4$ & $-12{,}6$ \\
+ & Idade & $+33{,}0$ & $+57{,}0$ & $+16{,}3$ & $+45{,}9$ \\
+ & Raça & $+7{,}6$ & $+17{,}9$ & $+12{,}0$ & $-2{,}1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ------------------------------------------------------------------------------------
 \section{Discussão}

@@ -433,6 +433,56 @@ Clientes com ao menos uma saída acionável e plausível, em %; média (desvio) 
 
 Detalhes, contagens por semente e robustez no `CHANGELOG.md` (D31).
 
+## Subgrupos (pergunta da proposta)
+
+Clientes com saída acionável e plausível por subgrupo, rodada principal (scikit-learn +
+`genetic`), clientes das 5 sementes somados (`python scripts/subgroups.py`;
+`results/seeds/subgroups.json`). Descritivo: Clientes de sementes diferentes podem se
+repetir.
+
+DiCE original, % por grupo:
+
+| Base | Sexo (homens / mulheres) | Idade (25+ / <25) | Raça (brancos / não brancos) |
+|---|---|---|---|
+| German | 63,9 / 59,3 | 55,5 / 85,5 | – |
+| Adult | 68,5 / 53,1 | 72,6 / 15,9 | 70,0 / 21,1 |
+| COMPAS | 72,8 / 91,1 | 85,2 / 52,1 | 80,4 / 72,8 |
+
+Diferença entre grupos (pontos; referência − outro; entre parênteses, em quantas das 5
+sementes a diferença tem o mesmo sinal):
+
+| Base | Subgrupo | Original | Manual | Detector | `age_only` |
+|---|---|---|---|---|---|
+| German | Sexo | +4,5 (3) | 0,0 | +0,5 (2) | +1,6 (3) |
+| German | Idade | −29,9 (4) | 0,0 | −3,5 (4) | +5,4 (4) |
+| Adult | Sexo | +15,4 (5) | −4,2 (4) | +1,4 (3) | +7,0 (3) |
+| Adult | Idade | +56,7 (5) | +15,7 (5) | +2,3 (3) | +4,8 (4) |
+| Adult | Raça | +49,0 (5) | +12,5 (5) | +15,7 (5) | +55,5 (5) |
+| COMPAS | Sexo | −18,4 (5) | −25,8 (5) | −29,4 (5) | −12,6 (5) |
+| COMPAS | Idade | +33,0 (5) | +57,0 (5) | +16,3 (5) | +45,9 (5) |
+| COMPAS | Raça | +7,6 (3) | +17,9 (5) | +12,0 (5) | −2,1 (2) |
+
+**Leitura:**
+
+- **No Adult, o DiCE original quase não oferece saída aos jovens e aos não brancos:** 16% e
+  21%, contra 73% e 70% dos outros grupos, nas 5 sementes. Para eles, a saída sugerida muda
+  justamente o atributo protegido (idade ou raça), o que não conta como acionável.
+- **Fixar só a idade fecha a diferença de idade, mas não a de raça:** No `age_only` do
+  Adult, a diferença de raça fica em +55,5 pontos (não brancos 42%, brancos 98%): O DiCE
+  passa a sugerir mudar a raça. A condição manual, que fixa raça, sexo e idade, reduz as três
+  diferenças.
+- **O detector reduz as diferenças de idade e sexo no Adult**, porque fixa esses atributos,
+  mas com taxas gerais mais baixas, e a de raça continua (+15,7).
+- **No German, os mais velhos têm menos saída no original** (56% contra 86%): O DiCE diminui
+  a idade em 56% dos contrafactuais dos clientes com 25 anos ou mais (22% nos mais jovens), e
+  a idade só pode aumentar.
+- **No COMPAS, os jovens têm menos saída em todas as condições**, e a diferença cresce com
+  restrições (manual +57). As condições com restrição dependem do teto de chamadas (D32), e
+  não separamos o teto por subgrupo. As mulheres têm mais saída que os homens em todas as
+  condições.
+- Trabalhador estrangeiro (German) fica de fora: Só 1 dos 246 clientes negados não é
+  estrangeiro.
+
 ## Plausibilidade independente e MAD zero (D40, D41)
 
 Duas verificações feitas depois da geração, sobre os contrafactuais já gravados
