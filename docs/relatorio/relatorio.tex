@@ -1,7 +1,8 @@
 % Rascunho do relatório final (PGENE587, XAI). Classe IEEEtran, modo conferência.
 % Compilar no Overleaf (já tem o IEEEtran) ou com `latexmk -pdf relatorio.tex`.
-% Números: README.md e CHANGELOG.md (D33, D31, D40, D41). Cada tabela cita a decisão de
-% onde vem. Trechos marcados com "PENDENTE" dependem do grupo (D39).
+% Números: README.md e CHANGELOG.md. Origem de cada tabela (só neste comentário; os códigos
+% de decisão não entram no texto): Tabela I, D33; Tabela II, D40 e D41; Tabela III, D31.
+% Trechos marcados com "PENDENTE" ainda dependem de dados ou do grupo.
 \documentclass[conference]{IEEEtran}
 % Preâmbulo do template oficial (IEEE-conference-template-062824, em template/)
 \usepackage{cite}
@@ -24,16 +25,19 @@ um resultado negativo}
 
 % Formato de autores do template: Um bloco por autor, separados por \and.
 \author{\IEEEauthorblockN{Marcus Brandt}
-\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
-\pendente{instituição, cidade, e-mail}}
+\IEEEauthorblockA{\textit{Universidade Federal do Amazonas (UFAM)} \\
+Manaus, Amazonas, Brasil \\
+marcus.brandt@ufam.edu.br}
 \and
 \IEEEauthorblockN{Ricardo Gorayeb}
-\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
-\pendente{instituição, cidade, e-mail}}
+\IEEEauthorblockA{\textit{Universidade Federal do Amazonas (UFAM)} \\
+Manaus, Amazonas, Brasil \\
+ricardo.gorayeb@ufam.edu.br}
 \and
 \IEEEauthorblockN{André Feitosa}
-\IEEEauthorblockA{\textit{PGENE587 --- Inteligência Artificial Explicável} \\
-\pendente{instituição, cidade, e-mail}}
+\IEEEauthorblockA{\textit{Universidade Federal do Amazonas (UFAM)} \\
+Manaus, Amazonas, Brasil \\
+andre.feitosa@ufam.edu.br}
 }
 
 \maketitle
@@ -50,7 +54,6 @@ Onde parecia ajudar, os contrafactuais pediam mudanças implausíveis, como ganh
 de dezenas de milhares de dólares ou aumento do histórico juvenil. Mostramos que o detector
 mede acoplamento entre atributos e custo de mudança, não imutabilidade, e que esta não é
 identificável em dados transversais.
-\pendente{Resumo segue o enquadramento A + B da D39; ajustar se o grupo decidir outro.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -82,7 +85,6 @@ Contribuições:
   \item Um resultado negativo documentado: O detector não supera o controle trivial, e os
   ganhos aparentes vêm de artefatos de busca e de lacunas das listas de referência.
 \end{itemize}
-\pendente{Introdução escrita para o enquadramento A + B (D39).}
 
 % ------------------------------------------------------------------------------------
 \section{Trabalhos relacionados}
@@ -100,7 +102,7 @@ trajetórias frequentes.
 \textbf{Causalidade sem imutabilidade.} O FCx~\cite{fcx2026} roda o algoritmo PC antes do
 treino, mas define os imutáveis à mão; é o trabalho mais próximo do nosso em método.
 
-\textbf{O problema, com restrições dadas.} Kothari et al.\ \pendente{incluir referência, ICLR 2024} e Cheon et al.~\cite{cheon2025}
+\textbf{O problema, com restrições dadas.} Kothari et al.~\cite{kothari2024} e Cheon et al.~\cite{cheon2025}
 mostram que métodos de explicação destacam ou mudam atributos imutáveis; Nguyen et
 al.~\cite{frpd2023} apontam que as restrições ainda exigem especialista. O
 DiCE-Extended~\cite{diceext2025} acrescenta robustez à perda do DiCE com imutáveis dados à mão.
@@ -194,7 +196,7 @@ de 5 sementes) e perde em todas as sementes do Adult ($-18{,}0$) e do COMPAS ($-
 \begin{table}[t]
 \centering
 \caption{Clientes com saída acionável e plausível (\%), média (desvio) de 5 sementes,
-\texttt{genetic} (D33).}
+\texttt{genetic}.}
 \label{tab:seeds}
 \begin{tabular}{lccc}
 \toprule
@@ -210,10 +212,11 @@ Detector + fundo & 88,6 (5,0) & 74,2 (10,9) & 67,0 (17,4) \\
 \end{table}
 
 \subsection{De onde vêm os ganhos aparentes}
-A Tabela~\ref{tab:posthoc} repete a métrica principal com a medida independente de
-plausibilidade e sem os contrafactuais que mudam atributos de MAD zero (atributos quase sempre
-zero, como \texttt{capital\_gain}, em que o DiCE usa peso 1 em vez de $1/\mathrm{MAD}$ e saltos
-grandes saem baratos). Nas condições sem o detector, as três versões concordam. O detector
+A Tabela~\ref{tab:posthoc} recalcula a métrica principal de duas outras formas: Com a
+medida de plausibilidade que não depende do filtro (vizinho mais próximo) e descartando os
+contrafactuais que mudam atributos de MAD zero. Esses atributos são quase sempre zero, como
+\texttt{capital\_gain}; neles o DiCE usa peso 1 em vez de $1/\mathrm{MAD}$, e saltos grandes
+saem baratos na busca. No original e no \texttt{age\_only}, os três critérios concordam. O detector
 depende de saídas implausíveis:
 \begin{itemize}
   \item \textbf{Adult:} 58\% dos seus contrafactuais pedem ganho de capital (mediana de
@@ -230,20 +233,30 @@ depende de saídas implausíveis:
 
 \begin{table}[t]
 \centering
-\caption{Clientes com saída (\%), média de 5 sementes: Métrica principal / plausibilidade
-independente / sem atributos de MAD zero (D40, D41).}
+\caption{Clientes com saída (\%), média de 5 sementes, sob três critérios de plausibilidade.}
 \label{tab:posthoc}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
+\begin{tabular}{llccc}
 \toprule
-Condição & German & Adult & COMPAS \\
+Base & Condição & Principal & Vizinho & Sem MAD \\
+ & & & mais próximo & zero \\
 \midrule
-Original & 62 / 61 / 59 & 63 / 63 / 61 & 74 / 74 / 55 \\
-Manual & 100 / 98 / 99 & 95 / 94 / 90 & 65 / 63 / 59 \\
-Detector & 88 / 86 / 84 & 71 / 60 / 27 & 47 / 3 / 0 \\
-\texttt{age\_only} & 88 / 85 / 84 & 89 / 89 / 85 & 71 / 67 / 56 \\
+German & Original & 62,2 & 61,1 & 59,2 \\
+ & Detector & 88,0 & 86,4 & 83,6 \\
+ & \texttt{age\_only} & 87,6 & 85,1 & 83,9 \\
+\midrule
+Adult & Original & 62,6 & 62,6 & 61,2 \\
+ & Detector & 71,2 & 59,6 & 26,6 \\
+ & \texttt{age\_only} & 89,2 & 89,0 & 84,8 \\
+\midrule
+COMPAS & Original & 74,4 & 74,4 & 54,8 \\
+ & Detector & 46,6 & 3,4 & 0,0 \\
+ & \texttt{age\_only} & 70,8 & 67,4 & 56,0 \\
 \bottomrule
 \end{tabular}
+\\[2pt]
+\parbox{\columnwidth}{\footnotesize Principal: Regra de pares raros (a mesma do filtro).
+Vizinho mais próximo: Contrafactual não mais distante do treino que 95\% das pessoas reais.
+Sem MAD zero: Só contrafactuais que não mudam atributos quase sempre zero.}
 \end{table}
 
 \subsection{Método de busca}
@@ -257,7 +270,7 @@ Adult e no German Credit, então a diferença vem do método de busca.
 
 \begin{table}[t]
 \centering
-\caption{Detector $-$ \texttt{age\_only} (pontos), média de 5 sementes, rede PyTorch (D31).}
+\caption{Detector $-$ \texttt{age\_only} (pontos), média de 5 sementes, rede PyTorch.}
 \label{tab:gradient}
 \begin{tabular}{lcc}
 \toprule
@@ -296,7 +309,7 @@ do ganho possível.
 
 \textbf{As listas de referência.} Elas divergem entre si e não tratam histórico (contagens
 juvenis do COMPAS). Uma lista do grupo, com medida de concordância, está em preparação.
-\pendente{Incluir a lista do grupo (D15) quando estiver pronta.}
+\pendente{Incluir a lista do grupo quando estiver pronta.}
 
 % ------------------------------------------------------------------------------------
 \section{Limitações}
@@ -319,7 +332,7 @@ vence, e os ganhos aparentes vêm de contrafactuais implausíveis. Como trabalho
 propomos (i) uma fonte semântica, como um modelo de linguagem que julgue a mutabilidade pelo
 nome e descrição do atributo, e (ii) dados longitudinais, na base de crédito de Taiwan, que
 tem seis meses de histórico por cliente.
-\pendente{Conclusão segue a D39; resultado da Taiwan entra aqui se rodar antes da entrega.}
+\pendente{Resultado da Taiwan entra aqui se rodar antes da entrega.}
 
 % ------------------------------------------------------------------------------------
 \begin{thebibliography}{99}
@@ -338,6 +351,9 @@ generation by preserving human defined constraints,'' arXiv:2210.05993, 2022.
 \bibitem{cheon2025} H.~Cheon, A.~Wernerfelt, S.~A. Friedler e B.~Ustun, ``Feature responsiveness scores: Model-agnostic explanations for recourse,'' em \emph{Proc. ICLR}, 2025. arXiv:2410.22598.
 \bibitem{frpd2023} D.~Nguyen, N.~Bui e V.~A. Nguyen, ``Feasible recourse plan via diverse interpolation,'' arXiv:2302.11213, 2023.
 \bibitem{diceext2025} V.~Bakir, P.~Goktas e S.~Akyuz, ``DiCE-Extended: A robust approach to counterfactual explanations in machine learning,'' arXiv:2504.19027, 2025.
+\bibitem{kothari2024} A.~Kothari, B.~Kulynych, T.-W. Weng e B.~Ustun, ``Prediction without
+preclusion: Recourse verification with reachable sets,'' em \emph{Proc. ICLR}, 2024.
+arXiv:2308.12820.
 \bibitem{carla2021} M.~Pawelczyk \emph{et al.}, ``CARLA: A Python library to benchmark
 algorithmic recourse and counterfactual explanation algorithms,'' arXiv:2108.00783, 2021.
 \bibitem{ceocl2022} D.~Maragno, T.~E. Röber e I.~Birbil, ``Counterfactual explanations using

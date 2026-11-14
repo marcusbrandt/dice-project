@@ -20,6 +20,18 @@ Categorias usadas em cada entrada:
 
 ## 2026-11-14: Rascunho do relatório (IEEE)
 
+**Revisão do Marcus (14/11/2026)**
+- D39 fechada: Resumo, introdução e conclusão seguem o enquadramento A + B sem marca de
+  pendente.
+- Os códigos de decisão (D31, D33, D40, D41...) não entram no texto do relatório; ficam só
+  no comentário do início do `.tex`, para rastrear a origem de cada tabela.
+- Tabela II refeita: Uma coluna por critério (principal, vizinho mais próximo, sem MAD zero)
+  e uma linha por base e condição, com legenda explicando cada critério. Ficaram só original,
+  detector e `age_only`.
+- Autores: UFAM, Manaus, Amazonas; e-mails no padrão `nome.sobrenome@ufam.edu.br`.
+- Referência de Kothari et al. (ICLR 2024) identificada pelo título na API do arXiv
+  (arXiv:2308.12820); conferir se é o trabalho citado na proposta.
+
 **Adicionado**
 - `docs/relatorio/relatorio.tex`: Rascunho em português com a classe `IEEEtran` (modo
   conferência; template indicado pelo grupo). Segue o enquadramento A + B da D39; trechos
@@ -33,7 +45,8 @@ Categorias usadas em cada entrada:
 ## 2026-11-12: Enquadramento do relatório e métricas pós-geração (D39 a D41)
 
 **Decisões** (registradas antes de calcular qualquer número novo)
-- **D39 (proposta do Marcus; o grupo ainda não respondeu). Enquadramento do relatório:**
+- **D39 (fechada em 14/11/2026 pelo Marcus, que entende que o grupo concorda). Enquadramento do
+  relatório:**
   - Espinha (A + B): Manter a pergunta original e reportar o resultado negativo (o detector
     não supera o controle `age_only` de forma confiável), e mostrar o que o detector mede de
     fato: Atributos acoplados entre si e caros de mudar, não imutabilidade.
