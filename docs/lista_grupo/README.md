@@ -15,7 +15,8 @@ entrada do painel em `src/diceproj/reference.py`.
    - `so_aumenta`: Pode mudar, mas só para cima (ex.: idade, escolaridade concluída).
    - `mutavel`: A pessoa consegue mudar nos dois sentidos, mesmo que com custo.
 3. Use `comentario` para dúvidas ou justificativas curtas. Elas entram no relatório.
-4. Não olhe a marcação dos colegas nem as listas de `reference.py` antes de terminar.
+4. Não olhe a marcação dos colegas, as listas de `reference.py` nem o
+   `docs/protocolo_taiwan.md` (que cita uma lista publicada) antes de terminar.
 
 ## Perguntas para guiar
 

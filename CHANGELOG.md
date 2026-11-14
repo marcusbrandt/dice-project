@@ -17,6 +17,24 @@ Categorias usadas em cada entrada:
 
 - **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
 
+## 2026-11-14: Protocolo da Taiwan (proposta, D43)
+
+**Decisões**
+- **D43 (proposta; aguarda o grupo). Protocolo da rodada na Taiwan:** Em
+  `docs/protocolo_taiwan.md`, escrito antes de carregar a base no projeto. Pontos principais:
+  - Mesmo protocolo das outras bases, mais um **detector temporal** (fração da variância
+    dentro da pessoa nos 6 meses; mudável se ≥ 0,10; atributos sem repetição ficam fixos) e
+    uma variante sem essa última regra.
+  - Referência principal: A lista do grupo (cega na Taiwan). A de Ustun et al. (2019) é a
+    secundária e trata o histórico de atraso como imutável, ao contrário do critério de
+    histórico do grupo (D42). A divergência entra no relatório.
+  - Seis previsões registradas antes de rodar (P1 a P6), a marcar no relatório como
+    confirmadas ou não.
+  - Ressalva: Fixar "o que a base não repete" usa conhecimento de quem montou a base, não
+    imutabilidade descoberta.
+- As instruções da lista do grupo passam a pedir que ninguém leia o protocolo da Taiwan
+  antes de preencher (ele cita a lista de Ustun).
+
 ## 2026-11-14: Análise por subgrupo nas 5 sementes
 
 **Adicionado**
