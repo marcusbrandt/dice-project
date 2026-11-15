@@ -30,3 +30,4 @@ docs/relatorio/template/bst/
 # Listas do grupo: Só entram no git depois que os três preencherem (independência, D15)
 docs/lista_grupo/*.csv
 !docs/lista_grupo/modelo.csv
+docs/lista_grupo/.~lock.modelo.csv#
