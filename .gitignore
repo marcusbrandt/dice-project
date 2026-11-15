@@ -31,3 +31,4 @@ docs/relatorio/template/bst/
 docs/lista_grupo/*.csv
 !docs/lista_grupo/modelo.csv
 docs/lista_grupo/.~lock.modelo.csv#
+docs/lista_grupo/.~lock.rgc.csv#
