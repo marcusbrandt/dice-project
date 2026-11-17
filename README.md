@@ -558,7 +558,8 @@ scripts/run_seeds.sh adult`; `results/seeds-freeze/`):
   detector vinha disso (D41).
 - **A lista de referência não cobre histórico:** As contagens juvenis do COMPAS não estão
   em nenhuma lista publicada, e aumentá-las contava como acionável. A lista do grupo
-  (D15) deve tratar histórico explicitamente.
+  (D15, D44; `group` em `reference.py`) trata histórico explicitamente, mas os membros
+  divergiram justamente aí (kappa de Fleiss 0,16 no COMPAS).
 
 ## Próximos passos
 

@@ -85,8 +85,24 @@ def test_published_consensus_lists_are_the_registered_ones():
         ["age", "c_charge_degree", "race", "sex"], [])
 
 
+def test_group_lists_match_the_member_csvs():
+    # A lista `group` de reference.py é cópia da maioria dos CSVs (D44).
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    from group_agreement import majority_lists
+
+    template = pd.read_csv(root / "docs" / "lista_grupo" / "modelo.csv")
+    for base, group in majority_lists(root / "docs" / "lista_grupo").items():
+        assert REFERENCES[base]["group"] == group, base
+        allowed = set(template.loc[template["base"] == base, "atributo"])
+        for ref in REFERENCES[base].values():
+            assert set(ref["immutable"]) | set(ref.get("increase_only", [])) <= allowed
+
+
 def test_reference_attributes_exist_in_the_datasets():
     for name, refs in REFERENCES.items():
+        if name not in DATASETS:  # Taiwan: Base ainda não carregada; ver o teste abaixo
+            continue
         for ref in refs.values():
             marked = set(ref["immutable"]) | set(ref.get("increase_only", []))
             assert marked <= set(DATASETS[name].features), (name, ref["name"])

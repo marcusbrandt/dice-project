@@ -48,6 +48,11 @@ que cada um classifique os atributos reais sozinho.
 - **Taiwan:** Ninguém rodou o detector nela. É a única base em que a lista do grupo é
   independente da saída do detector; por isso vale preencher antes de qualquer rodada.
 
+## Situação (17/11/2026)
+
+As três listas estão preenchidas (`af.csv`, `mb.csv`, `rgc.csv`). A maioria está em
+`reference.py` como `group` (D44).
+
 ## Depois de preencher
 
 ```

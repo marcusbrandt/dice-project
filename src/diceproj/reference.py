@@ -12,6 +12,11 @@ no PDF (versão do arXiv e página no comentário), mais a lista `consensus`, co
 atributos marcados por pelo menos metade das listas publicadas (ver `consensus`).
 `provisional` foi escrita pelo grupo e fica só como registro.
 
+Lista do grupo (`group`, D44): Maioria das marcações independentes dos três membros
+(`docs/lista_grupo/`). No German, Adult e COMPAS ela não é cega (o grupo já tinha visto o
+detector) e entra só como mais uma lista do painel. Na Taiwan ela é a referência
+principal, e `group_window` é a sensibilidade "janela móvel".
+
 As listas `provisional` foram montadas a partir do que é comum na literatura
 (atributos demográficos fixos, idade só aumenta). A lista `c_dice` foi conferida
 no PDF (ver abaixo) e NÃO tem atributos imutáveis, só "só aumenta" (D14 no
@@ -173,6 +178,43 @@ def consensus(lists: list[dict], min_frac: float = 0.5) -> dict:
     return out
 
 
+# ------------------------------------------------------------ Lista do grupo
+
+# Maioria (2 de 3) das listas em `docs/lista_grupo/` (af, mb, rgc), preenchidas de forma
+# independente até 17/11/2026 com o critério de histórico da D42. Copiadas da saída de
+# `scripts/group_agreement.py`; `tests/test_core.py` confere que continuam iguais aos CSVs.
+# Kappa de Fleiss: German 0,57; Adult 0,82; COMPAS 0,16; Taiwan 0,51.
+GROUP = {
+    "german": {"name": "group",
+               "immutable": ["checking_status", "foreign_worker"],
+               "increase_only": ["age", "residence_since"]},
+    "adult": {"name": "group",
+              "immutable": ["native_country", "race", "relationship", "sex"],
+              "increase_only": ["age", "education"]},
+    "compas": {"name": "group",
+               "immutable": ["c_charge_degree", "juv_fel_count", "juv_misd_count",
+                             "juv_other_count", "race", "sex"],
+               "increase_only": ["age", "priors_count"]},
+    "taiwan": {"name": "group",
+               "immutable": ["BILL_AMT1", "BILL_AMT2", "BILL_AMT3", "BILL_AMT4", "BILL_AMT5",
+                             "BILL_AMT6", "PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5",
+                             "PAY_6", "PAY_AMT1", "PAY_AMT2", "PAY_AMT3", "PAY_AMT4",
+                             "PAY_AMT5", "PAY_AMT6", "SEX"],
+               "increase_only": ["AGE", "EDUCATION"]},
+}
+
+# Sensibilidade "janela móvel" na Taiwan (D44): Igual à lista do grupo, mas os 18
+# atributos mensais ficam livres (o cliente pode pagar em dia daqui para frente). Os
+# membros divergiram sobre essas colunas: O nome de mês fixo ("setembro/2005") levou a
+# lê-las como passado encerrado.
+TAIWAN_MONTHLY = [f"{p}{i}" for p in ("BILL_AMT", "PAY_AMT") for i in range(1, 7)] + [
+    "PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"]
+TAIWAN_GROUP_WINDOW = {
+    "name": "group_window",
+    "immutable": [f for f in GROUP["taiwan"]["immutable"] if f not in TAIWAN_MONTHLY],
+    "increase_only": GROUP["taiwan"]["increase_only"],
+}
+
 PROVISIONAL = {"german": GERMAN_PROVISIONAL, "adult": ADULT_PROVISIONAL}
 
 # Listas por base: REFERENCES[base][nome]. `consensus` é a principal (D15).
@@ -181,3 +223,8 @@ REFERENCES = {
            **({"provisional": PROVISIONAL[name]} if name in PROVISIONAL else {})}
     for name, lists in PUBLISHED.items()
 }
+for _name, _ref in GROUP.items():
+    REFERENCES.setdefault(_name, {})["group"] = _ref
+# Taiwan (D44): A lista de Ustun et al. (2019) entra depois de conferido o mapeamento para
+# as colunas brutas (protocolo, seção 3); por isso ainda não há `consensus`.
+REFERENCES["taiwan"]["group_window"] = TAIWAN_GROUP_WINDOW

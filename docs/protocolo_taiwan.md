@@ -1,9 +1,11 @@
-# Protocolo da rodada na base Taiwan (proposta, D43)
+# Protocolo da rodada na base Taiwan (D43, D44)
 
-Proposta registrada em 14/11/2026, **antes** de carregar a base no projeto, treinar qualquer
-modelo ou rodar o detector nela. Precisa da aprovação do grupo. Depois de aprovada, nada
-aqui muda por causa dos resultados; um desvio entra no `CHANGELOG.md` como decisão nova,
-com o motivo.
+Proposta registrada em 14/11/2026 (D43), **antes** de carregar a base no projeto, treinar
+qualquer modelo ou rodar o detector nela. Ajustada e aprovada pelo grupo em 17/11/2026
+(D44), depois das listas do grupo e ainda sem nenhuma rodada: As seções 3 e 4 passam a usar
+a lista do grupo real, e as previsões P7 e P8 foram acrescentadas; P1 a P6 ficam como
+estavam. Daqui em diante nada aqui muda por causa dos resultados; um desvio entra no
+`CHANGELOG.md` como decisão nova, com o motivo.
 
 ## 1. Base
 
@@ -38,16 +40,25 @@ com o motivo.
 
 ## 3. Listas de referência
 
-As duas fontes divergem justamente nos atributos de pagamento, e isso deve ser
-reportado:
+Listas em `src/diceproj/reference.py` (`REFERENCES["taiwan"]`):
 
-| Lista | Imutáveis | Só aumenta | Atributos de pagamento |
+| Lista | Imutáveis | Só aumenta | Livres |
 |---|---|---|---|
-| Ustun, Spangher e Liu (2019), conferida no PDF | estado civil, idade, histórico de atraso | escolaridade | Imutáveis |
-| Lista do grupo (cega, critério de histórico combinado) | a definir pela maioria | a definir | Mutáveis com espera ("janela móvel") |
+| `group` (principal): Maioria do grupo, cega | `SEX`, `PAY_*`, `BILL_AMT*`, `PAY_AMT*` | `AGE`, `EDUCATION` | `LIMIT_BAL`, `MARRIAGE` |
+| `group_window` (sensibilidade "janela móvel") | `SEX` | `AGE`, `EDUCATION` | `LIMIT_BAL`, `MARRIAGE` e os 18 mensais |
+| Ustun, Spangher e Liu (2019), secundária | estado civil, idade, histórico de atraso | escolaridade | (conferir o mapeamento) |
 
 - **Referência principal: A lista do grupo.** É a única cega (ninguém viu o detector na
-  Taiwan) e segue um critério explícito para histórico. A lista de Ustun é a secundária.
+  Taiwan). Kappa de Fleiss 0,51; os membros divergiram em `EDUCATION` e nos `PAY_*`.
+- **Por que há a sensibilidade:** A proposta (D43) supunha que o grupo trataria os
+  atributos mensais como "janela móvel" (mudáveis, porque o cliente pode pagar em dia daqui
+  para frente). A maioria os marcou como imutáveis: As colunas têm nome de mês fixo
+  ("setembro/2005") e foram lidas como passado encerrado. O critério de histórico (D42) não
+  previa esse caso. A lista principal não foi trocada, porque saiu do procedimento cego; a
+  leitura "janela móvel" entra como `group_window`.
+- **Consequência a reportar:** Com a lista principal, uma saída só é acionável se mudar
+  `LIMIT_BAL` (decidido pelo banco, não pelo cliente), `MARRIAGE` (o caso ético citado no
+  formulário) ou `AGE`/`EDUCATION` para cima.
 - Mapeamento da lista de Ustun para as colunas brutas: "Histórico de atraso" = `PAY_0` a
   `PAY_6`. A versão processada deles usa atributos derivados e não tem o sexo; o mapeamento
   deve ser conferido no PDF antes de rodar.
@@ -56,10 +67,14 @@ reportado:
 
 ## 4. Condições
 
-1. **Original**, **manual** (lista principal), **`age_only`**: Como nas outras bases.
-2. **Detector congelado** e **detector + fundo**: Sem nenhuma mudança. Raízes do fundo,
+1. **Original**, **manual** (lista principal, `--reference group`), **`age_only`**: Como
+   nas outras bases.
+2. **Manual com a "janela móvel"** (nova, D44): A condição manual com `--reference
+   group_window`, na mesma rodada e com os mesmos clientes. Todas as condições também são
+   avaliadas com as duas listas.
+3. **Detector congelado** e **detector + fundo**: Sem nenhuma mudança. Raízes do fundo,
    fixadas agora: `SEX`, `AGE`.
-3. **Detector temporal (novo):** Usa a variação dentro da mesma pessoa ao longo dos 6
+4. **Detector temporal (novo):** Usa a variação dentro da mesma pessoa ao longo dos 6
    meses. Para cada grupo de atributos com repetição mensal (`PAY_*`, `BILL_AMT*`,
    `PAY_AMT*`), calcula a fração da variância que é dentro da pessoa (variância entre os
    meses da mesma pessoa, sobre a variância total). Regras, fixadas agora:
@@ -70,7 +85,7 @@ reportado:
    - *Ressalva a reportar:* Quais colunas a base repete foi escolha de quem montou a base.
      Fixar "o que não tem repetição" usa esse conhecimento embutido; não é imutabilidade
      descoberta nos dados.
-4. **Detector temporal sem a regra de fundo (variante):** Igual ao anterior, mas os
+5. **Detector temporal sem a regra de fundo (variante):** Igual ao anterior, mas os
    atributos sem repetição ficam livres. Mostra o que o sinal temporal sozinho consegue.
 
 O detector temporal só pode ser testado antes em dados sintéticos (Adult, German e COMPAS
@@ -87,12 +102,22 @@ não têm repetição): Um teste unitário confere o cálculo antes de rodar na 
 | P5 | O detector temporal com a regra de fundo fica perto da condição manual | Fixa os demográficos pela estrutura da base, não por descoberta |
 | P6 | A variante sem a regra de fundo fica perto do original | O sinal temporal só libera o que o original já muda |
 
+P1 a P6 foram escritas em 14/11/2026, antes das listas do grupo. P3 e P4 supunham que a lista
+do grupo deixaria os pagamentos livres; ficam como estão. P7 e P8 foram acrescentadas em
+17/11/2026, depois das listas e antes de qualquer rodada:
+
+| | Previsão | Por quê |
+|---|---|---|
+| P7 | Com a lista principal, o original tem saída acionável e plausível para menos de 20% dos clientes, e a maioria das saídas que sobram muda `LIMIT_BAL` ou `MARRIAGE` | Os atributos mensais, principal alavanca do modelo, ficam fixos |
+| P8 | A condição manual com a "janela móvel" tem pelo menos 30 pontos a mais que a manual com a lista principal | Libera a principal alavanca do modelo |
+
 Cada previsão será marcada como confirmada ou não no relatório, sem reescrever.
 
 ## 6. Ordem dos passos
 
-1. Lista do grupo com a parte da Taiwan preenchida pelos três.
-2. Procurar a segunda lista publicada e conferir o mapeamento da lista de Ustun.
-3. Aprovação deste protocolo pelo grupo (com os ajustes registrados).
+1. ~~Lista do grupo com a parte da Taiwan preenchida pelos três.~~ Feito em 17/11/2026.
+2. Procurar a segunda lista publicada e conferir o mapeamento da lista de Ustun; só então
+   ela entra em `reference.py`.
+3. ~~Aprovação deste protocolo pelo grupo.~~ Feito em 17/11/2026 (D44).
 4. Implementar o `Dataset` da Taiwan e o detector temporal, com teste em dados sintéticos.
 5. Rodar as 5 sementes no `tmux`; depois as métricas pós-geração e os subgrupos.

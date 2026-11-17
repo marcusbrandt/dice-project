@@ -13,9 +13,46 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
-## Em andamento
+## 2026-11-17: Lista do grupo e protocolo da Taiwan aprovado (D44)
 
-- **Lista do grupo (D15):** Formulário pronto em `docs/lista_grupo/`; falta cada membro preencher.
+**Adicionado**
+- As três listas do grupo (`docs/lista_grupo/af.csv`, `mb.csv`, `rgc.csv`) entram no git,
+  depois que os três terminaram.
+- `reference.py`: Lista `group` (maioria, 2 de 3) nas quatro bases e `group_window` na
+  Taiwan. `scripts/group_agreement.py` ganha `majority_lists`, e um teste confere que
+  `reference.py` continua igual aos CSVs.
+
+**Resultados**
+- Kappa de Fleiss: Adult 0,82; German 0,57; Taiwan 0,51; COMPAS 0,16 (5 de 8 atributos
+  com divergência, todos de histórico ou da acusação).
+- Diferença para o `consensus` publicado: German fixa `checking_status` e
+  `residence_since` (só aumenta), e libera `personal_status_sex`; Adult acrescenta
+  `education`, `native_country` e `relationship`; COMPAS acrescenta as contagens juvenis e
+  `priors_count` (só aumenta).
+- Taiwan: A maioria fixa `SEX` e os 18 atributos mensais (`PAY_*`, `BILL_AMT*`,
+  `PAY_AMT*`); só ficam livres `LIMIT_BAL` e `MARRIAGE`.
+
+**Decisões**
+- **D44 (aprovada pelo grupo em 17/11/2026). Uso da lista do grupo e protocolo da Taiwan:**
+  1. Na Taiwan, a lista da maioria é a referência principal. Ela saiu do procedimento cego;
+     trocá-la depois de ver o que ela implica seria ajustar o padrão-ouro.
+  2. A leitura "janela móvel" (atributos mensais livres) entra como sensibilidade:
+     Lista `group_window` e condição manual com ela. A D43 supunha que o grupo marcaria
+     assim; a maioria leu as colunas com nome de mês fixo como passado encerrado, caso que
+     o critério da D42 não previa.
+  3. O kappa baixo do COMPAS vai para o relatório, como sinal de que o critério de
+     histórico também teve leituras diferentes lá.
+  - No German, Adult e COMPAS a lista do grupo não é cega e entra só no painel; a principal
+    continua o `consensus`.
+  - Protocolo da Taiwan (D43) aprovado com esses ajustes. P1 a P6 ficam como estavam (P3 e
+    P4 supunham pagamentos livres); P7 e P8 acrescentadas antes de qualquer rodada.
+
+**Pendências**
+- A lista de Ustun et al. entra em `reference.py` só depois de conferido o mapeamento para
+  as colunas brutas da Taiwan.
+- O histórico do repositório tem as marcações do Ricardo no `modelo.csv` entre 16:27 e 16:34
+  de 15/11/2026 (commits `3c453d5` e `ab10130`). Confirmar com o André que ele não as viu
+  antes de preencher; se viu, registrar no relatório.
 
 ## 2026-11-14: Protocolo da Taiwan (proposta, D43)
 

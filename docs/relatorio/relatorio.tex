@@ -342,8 +342,17 @@ Como o DiCE original muda a idade de quase todos, fixar só a idade já recupera
 do ganho possível.
 
 \textbf{As listas de referência.} Elas divergem entre si e não tratam histórico (contagens
-juvenis do COMPAS). Uma lista do grupo, com medida de concordância, está em preparação.
-\pendente{Incluir a lista do grupo quando estiver pronta.}
+juvenis do COMPAS). Os três autores marcaram, cada um sozinho, os atributos de cada base que
+um banco não deveria pedir para mudar, com um critério combinado para histórico (a
+recomendação pode pedir para esperar; período encerrado e contagem acumulada não mudam;
+janela dos últimos meses muda). A concordância (kappa de Fleiss) foi 0,82 no Adult, 0,57 no
+German, 0,51 na Taiwan e 0,16 no COMPAS. No COMPAS, as divergências estão justamente no
+histórico (condenações anteriores e contagens juvenis): O critério combinado não bastou para
+uma leitura comum. Na Taiwan, as colunas mensais têm nome de mês fixo, e a maioria as tratou
+como período encerrado, embora o comportamento de pagamento possa mudar daqui para frente.
+Por isso reportamos as duas leituras. Nas bases German, Adult e COMPAS a lista do grupo não é
+cega, porque os autores já tinham visto as escolhas do detector.
+\pendente{Resultados com a lista do grupo nas quatro bases.}
 
 % ------------------------------------------------------------------------------------
 \section{Limitações}

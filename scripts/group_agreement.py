@@ -8,7 +8,8 @@ preenchimento e mostra, por base:
 - A lista da maioria (mais da metade dos membros) no formato de `reference.py`, e a
   diferença para a lista `consensus` do painel, quando ela existe.
 
-Não escreve em `reference.py`: A lista só entra lá depois que o grupo conferir.
+Não escreve em `reference.py`: A lista da maioria foi copiada para lá à mão (D44), e
+`tests/test_core.py` confere que as duas continuam iguais.
 
 Uso: python scripts/group_agreement.py [--dir docs/lista_grupo]
 """
@@ -69,6 +70,29 @@ def load(folder: Path) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
+def majority_list(table: pd.DataFrame) -> dict:
+    """Lista da maioria (mais da metade dos membros) no formato de `reference.py`.
+
+    `table`: Uma linha por atributo e uma coluna por membro, sem marcações faltando.
+    """
+    half = table.shape[1] / 2
+    majority = {lab: sorted(a for a, row in table.iterrows() if (row == lab).sum() > half)
+                for lab in ("imutavel", "so_aumenta")}
+    return {"name": "group", "immutable": majority["imutavel"],
+            "increase_only": majority["so_aumenta"]}
+
+
+def majority_lists(folder: Path) -> dict[str, dict]:
+    """Lista da maioria de cada base, a partir dos CSVs de `folder`."""
+    data = load(folder)
+    out = {}
+    for base, part in data.groupby("base", sort=False):
+        table = part.pivot_table(index="atributo", columns="membro", values="marcacao",
+                                 aggfunc="first").dropna()
+        out[base] = majority_list(table)
+    return out
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--dir", default=str(ROOT / "docs" / "lista_grupo"))
@@ -89,11 +113,7 @@ def main() -> None:
         if len(split):
             print("Sem unanimidade:")
             print(split.to_string())
-        half = len(members) / 2
-        majority = {lab: sorted(a for a, row in complete.iterrows() if (row == lab).sum() > half)
-                    for lab in ("imutavel", "so_aumenta")}
-        group = {"name": "group", "immutable": majority["imutavel"],
-                 "increase_only": majority["so_aumenta"]}
+        group = majority_list(complete)
         print(f"Lista da maioria: {group}")
         ref = REFERENCES.get(base, {}).get("consensus")
         if ref:
