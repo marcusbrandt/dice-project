@@ -28,6 +28,11 @@ class Dataset:
     # Ordem das categorias de atributos categóricos ordinais (do menor para o maior),
     # usada para restrições do tipo "só aumenta" em categóricos.
     orders: dict[str, list[str]] = field(default_factory=dict)
+    # Nome do atributo de idade (controle `age_only`, D29).
+    age: str = "age"
+    # Atributos medidos várias vezes na mesma pessoa, por grupo, em ordem no tempo. Só o
+    # detector temporal usa (D43); vazio nas bases de um único momento.
+    repeated: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def categorical(self) -> list[str]:

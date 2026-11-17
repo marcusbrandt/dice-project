@@ -13,6 +13,32 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-17: Base Taiwan e detector temporal (D46)
+
+**Adicionado**
+- `src/diceproj/datasets/taiwan.py`: Baixa o arquivo da UCI, confere o SHA-256 da D38 e
+  guarda em `data/raw/taiwan/` (fora do git). Códigos conferidos ao carregar: Só os
+  previstos no protocolo. Nova dependência `xlrd` (o arquivo é `.xls`).
+- `src/diceproj/detector/temporal.py`: Detector temporal da D43, com teste em dados
+  sintéticos (fração dentro da pessoa conhecida; regras de fixar e liberar).
+- `run_baseline.py`: Condições `temporal` e `temporal_nobk` (exigem `--final` na Taiwan),
+  `--extra-manual <lista>` (condição `manual_<lista>`) e, para cada lista da base, também
+  a métrica principal (`has_actionable_plausible_<lista>`). `run_seeds.sh taiwan` usa a
+  lista do grupo, a "janela móvel" e as oito condições; a Taiwan não entra no padrão.
+- Teste de fumaça (3 clientes, só original e manuais, sem detector): Modelo com AUC 0,78;
+  668 negados no teste da semente 42.
+
+**Decisões**
+- **D46. Detalhes de implementação da Taiwan, fixados antes da rodada:**
+  - Ordem de `EDUCATION` para "só aumenta": Outros < ensino médio < universidade <
+    pós-graduação. "Outros" no nível mais baixo, como no `EducationLevel` de Ustun et al.
+    (códigos 0, 4, 5 e 6 viram o nível 0, conferido nos dados deles).
+  - O detector temporal só fixa atributos; os pesos ficam os do DiCE (`inverse_mad`), como
+    na condição manual.
+  - `Dataset.age` diz qual é a idade da base (`AGE` na Taiwan) para o controle `age_only`.
+  - `run_baseline.py --conditions` aceita lista vazia quando há `--extra-manual` (para a
+    retomada não refazer a condição original).
+
 ## 2026-11-17: Lista do grupo e protocolo da Taiwan aprovado (D44)
 
 **Adicionado**

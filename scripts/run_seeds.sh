@@ -6,6 +6,7 @@
 #      BACKEND=torch bash scripts/run_seeds.sh adult   (rede PyTorch + gradient, D31)
 #      BACKEND=torch METHOD=genetic bash scripts/run_seeds.sh adult   (controle da D31)
 #      FREEZE="capital_gain capital_loss" bash scripts/run_seeds.sh adult   (sensibilidade, D41)
+#      bash scripts/run_seeds.sh taiwan   (só com o protocolo da D43/D44; não entra no padrão)
 #
 # Saída: results/seeds/ (sklearn), results/seeds-torch/ (gradient) e
 # results/seeds-torch-genetic/ (rede PyTorch com o genetic). Com FREEZE, o nome ganha
@@ -43,6 +44,14 @@ run_one() {
   fi
   final=""
   [ "$base" != "adult" ] && final="--final"
+  # Taiwan (D43, D44): Lista do grupo como referência, manual com a "janela móvel" e o
+  # detector temporal.
+  conds="original manual detector detector_bk age_only"
+  reference=""
+  if [ "$base" = "taiwan" ]; then
+    conds="original manual manual_group_window detector detector_bk age_only temporal temporal_nobk"
+    reference="--reference group"
+  fi
   method=""
   [ -n "$METHOD" ] && method="--method $METHOD"
   freeze=""
@@ -51,13 +60,13 @@ run_one() {
   # Retomada: Só as condições que ainda não estão no summary.json (gravado a cada condição).
   # Cada condição é independente das outras (mesma semente por cliente), então o resultado
   # é o mesmo de uma rodada sem interrupção.
-  todo=$("$PY" - "$out/summary.json" <<'PYEOF'
+  todo=$("$PY" - "$out/summary.json" "$conds" <<'PYEOF'
 import json, sys
 try:
     done = json.load(open(sys.argv[1]))["conditions"]
 except (OSError, ValueError, KeyError):
     done = {}
-print(" ".join(c for c in "original manual detector detector_bk age_only".split() if c not in done))
+print(" ".join(c for c in sys.argv[2].split() if c not in done))
 PYEOF
 )
   if [ -z "$todo" ]; then
@@ -65,9 +74,18 @@ PYEOF
     return
   fi
   echo "== $out: $todo =="
+  # `manual_<lista>` vira --extra-manual <lista> (D44).
+  plain=""; extra=""
+  for c in $todo; do
+    case $c in
+      manual_*) extra="$extra ${c#manual_}" ;;
+      *) plain="$plain $c" ;;
+    esac
+  done
+  [ -n "$extra" ] && extra="--extra-manual$extra"
   # shellcheck disable=SC2086
   "$PY" scripts/run_baseline.py --dataset "$base" --seed "$seed" --oversample 3 \
-    --conditions $todo $final --jobs "$JOBS" --backend "$BACKEND" $method $freeze \
+    --conditions $plain $extra $reference $final --jobs "$JOBS" --backend "$BACKEND" $method $freeze \
     --out "$out" >> "$out/run.log" 2>&1 || echo "$out: Falhou (ver $out/run.log)."
 }
 export -f run_one

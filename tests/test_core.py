@@ -222,3 +222,39 @@ def test_torch_gradient_respects_constraints_and_does_not_leak_ranges():
             continue
         assert (cfs["personal_status_sex"] == q["personal_status_sex"]).all()
         assert (cfs["age"].astype(float) >= q["age"]).all()
+
+
+# ------------------------------------------------------------- detector temporal
+
+def test_temporal_detector_frees_only_groups_that_change_within_people():
+    from diceproj.detector.temporal import temporal_constraints, temporal_scores, within_share
+
+    rng = np.random.default_rng(0)
+    n, months = 2000, 6
+    person = rng.normal(0, 1, size=(n, 1))
+    # `moving`: Metade da variância é de mês para mês. `stable`: Quase só entre pessoas.
+    moving = person + rng.normal(0, 1, size=(n, months))
+    stable = person + rng.normal(0, 0.1, size=(n, months))
+    assert abs(within_share(moving) - 0.5 * (months - 1) / months) < 0.05
+    assert within_share(stable) < 0.02
+    assert within_share(np.ones((5, 3))) == 0.0
+
+    cols = {"M": [f"m{t}" for t in range(months)], "S": [f"s{t}" for t in range(months)]}
+    train = pd.DataFrame(np.hstack([moving, stable]), columns=cols["M"] + cols["S"])
+    train["sex"] = rng.choice(["F", "M"], size=n)
+    features = ["sex"] + cols["M"] + cols["S"]
+    scores = temporal_scores(train, cols)
+    assert scores.loc["M", "within_share"] >= 0.10 > scores.loc["S", "within_share"]
+
+    cons = temporal_constraints(scores, features)
+    assert cons.features_to_vary == cols["M"]  # `sex` não repete: Fixo
+    variant = temporal_constraints(scores, features, fix_unrepeated=False)
+    assert variant.features_to_vary == ["sex"] + cols["M"]
+
+
+def test_taiwan_dataset_describes_the_protocol():
+    ds = DATASETS["taiwan"]
+    assert ds.age == "AGE" and ds.background_roots == ["SEX", "AGE"]
+    assert set(ds.categorical) == {"SEX", "EDUCATION", "MARRIAGE"}
+    assert sum(len(c) for c in ds.repeated.values()) == 18
+    assert {c for cols in ds.repeated.values() for c in cols} <= set(ds.continuous)

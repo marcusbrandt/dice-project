@@ -10,6 +10,11 @@ para os mesmos clientes em cada condição:
   base). Mede quanto o conhecimento de especialista acrescenta (D13).
 - `age_only`, `random_k`: Controles (D29). Fixam só a idade, ou o mesmo número de
   atributos que o detector, sorteados.
+- `temporal`, `temporal_nobk` (D43): Detector temporal, só em bases com atributos
+  repetidos (`Dataset.repeated`). A variante `_nobk` deixa livres os atributos sem
+  repetição.
+- `manual_<lista>` (D44): A condição manual com outra lista da base (`--extra-manual`),
+  ex.: `manual_group_window` na Taiwan.
 
 Protocolo (D11, D24): O detector é desenvolvido no Adult. German Credit e COMPAS são
 bases de teste, e nelas as condições que dependem do detector exigem `--final`.
@@ -36,6 +41,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
 from diceproj.detector import SCORES, score_features, to_constraints  # noqa: E402
+from diceproj.detector.temporal import temporal_constraints, temporal_scores  # noqa: E402
 from diceproj.explain import (DEFAULT_CALL_BUDGET, Constraints, build_explainer,  # noqa: E402
                               generate)
 from diceproj.progress import ProgressFile  # noqa: E402
@@ -45,12 +51,21 @@ from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.reference import REFERENCES  # noqa: E402
 
 
-TEST_DATASETS = ["german", "compas"]  # D11 e D24
+TEST_DATASETS = ["german", "compas", "taiwan"]  # D11, D24 e D43
 # `random_k` depende do detector (usa o número de atributos que ele fixa), então
 # também exige `--final` nas bases de teste.
-DETECTOR_CONDITIONS = ["detector", "detector_bk", "random_k"]
+DETECTOR_CONDITIONS = ["detector", "detector_bk", "random_k", "temporal", "temporal_nobk"]
 CONTROL_SEEDS = [0, 1, 2, 3, 4]
-ALL_CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only", "random_k"]
+ALL_CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only", "random_k",
+                  "temporal", "temporal_nobk"]
+
+
+def manual_constraints(reference: dict, ds: Dataset) -> Constraints:
+    return Constraints(
+        features_to_vary=[f for f in ds.features if f not in reference["immutable"]],
+        increase_only=list(reference.get("increase_only", [])),
+        orders=ds.orders,
+    )
 
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
@@ -69,13 +84,20 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
         if name == "original":
             out[name] = Constraints()
         elif name == "manual":
-            out[name] = Constraints(
-                features_to_vary=[f for f in ds.features if f not in reference["immutable"]],
-                increase_only=list(reference.get("increase_only", [])),
-                orders=ds.orders,
-            )
+            out[name] = manual_constraints(reference, ds)
+        elif name.startswith("manual_"):
+            out[name] = manual_constraints(REFERENCES[ds.name][name.removeprefix("manual_")], ds)
         elif name == "age_only":
-            out[name] = Constraints(features_to_vary=[f for f in ds.features if f != "age"])
+            out[name] = Constraints(features_to_vary=[f for f in ds.features if f != ds.age])
+        elif name in ("temporal", "temporal_nobk"):
+            if not ds.repeated:
+                raise ValueError(f"{name}: {ds.name} não tem atributos repetidos")
+            tscores = temporal_scores(train, ds.repeated)
+            out[name] = temporal_constraints(tscores, ds.features,
+                                             fix_unrepeated=(name == "temporal"))
+            shares = {g: round(float(s), 3) for g, s in tscores["within_share"].items()}
+            fixed = [f for f in ds.features if f not in out[name].features_to_vary]
+            print(f"{name}: fração dentro da pessoa = {shares}; atributos fixos = {fixed}")
         elif name in ("detector", "detector_bk") or name == "random_k":
             mode = "background" if name == "detector_bk" else "skeleton"
             if name == "random_k" and detector_fixed is not None:
@@ -114,7 +136,10 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--reference", default="consensus", help="lista em reference.py (D15)")
     p.add_argument("--out", default=None, help="padrão: results/baseline/<dataset>")
-    p.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS, choices=ALL_CONDITIONS)
+    p.add_argument("--conditions", nargs="*", default=ALL_CONDITIONS[:6], choices=ALL_CONDITIONS)
+    p.add_argument("--extra-manual", nargs="+", default=[],
+                   help="outras listas da base para a condição manual (D44); cada uma vira a "
+                        "condição manual_<lista>")
     p.add_argument("--threshold", type=float, default=0.6, help="limiar do detector (congelado, D26)")
     p.add_argument("--components", nargs="+", default=SCORES, choices=SCORES,
                    help="pontuações que entram na dificuldade do detector")
@@ -151,6 +176,12 @@ def main() -> None:
     ds = get_dataset(args.dataset)
     if args.reference not in REFERENCES[ds.name]:
         p.error(f"--reference para {ds.name}: {list(REFERENCES[ds.name])}")
+    unknown = set(args.extra_manual) - set(REFERENCES[ds.name])
+    if unknown:
+        p.error(f"--extra-manual para {ds.name}: {sorted(unknown)} não existe")
+    args.conditions = args.conditions + [f"manual_{r}" for r in args.extra_manual]
+    if not args.conditions:
+        p.error("Nenhuma condição (--conditions ou --extra-manual).")
     default_dir = (ds.name + (f"-filter{args.oversample}" if args.oversample > 1 else "")
                    + ("-torch" if args.backend == "torch" else "")
                    + ("-genetic" if args.backend == "torch" and args.method == "genetic" else ""))
@@ -231,9 +262,12 @@ def main() -> None:
             # Acionabilidade também contra as outras listas da base (mesmos CFs).
             for ref_name, ref in REFERENCES[ds.name].items():
                 if ref_name != args.reference:
-                    other = evaluate_one(q, cfs, model, args.k, mads, ref, ds)
+                    other = evaluate_one(q, cfs, model, args.k, mads, ref, ds,
+                                         plausibility=plausibility)
                     m[f"actionable_frac_{ref_name}"] = other["actionable_frac"]
                     m[f"has_actionable_{ref_name}"] = other["has_actionable"]
+                    # Métrica principal com a outra lista (D44; ex.: P8 na Taiwan)
+                    m[f"has_actionable_plausible_{ref_name}"] = other["has_actionable_plausible"]
             m.update(person=i, **groups.iloc[i].to_dict(), **stats[i])
             rows.append(m)
             if cfs is not None:

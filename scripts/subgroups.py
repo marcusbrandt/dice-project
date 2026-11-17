@@ -28,10 +28,13 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only"]
+CONDITIONS = ["original", "manual", "manual_group_window", "detector", "detector_bk",
+              "age_only", "temporal", "temporal_nobk"]
 METRIC = "has_actionable_plausible"
 # Grupo de referência de cada subgrupo (a diferença é referência − outro)
-REFERENCE_LEVEL = {"sex": "male", "age_group": ">=25", "race": "white", "foreign_worker": "no"}
+# Escolaridade e estado civil (Taiwan) têm mais de dois níveis: Só as taxas, sem diferença.
+REFERENCE_LEVEL = {"sex": "male", "age_group": ">=25", "race": "white", "foreign_worker": "no",
+                   "education": None, "marriage": None}
 
 
 def load(base_dir: Path, condition: str) -> pd.DataFrame:

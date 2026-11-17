@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from . import adult, compas, german
+from . import adult, compas, german, taiwan
 from .base import Dataset
 
 DATASETS: dict[str, Dataset] = {
     "german": german.DATASET, "adult": adult.DATASET, "compas": compas.DATASET,
+    "taiwan": taiwan.DATASET,
 }
 
 

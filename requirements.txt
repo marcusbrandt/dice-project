@@ -4,3 +4,4 @@ pandas>=2.0
 numpy>=1.24
 matplotlib>=3.7
 causal-learn>=0.1.3
+xlrd>=2.0  # Taiwan: arquivo .xls da UCI

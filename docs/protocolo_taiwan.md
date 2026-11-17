@@ -125,5 +125,6 @@ Cada previsão será marcada como confirmada ou não no relatório, sem reescrev
 2. ~~Procurar a segunda lista publicada e conferir o mapeamento da lista de Ustun.~~ Feito em
    17/11/2026 (D45).
 3. ~~Aprovação deste protocolo pelo grupo.~~ Feito em 17/11/2026 (D44).
-4. Implementar o `Dataset` da Taiwan e o detector temporal, com teste em dados sintéticos.
+4. ~~Implementar o `Dataset` da Taiwan e o detector temporal, com teste em dados
+   sintéticos.~~ Feito em 17/11/2026 (D46).
 5. Rodar as 5 sementes no `tmux`; depois as métricas pós-geração e os subgrupos.

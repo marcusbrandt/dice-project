@@ -6,6 +6,7 @@ __pycache__/
 # Resultados são regenerados pelos scripts; só o resumo é versionado.
 results/**/*.csv
 data/raw/compas/
+data/raw/taiwan/
 results/**/progress.json
 results/**/progress.json.tmp
 results/**/run.log
