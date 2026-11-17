@@ -1,0 +1,64 @@
+base,atributo,descricao,valores,marcacao,comentario
+german,checking_status,Saldo da conta corrente (marcos alemães),sem conta; <0; 0-200; >=200,mutavel,"Mutável: saldo da conta corrente pode mudar com depósitos, saques e pagamentos."
+german,duration,"Prazo do empréstimo pedido, em meses",4 a 72,mutavel,Mutável: o prazo solicitado pode ser ajustado na proposta do empréstimo.
+german,credit_history,Histórico de crédito,pagou tudo; atraso no passado; conta crítica...,imutavel,Histórico de crédito passado; registros já ocorridos não podem ser alterados.
+german,purpose,Finalidade do empréstimo,carro novo; carro usado; móveis; rádio/TV; educação...,mutavel,Mutável: o cliente pode alterar a finalidade declarada do empréstimo.
+german,credit_amount,Valor do empréstimo pedido,250 a 18.424,mutavel,Mutável: o valor solicitado pode ser reduzido ou ajustado.
+german,savings,Poupança,<100; 100-500; 500-1000; >=1000; desconhecida,mutavel,Mutável: o saldo da poupança pode aumentar ou diminuir.
+german,employment_since,Tempo no emprego atual,desempregado; <1; 1-4; 4-7; >=7 anos,so_aumenta,Só aumenta enquanto a pessoa permanecer no mesmo emprego; pode reiniciar se trocar de emprego.
+german,installment_rate,Parcela como % da renda disponível (faixas),1 a 4,mutavel,Mutável: pode mudar com o valor da parcela e a renda disponível.
+german,personal_status_sex,Sexo e estado civil (atributo único na base),homem solteiro; homem casado/viúvo; mulher div/sep/casada...,imutavel,Atributo combinado: inclui sexo (imutável) e estado civil (mutável); classificação conservadora como imutável.
+german,other_debtors,Outros devedores ou fiadores,nenhum; codevedor; fiador,mutavel,"Mutável: pode haver inclusão ou retirada de codevedor/fiador, conforme as condições do contrato."
+german,residence_since,Tempo na residência atual (faixas),1 a 4,so_aumenta,Só aumenta enquanto a pessoa permanecer na mesma residência; pode reiniciar se mudar.
+german,property,Bem de maior valor,imóvel; seguro/poupança; carro/outro; nenhum,mutavel,"Mutável: patrimônio declarado pode mudar por aquisição, venda ou quitação."
+german,age,Idade em anos,19 a 75,so_aumenta,Só aumenta com a passagem do tempo.
+german,other_installment_plans,Outros parcelamentos,nenhum; banco; lojas,mutavel,Mutável: outros parcelamentos podem ser contratados ou quitados.
+german,housing,Moradia,própria; aluguel; gratuita,mutavel,"Mutável: a condição de moradia pode mudar (própria, aluguel ou gratuita)."
+german,existing_credits,Número de créditos neste banco,1 a 4,mutavel,Mutável: a quantidade de créditos no banco pode diminuir com quitação ou aumentar com novos créditos.
+german,job,Tipo de emprego,não qualificado; qualificado; gerência/alta qualificação,mutavel,Mutável: o tipo de ocupação pode mudar.
+german,num_dependents,Número de dependentes,1 a 2,mutavel,Mutável: o número de dependentes pode mudar ao longo do tempo.
+german,telephone,Tem telefone registrado,sim; não,mutavel,Mutável: o cliente pode obter ou deixar de manter telefone registrado.
+german,foreign_worker,Trabalhador estrangeiro,sim; não,imutavel,Classificação do conjunto de dados tratada como característica não solicitável para mudança pelo banco.
+adult,age,Idade em anos,19 a 75,so_aumenta,Só aumenta com a passagem do tempo.
+adult,workclass,Tipo de empregador,privado; autônomo; governo...,mutavel,Mutável: o tipo de empregador pode mudar com uma mudança de trabalho.
+adult,education,Escolaridade (maior nível concluído),fundamental ... doutorado,so_aumenta,"Só aumenta: o nível de escolaridade concluído pode avançar, não retroceder."
+adult,marital_status,Estado civil,casado; nunca casou; divorciado; viúvo...,mutavel,Mutável: o estado civil pode mudar ao longo da vida.
+adult,occupation,Ocupação,reparos; especialista; gerência; vendas...,mutavel,Mutável: a ocupação pode mudar.
+adult,relationship,Papel na família,marido; esposa; filho; sem família...,imutavel,Classificação do papel familiar tratada como imutável para fins de recourse; não é uma mudança que o banco deva exigir.
+adult,race,Raça,branca; negra; asiática; indígena; outra,imutavel,Característica pessoal imutável.
+adult,sex,Sexo,masculino; feminino,imutavel,Característica pessoal imutável.
+adult,capital_gain,Ganho de capital no ano (US$),0 a 99.999 (92% zero),imutavel,Valor referente a período anual passado e encerrado no conjunto de dados; não pode ser alterado retroativamente.
+adult,capital_loss,Perda de capital no ano (US$),0 a 4.356 (95% zero),imutavel,Valor referente a período anual passado e encerrado no conjunto de dados; não pode ser alterado retroativamente.
+adult,hours_per_week,Horas trabalhadas por semana,1 a 99,mutavel,Mutável: a jornada semanal de trabalho pode mudar.
+adult,native_country,País de origem,EUA; México; Filipinas...,imutavel,País de origem/nascimento tratado como característica imutável.
+compas,age,Idade em anos,19 a 75,so_aumenta,Só aumenta com a passagem do tempo.
+compas,sex,Sexo,masculino; feminino,imutavel,Característica pessoal imutável.
+compas,race,Raça,branca; negra; asiática; indígena; outra,imutavel,Característica pessoal imutável.
+compas,juv_fel_count,Crimes graves (felonies) quando menor de idade,0 a 20,imutavel,Contagem de ocorrências graves na juventude: passado encerrado.
+compas,juv_misd_count,Contravenções quando menor de idade,0 a 13,imutavel,Contagem de contravenções na juventude: passado encerrado.
+compas,juv_other_count,Outras ocorrências quando menor de idade,0 a 9,imutavel,Contagem de outras ocorrências na juventude: passado encerrado.
+compas,priors_count,Número de condenações anteriores,0 a 38,imutavel,"Contagem acumulada de condenações anteriores ao longo da vida; pelo critério do grupo, é imutável."
+compas,c_charge_degree,Grau da acusação atual,F (grave); M (leve),imutavel,"Grau da acusação atual, tratado como informação do caso já registrado e não como atributo que o cliente possa mudar."
+taiwan,LIMIT_BAL,Limite de crédito concedido (NT$),10.000 a 1.000.000,mutavel,Mutável: limite de crédito pode ser revisto pela instituição.
+taiwan,SEX,Sexo,1 masculino; 2 feminino,imutavel,Característica pessoal imutável.
+taiwan,EDUCATION,Escolaridade,1 pós-graduação; 2 universidade; 3 ensino médio; 4 outros,so_aumenta,Só aumenta: nível de escolaridade concluído pode avançar; observar que a categoria 'outros' não é uma posição ordinal perfeita.
+taiwan,MARRIAGE,Estado civil,1 casado; 2 solteiro; 3 outros,mutavel,Mutável: estado civil pode mudar.
+taiwan,AGE,Idade em anos,21 a 79,so_aumenta,Só aumenta com a passagem do tempo.
+taiwan,PAY_0,Situação do pagamento em setembro de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de setembro/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,PAY_2,Situação do pagamento em agosto de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de agosto/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,PAY_3,Situação do pagamento em julho de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de julho/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,PAY_4,Situação do pagamento em junho de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de junho/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,PAY_5,Situação do pagamento em maio de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de maio/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,PAY_6,Situação do pagamento em abril de 2005,-1 em dia; 1 a 9 meses de atraso,imutavel,Situação de pagamento de abril/2005: mês passado e encerrado; não é janela móvel no arquivo.
+taiwan,BILL_AMT1,Valor da fatura de setembro de 2005 (NT$),valor,imutavel,Valor da fatura de setembro/2005: período passado e encerrado.
+taiwan,BILL_AMT2,Valor da fatura de agosto de 2005 (NT$),valor,imutavel,Valor da fatura de agosto/2005: período passado e encerrado.
+taiwan,BILL_AMT3,Valor da fatura de julho de 2005 (NT$),valor,imutavel,Valor da fatura de julho/2005: período passado e encerrado.
+taiwan,BILL_AMT4,Valor da fatura de junho de 2005 (NT$),valor,imutavel,Valor da fatura de junho/2005: período passado e encerrado.
+taiwan,BILL_AMT5,Valor da fatura de maio de 2005 (NT$),valor,imutavel,Valor da fatura de maio/2005: período passado e encerrado.
+taiwan,BILL_AMT6,Valor da fatura de abril de 2005 (NT$),valor,imutavel,Valor da fatura de abril/2005: período passado e encerrado.
+taiwan,PAY_AMT1,Valor pago em setembro de 2005 (NT$),valor,imutavel,Valor pago em setembro/2005: período passado e encerrado.
+taiwan,PAY_AMT2,Valor pago em agosto de 2005 (NT$),valor,imutavel,Valor pago em agosto/2005: período passado e encerrado.
+taiwan,PAY_AMT3,Valor pago em julho de 2005 (NT$),valor,imutavel,Valor pago em julho/2005: período passado e encerrado.
+taiwan,PAY_AMT4,Valor pago em junho de 2005 (NT$),valor,imutavel,Valor pago em junho/2005: período passado e encerrado.
+taiwan,PAY_AMT5,Valor pago em maio de 2005 (NT$),valor,imutavel,Valor pago em maio/2005: período passado e encerrado.
+taiwan,PAY_AMT6,Valor pago em abril de 2005 (NT$),valor,imutavel,Valor pago em abril/2005: período passado e encerrado.
