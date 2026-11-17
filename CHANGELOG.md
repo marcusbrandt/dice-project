@@ -13,6 +13,20 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-17: Ordem de execução das condições (D47)
+
+**Alterado**
+- **D47. Restrições calculadas na vez de cada condição, e as do grafo causal por último:**
+  A primeira rodada da Taiwan (15:50) ficou 2h40 sem gerar nenhum contrafactual: O
+  `run_baseline.py` calculava as restrições de todas as condições antes de começar, e o
+  PC com 23 atributos não tinha terminado nas 4 sementes (um núcleo cada, sem erro). Ela foi
+  interrompida às 18:25, sem nenhum resultado gravado. Agora cada condição calcula as
+  restrições na sua vez; `detector`, `detector_bk` e `random_k` vão por último. Não muda
+  nenhum resultado (mesmas restrições e mesmas sementes por cliente; conferido no Adult).
+  O tempo do cálculo vai para `constraints_seconds` no `summary.json`, e o `run_seeds.sh`
+  grava o log sem buffer. O detector congelado continua sem mudança; se o PC não terminar
+  em tempo razoável, um limite de cálculo seria decisão nova do grupo.
+
 ## 2026-11-17: Base Taiwan e detector temporal (D46)
 
 **Adicionado**

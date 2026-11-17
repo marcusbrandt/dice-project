@@ -23,6 +23,7 @@ set -u
 cd "$(dirname "$0")/.."
 export PY=${PYTHON:-.venv/bin/python}
 export JOBS=${JOBS:-8}
+export PYTHONUNBUFFERED=1  # log em tempo real (D47)
 PARALLEL=${PARALLEL:-4}
 SEEDS=${SEEDS:-"42 1 2 3 4"}
 export BACKEND=${BACKEND:-sklearn}

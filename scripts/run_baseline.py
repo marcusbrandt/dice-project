@@ -70,16 +70,19 @@ def manual_constraints(reference: dict, ds: Dataset) -> Constraints:
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
                seed: int, threshold: float, weight_scale: float,
-               components: list[str]) -> dict[str, Constraints]:
+               components: list[str], state: dict | None = None) -> dict[str, Constraints]:
     """Constraints de cada condição.
+
+    `state`: Dicionário reaproveitado entre chamadas, para calcular uma condição por vez
+    (D47) sem perder o que `detector`, `detector_bk` e `random_k` compartilham.
 
     Controles (D29), só de avaliação: `age_only` fixa só a idade; `random_k` fixa o
     mesmo número de atributos que o detector, sorteados (uma condição por semente em
     `CONTROL_SEEDS`, chamadas `random_k_s<semente>`).
     """
     out = {}
-    detector_fixed = None
-    cache: dict = {}  # previsibilidade e custo, iguais para `detector` e `detector_bk`
+    state = {} if state is None else state
+    cache: dict = state.setdefault("cache", {})  # previsibilidade e custo, iguais nos dois detectores
     for name in names:
         if name == "original":
             out[name] = Constraints()
@@ -100,8 +103,8 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
             print(f"{name}: fração dentro da pessoa = {shares}; atributos fixos = {fixed}")
         elif name in ("detector", "detector_bk") or name == "random_k":
             mode = "background" if name == "detector_bk" else "skeleton"
-            if name == "random_k" and detector_fixed is not None:
-                fixed = detector_fixed
+            if name == "random_k" and state.get("detector_fixed") is not None:
+                fixed = state["detector_fixed"]
             else:
                 scores = score_features(train, ds.features, ds.continuous, seed=seed,
                                         causal_mode=mode, roots=ds.background_roots,
@@ -109,7 +112,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
                 cons = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
                 fixed = [f for f in ds.features if f not in cons.features_to_vary]
             if name == "detector":
-                detector_fixed = fixed
+                state["detector_fixed"] = fixed
             if name == "random_k":
                 for s in CONTROL_SEEDS:
                     rng = np.random.default_rng(s)
@@ -229,77 +232,92 @@ def main() -> None:
             diff = [key for key in same if old["config"].get(key) != config.get(key)]
             sys.exit(f"{previous} tem outra configuração ({', '.join(diff)}). Use --out para "
                      "outro diretório ou apague o resumo antigo de propósito.")
-    conds = conditions(args.conditions, reference, ds, split.train, args.seed, args.threshold,
-                       args.weight_scale, args.components)
     if args.freeze:
         unknown = set(args.freeze) - set(ds.features)
         if unknown:
             p.error(f"--freeze: Atributos desconhecidos em {ds.name}: {sorted(unknown)}")
-        for cons in conds.values():
-            vary = ds.features if cons.features_to_vary == "all" else cons.features_to_vary
-            cons.features_to_vary = [f for f in vary if f not in args.freeze]
         print(f"Sensibilidade (D41): {args.freeze} fixos em todas as condições")
+    # D47: Cada condição tem as restrições calculadas na sua vez, e as que usam o grafo
+    # causal (lento em bases com muitos atributos) vão por último. Não muda nenhum
+    # resultado: As restrições e as sementes por cliente são as mesmas.
+    slow = [n for n in args.conditions if n in DETECTOR_CONDITIONS and not n.startswith("temporal")]
+    order = [n for n in args.conditions if n not in slow] + slow
+    names = [n2 for n in order
+             for n2 in ([f"random_k_s{s}" for s in CONTROL_SEEDS] if n == "random_k" else [n])]
     label = config["out"]
-    progress = ProgressFile(out, label, list(conds), len(queries))
-    for idx, (name, cons) in enumerate(conds.items()):
-        print(f"\n== Condição: {name} ==")
-        progress.start_condition(idx, name)
-        t0 = time.time()
-        stats: list[dict] = []
-        cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
-                           seed=args.seed, train=split.train,
-                           plausibility=plausibility if args.oversample > 1 else None,
-                           oversample=args.oversample, n_jobs=args.jobs,
-                           call_budget=args.call_budget or None, stats=stats,
-                           on_done=lambda i, info: progress.client_done(info))
-        elapsed = time.time() - t0
+    progress = ProgressFile(out, label, names, len(queries))
+    state: dict = {}
+    idx = 0
+    for spec in order:
+        t_cons = time.time()
+        built = conditions([spec], reference, ds, split.train, args.seed, args.threshold,
+                           args.weight_scale, args.components, state=state)
+        cons_seconds = round(time.time() - t_cons, 1)
+        print(f"Restrições de {spec}: {cons_seconds} s", flush=True)
+        for name, cons in built.items():
+            if args.freeze:
+                vary = ds.features if cons.features_to_vary == "all" else cons.features_to_vary
+                cons.features_to_vary = [f for f in vary if f not in args.freeze]
+            print(f"\n== Condição: {name} ==", flush=True)
+            progress.start_condition(idx, name)
+            idx += 1
+            t0 = time.time()
+            stats: list[dict] = []
+            cf_sets = generate(explainer, queries, cons, ds.features, total_cfs=args.k,
+                               seed=args.seed, train=split.train,
+                               plausibility=plausibility if args.oversample > 1 else None,
+                               oversample=args.oversample, n_jobs=args.jobs,
+                               call_budget=args.call_budget or None, stats=stats,
+                               on_done=lambda i, info: progress.client_done(info))
+            elapsed = time.time() - t0
 
-        rows, all_cfs = [], []
-        for i, cfs in enumerate(cf_sets):
-            q = queries.iloc[i]
-            m = evaluate_one(q, cfs, model, args.k, mads, reference, ds, mads_std=mads_std,
-                             plausibility=plausibility)
-            # Acionabilidade também contra as outras listas da base (mesmos CFs).
-            for ref_name, ref in REFERENCES[ds.name].items():
-                if ref_name != args.reference:
-                    other = evaluate_one(q, cfs, model, args.k, mads, ref, ds,
-                                         plausibility=plausibility)
-                    m[f"actionable_frac_{ref_name}"] = other["actionable_frac"]
-                    m[f"has_actionable_{ref_name}"] = other["has_actionable"]
-                    # Métrica principal com a outra lista (D44; ex.: P8 na Taiwan)
-                    m[f"has_actionable_plausible_{ref_name}"] = other["has_actionable_plausible"]
-            m.update(person=i, **groups.iloc[i].to_dict(), **stats[i])
-            rows.append(m)
-            if cfs is not None:
-                all_cfs.append(cfs.assign(person=i))
+            rows, all_cfs = [], []
+            for i, cfs in enumerate(cf_sets):
+                q = queries.iloc[i]
+                m = evaluate_one(q, cfs, model, args.k, mads, reference, ds, mads_std=mads_std,
+                                 plausibility=plausibility)
+                # Acionabilidade também contra as outras listas da base (mesmos CFs).
+                for ref_name, ref in REFERENCES[ds.name].items():
+                    if ref_name != args.reference:
+                        other = evaluate_one(q, cfs, model, args.k, mads, ref, ds,
+                                             plausibility=plausibility)
+                        m[f"actionable_frac_{ref_name}"] = other["actionable_frac"]
+                        m[f"has_actionable_{ref_name}"] = other["has_actionable"]
+                        # Métrica principal com a outra lista (D44; ex.: P8 na Taiwan)
+                        m[f"has_actionable_plausible_{ref_name}"] = other["has_actionable_plausible"]
+                m.update(person=i, **groups.iloc[i].to_dict(), **stats[i])
+                rows.append(m)
+                if cfs is not None:
+                    all_cfs.append(cfs.assign(person=i))
 
-        per_person = pd.DataFrame(rows)
-        per_person.to_csv(out / f"{name}_per_person.csv", index=False)
-        queries.assign(person=range(len(queries))).to_csv(out / "queries.csv", index=False)
-        if all_cfs:
-            pd.concat(all_cfs).to_csv(out / f"{name}_cfs.csv", index=False)
+            per_person = pd.DataFrame(rows)
+            per_person.to_csv(out / f"{name}_per_person.csv", index=False)
+            queries.assign(person=range(len(queries))).to_csv(out / "queries.csv", index=False)
+            if all_cfs:
+                pd.concat(all_cfs).to_csv(out / f"{name}_cfs.csv", index=False)
 
-        agg = summarize(per_person)
-        agg["seconds"] = round(elapsed, 1)
-        calls = per_person["model_calls"].dropna()
-        agg["call_budget"] = {"limit": (args.call_budget or 0) * args.oversample or None,
-                              "exceeded": int(per_person["budget_exceeded"].sum()),
-                              "max_calls": int(calls.max()) if len(calls) else None,
-                              "median_calls": float(calls.median()) if len(calls) else None}
-        agg["constraints"] = {"fixed": [f for f in ds.features if cons.features_to_vary != "all"
-                                        and f not in cons.features_to_vary],
-                              "increase_only": cons.increase_only}
-        agg["recourse_by_subgroup"] = {
-            g: per_person.groupby(g)["has_actionable"].agg(["mean", "count"]).round(3).to_dict("index")
-            for g in ds.subgroups
-        }
-        if "changed_features" in per_person:
-            changed = per_person["changed_features"].dropna().str.split(";").explode()
-            agg["features_changed_freq"] = (changed.value_counts() / len(per_person)).round(3).to_dict()
-        summary["conditions"][name] = agg
-        print(json.dumps({k: v for k, v in agg.items() if k != "features_changed_freq"}, indent=2))
-        # Grava a cada condição, para um travamento não apagar as anteriores.
-        (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+            agg = summarize(per_person)
+            agg["seconds"] = round(elapsed, 1)
+            agg["constraints_seconds"] = cons_seconds
+            calls = per_person["model_calls"].dropna()
+            agg["call_budget"] = {"limit": (args.call_budget or 0) * args.oversample or None,
+                                  "exceeded": int(per_person["budget_exceeded"].sum()),
+                                  "max_calls": int(calls.max()) if len(calls) else None,
+                                  "median_calls": float(calls.median()) if len(calls) else None}
+            agg["constraints"] = {"fixed": [f for f in ds.features if cons.features_to_vary != "all"
+                                            and f not in cons.features_to_vary],
+                                  "increase_only": cons.increase_only}
+            agg["recourse_by_subgroup"] = {
+                g: per_person.groupby(g)["has_actionable"].agg(["mean", "count"]).round(3).to_dict("index")
+                for g in ds.subgroups
+            }
+            if "changed_features" in per_person:
+                changed = per_person["changed_features"].dropna().str.split(";").explode()
+                agg["features_changed_freq"] = (changed.value_counts() / len(per_person)).round(3).to_dict()
+            summary["conditions"][name] = agg
+            print(json.dumps({k: v for k, v in agg.items() if k != "features_changed_freq"}, indent=2))
+            # Grava a cada condição, para um travamento não apagar as anteriores.
+            (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
 
     progress.finish()
     print(f"\nResultados em {out}")
