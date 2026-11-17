@@ -83,6 +83,10 @@ def test_published_consensus_lists_are_the_registered_ones():
     assert (adult["immutable"], adult["increase_only"]) == (["age", "race", "sex"], [])
     assert (compas["immutable"], compas["increase_only"]) == (
         ["age", "c_charge_degree", "race", "sex"], [])
+    taiwan = REFERENCES["taiwan"]["consensus"]  # D45: Ustun + StEP (com 2 listas, a união)
+    assert (taiwan["immutable"], taiwan["increase_only"]) == (
+        ["AGE", "MARRIAGE", "PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6", "SEX"],
+        ["EDUCATION"])
 
 
 def test_group_lists_match_the_member_csvs():

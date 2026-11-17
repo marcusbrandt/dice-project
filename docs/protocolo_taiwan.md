@@ -46,10 +46,13 @@ Listas em `src/diceproj/reference.py` (`REFERENCES["taiwan"]`):
 |---|---|---|---|
 | `group` (principal): Maioria do grupo, cega | `SEX`, `PAY_*`, `BILL_AMT*`, `PAY_AMT*` | `AGE`, `EDUCATION` | `LIMIT_BAL`, `MARRIAGE` |
 | `group_window` (sensibilidade "janela móvel") | `SEX` | `AGE`, `EDUCATION` | `LIMIT_BAL`, `MARRIAGE` e os 18 mensais |
-| Ustun, Spangher e Liu (2019), secundária | estado civil, idade, histórico de atraso | escolaridade | (conferir o mapeamento) |
+| `ustun`: Ustun, Spangher e Liu (2019), publicada | `MARRIAGE`, `AGE`, `PAY_*` | `EDUCATION` | `BILL_AMT*`, `PAY_AMT*` (`SEX` e `LIMIT_BAL` não julgados) |
+| `step`: Hamer et al. (2024), publicada | `MARRIAGE`, `AGE`, `SEX` | `EDUCATION` | o resto, inclusive todos os mensais |
+| `consensus` das duas publicadas (secundária) | `MARRIAGE`, `AGE`, `SEX`, `PAY_*` | `EDUCATION` | `LIMIT_BAL`, `BILL_AMT*`, `PAY_AMT*` |
 
 - **Referência principal: A lista do grupo.** É a única cega (ninguém viu o detector na
-  Taiwan). Kappa de Fleiss 0,51; os membros divergiram em `EDUCATION` e nos `PAY_*`.
+  Taiwan). Kappa de Fleiss 0,51; os membros divergiram em `EDUCATION` e nos `PAY_*`. A
+  secundária é o `consensus` das listas publicadas.
 - **Por que há a sensibilidade:** A proposta (D43) supunha que o grupo trataria os
   atributos mensais como "janela móvel" (mudáveis, porque o cliente pode pagar em dia daqui
   para frente). A maioria os marcou como imutáveis: As colunas têm nome de mês fixo
@@ -59,11 +62,14 @@ Listas em `src/diceproj/reference.py` (`REFERENCES["taiwan"]`):
 - **Consequência a reportar:** Com a lista principal, uma saída só é acionável se mudar
   `LIMIT_BAL` (decidido pelo banco, não pelo cliente), `MARRIAGE` (o caso ético citado no
   formulário) ou `AGE`/`EDUCATION` para cima.
-- Mapeamento da lista de Ustun para as colunas brutas: "Histórico de atraso" = `PAY_0` a
-  `PAY_6`. A versão processada deles usa atributos derivados e não tem o sexo; o mapeamento
-  deve ser conferido no PDF antes de rodar.
-- Segunda lista publicada: Procurar antes de rodar, como na D38. Se não houver, dizer no
-  relatório.
+- Mapeamento da lista de Ustun (D45, conferido no PDF e nos dados processados deles): Os
+  três atributos de atraso imutáveis são derivados só dos `PAY_*` (iguais em 100% das
+  linhas), e os padrões de gasto e pagamento mutáveis vêm de `BILL_AMT*` e `PAY_AMT*`. A
+  base deles não tem `SEX` nem `LIMIT_BAL`.
+- Segunda lista publicada (D45): Hamer et al. (2024), StEP, que usa as colunas brutas. Com
+  duas listas, o `consensus` (regra da D15, metade das listas) é a união das duas.
+- As listas publicadas divergem entre si justamente nos `PAY_*` (Ustun fixa, StEP não), e
+  as duas deixam livres `BILL_AMT*` e `PAY_AMT*`, que a maioria do grupo fixou.
 
 ## 4. Condições
 
@@ -116,8 +122,8 @@ Cada previsão será marcada como confirmada ou não no relatório, sem reescrev
 ## 6. Ordem dos passos
 
 1. ~~Lista do grupo com a parte da Taiwan preenchida pelos três.~~ Feito em 17/11/2026.
-2. Procurar a segunda lista publicada e conferir o mapeamento da lista de Ustun; só então
-   ela entra em `reference.py`.
+2. ~~Procurar a segunda lista publicada e conferir o mapeamento da lista de Ustun.~~ Feito em
+   17/11/2026 (D45).
 3. ~~Aprovação deste protocolo pelo grupo.~~ Feito em 17/11/2026 (D44).
 4. Implementar o `Dataset` da Taiwan e o detector temporal, com teste em dados sintéticos.
 5. Rodar as 5 sementes no `tmux`; depois as métricas pós-geração e os subgrupos.

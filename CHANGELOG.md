@@ -47,12 +47,25 @@ Categorias usadas em cada entrada:
   - Protocolo da Taiwan (D43) aprovado com esses ajustes. P1 a P6 ficam como estavam (P3 e
     P4 supunham pagamentos livres); P7 e P8 acrescentadas antes de qualquer rodada.
 
-**Pendências**
-- A lista de Ustun et al. entra em `reference.py` só depois de conferido o mapeamento para
-  as colunas brutas da Taiwan.
-- O histórico do repositório tem as marcações do Ricardo no `modelo.csv` entre 16:27 e 16:34
-  de 15/11/2026 (commits `3c453d5` e `ab10130`). Confirmar com o André que ele não as viu
-  antes de preencher; se viu, registrar no relatório.
+- **D45. Listas publicadas da Taiwan:**
+  - Ustun, Spangher e Liu (2019), arXiv 1809.06514v2, seção 4.1 (p. 10) e tabela 1 do
+    apêndice C.1 (p. 25). A base processada deles usa atributos derivados; conferido nos
+    dados deles que os três atributos de atraso imutáveis vêm só dos `PAY_*`
+    (`TotalMonthsOverdue` = soma dos `PAY_*` positivos, `HistoryOfOverduePayments` = algum
+    positivo, iguais em 100% das linhas) e que os mutáveis vêm de `BILL_AMT*` e `PAY_AMT*`.
+    Lista: Imutáveis `AGE`, `MARRIAGE`, `PAY_*`; `EDUCATION` só aumenta; `SEX` e `LIMIT_BAL`
+    não julgados.
+  - Segunda lista: Hamer et al., "Simple Steps to Success" (StEP), TMLR 10/2024, arXiv
+    2306.15557v3, apêndice C.1 (p. 21), colunas brutas: Imutáveis `MARRIAGE`, `AGE`, `SEX`;
+    `EDUCATION` só aumenta (o artigo diz que isso vale só para o método deles).
+  - Descartados: MACE (Karimi et al., 2020) usa a Taiwan com o pré-processamento de Ustun,
+    mas só restringe a idade, e no Adult; Counterfactual Training (2601.16205) só fixa a
+    idade, como ilustração. Nenhum dos dois define uma lista para a Taiwan.
+  - `consensus` da Taiwan (regra da D15; com duas listas, a união): Imutáveis `AGE`,
+    `MARRIAGE`, `SEX`, `PAY_*`; `EDUCATION` só aumenta. Fica como referência secundária.
+- O André confirmou que não viu as marcações do Ricardo, que ficaram no `modelo.csv` entre
+  16:27 e 16:34 de 15/11/2026 (commits `3c453d5` e `ab10130`). As três listas são
+  independentes.
 
 ## 2026-11-14: Protocolo da Taiwan (proposta, D43)
 

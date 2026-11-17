@@ -154,10 +154,42 @@ COMPAS_ENSEMBLE = {
     "increase_only": [],
 }
 
+# --------------------------------------------------------------------- Taiwan
+
+# Ustun, Spangher e Liu, "Actionable Recourse in Linear Classification", FAT* 2019,
+# arXiv 1809.06514v2. Seção 4.1 (p. 10): "We assume that individuals can only change their
+# spending and payment patterns and education" e "EducationLevel can only increase";
+# tabela 1 do apêndice C.1 (p. 25) marca como não mutáveis Married, Single, as faixas de
+# idade, TotalOverdueCounts, TotalMonthsOverdue e HistoryOfOverduePayments.
+# Mapeamento para as colunas brutas (D45), conferido nos dados deles
+# (`data/candidates/taiwan_ustun/`): TotalMonthsOverdue = soma dos PAY_* positivos e
+# HistoryOfOverduePayments = algum PAY_* positivo (iguais em 100% das linhas), então os
+# atributos de atraso imutáveis são PAY_0 a PAY_6. Os mutáveis (maior fatura, último
+# pagamento etc.) vêm de BILL_AMT* e PAY_AMT*. A base deles não tem SEX nem LIMIT_BAL.
+# A idade é imutável (não "só aumenta") na tabela deles.
+TAIWAN_USTUN = {
+    "name": "ustun",
+    "immutable": ["AGE", "MARRIAGE", "PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"],
+    "increase_only": ["EDUCATION"],
+    "not_judged": ["SEX", "LIMIT_BAL"],
+}
+
+# StEP: Hamer, Perello, Valladares, Viswanathan e Zick, "Simple Steps to Success: A Method
+# for Step-Based Counterfactual Explanations", TMLR 10/2024, arXiv 2306.15557v3, apêndice
+# C.1 (p. 21), colunas brutas da UCI: "We set "MARRIAGE", "AGE", and "SEX" as immutable
+# features. For StEP we set "EDUCATION" as an ordinal feature that can only increase."
+# (O "só aumenta" vale só para o método deles; registrado como está.)
+TAIWAN_STEP = {
+    "name": "step",
+    "immutable": ["AGE", "MARRIAGE", "SEX"],
+    "increase_only": ["EDUCATION"],
+}
+
 PUBLISHED = {
     "german": [GERMAN_C_DICE, GERMAN_CE_OCL, GERMAN_ENSEMBLE, GERMAN_ELLICE],
     "adult": [ADULT_C_DICE, ADULT_CARLA, ADULT_ENSEMBLE, ADULT_MCCE],
     "compas": [COMPAS_CARLA, COMPAS_ENSEMBLE],
+    "taiwan": [TAIWAN_USTUN, TAIWAN_STEP],
 }
 
 
@@ -225,6 +257,5 @@ REFERENCES = {
 }
 for _name, _ref in GROUP.items():
     REFERENCES.setdefault(_name, {})["group"] = _ref
-# Taiwan (D44): A lista de Ustun et al. (2019) entra depois de conferido o mapeamento para
-# as colunas brutas (protocolo, seção 3); por isso ainda não há `consensus`.
+# Taiwan (D44): A principal é `group`, não `consensus` (protocolo, seção 3).
 REFERENCES["taiwan"]["group_window"] = TAIWAN_GROUP_WINDOW
