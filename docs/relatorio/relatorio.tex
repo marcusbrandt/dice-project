@@ -1,9 +1,11 @@
 % Rascunho do relatório final (PGENE587, XAI). Classe IEEEtran, modo conferência.
 % Compilar no Overleaf (já tem o IEEEtran) ou com `latexmk -pdf relatorio.tex`.
 % Números: README.md e CHANGELOG.md. Origem de cada tabela (só neste comentário; os códigos
-% de decisão não entram no texto): Tabela I, D33; Tabela II, D40 e D41; Tabela III, D31;
-% Tabela IV, scripts/subgroups.py.
-% Trechos marcados com "PENDENTE" ainda dependem de dados ou do grupo.
+% de decisão não entram no texto): Tabela I (listas da Taiwan), D44 e D45; Tabela II
+% (previsões), docs/protocolo_taiwan.md; Tabela III, D33; Tabela IV, D40 e D41; Tabela V, D31;
+% Tabela VI, scripts/subgroups.py; Tabela VII (Taiwan), results/seeds/taiwan/*/summary.json;
+% Tabela VIII (custo do PC), results/fast_pc/check.json e log da semente 42 (D48).
+% Entrega parcial: 27/11/2026. A seção "O que falta" lista o que ainda depende de rodadas.
 \documentclass[conference]{IEEEtran}
 % Preâmbulo do template oficial (IEEE-conference-template-062824, em template/)
 \usepackage{cite}
@@ -18,6 +20,8 @@
 \usepackage{booktabs}
 \usepackage{url}
 \newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+\DeclareMathOperator{\MAD}{MAD}
+\DeclareMathOperator{\Var}{Var}
 
 \begin{document}
 
@@ -54,7 +58,12 @@ dois métodos de busca. O detector não supera o controle trivial em nenhuma bas
 Onde parecia ajudar, os contrafactuais pediam mudanças implausíveis, como ganhos de capital
 de dezenas de milhares de dólares ou aumento do histórico juvenil. Mostramos que o detector
 mede acoplamento entre atributos e custo de mudança, não imutabilidade, e que esta não é
-identificável em dados transversais.
+identificável em dados transversais. Numa quarta base, com seis meses de histórico por cliente
+(Taiwan), registramos o protocolo antes de rodar e acrescentamos um detector temporal.
+Resultados parciais mostram que a resposta depende de como se classifica o histórico de
+pagamento: Pela lista dos autores, nenhum cliente negado tem saída viável no DiCE original;
+com o histórico tratado como mudável, 64\% têm. O componente causal do detector não escala
+para essa base, e explicamos o custo com a fórmula do número de testes do algoritmo PC.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -76,6 +85,12 @@ foi: Que fração dos clientes negados tem uma saída viável, por subgrupo, e c
 muda quando as restrições são \emph{detectadas automaticamente, por critério matemático e
 sem especialista}, a partir de dados de um único momento?
 
+A proposta é estimar, para cada atributo, uma pontuação de dificuldade de mudança só com
+os dados de treino, e passar os atributos mais difíceis ao DiCE pelos parâmetros públicos da
+biblioteca (\texttt{features\_to\_vary}, pesos e faixas permitidas), sem modificá-la. A
+avaliação compara o detector com o DiCE original, com restrições escritas à mão a partir da
+literatura e com controles triviais, no mesmo protocolo.
+
 Contribuições:
 \begin{itemize}
   \item Um detector de atributos difíceis de mudar a partir de três pontuações (grafo
@@ -85,6 +100,12 @@ Contribuições:
   (fixar só a idade; fixar atributos sorteados), cinco sementes e dois métodos de busca.
   \item Um resultado negativo documentado: O detector não supera o controle trivial, e os
   ganhos aparentes vêm de artefatos de busca e de lacunas das listas de referência.
+  \item Um estudo numa base com histórico mensal (Taiwan), com previsões registradas antes de
+  rodar, um detector temporal, uma lista de restrições feita de forma independente pelos três
+  autores (com medida de concordância) e duas listas publicadas.
+  \item Uma análise do custo do componente causal: A fórmula do número de testes do PC
+  explica por que ele não termina na Taiwan, e uma implementação paralela, com resultado
+  idêntico ao da biblioteca, reduz o tempo de semanas para horas.
 \end{itemize}
 
 % ------------------------------------------------------------------------------------
@@ -108,40 +129,139 @@ mostram que métodos de explicação destacam ou mudam atributos imutáveis; Ngu
 al.~\cite{frpd2023} apontam que as restrições ainda exigem especialista. O
 DiCE-Extended~\cite{diceext2025} acrescenta robustez à perda do DiCE com imutáveis dados à mão.
 
-\pendente{Repetir a busca bibliográfica perto da entrega (proposta).}
+\textbf{A base de Taiwan.} A base de inadimplência de cartão de crédito de Yeh e
+Lien~\cite{yeh2009} é usada em trabalhos de recurso com listas de imutáveis escritas à mão:
+Ustun et al.~\cite{ustun2019} fixam estado civil, idade e histórico de atraso, e o
+StEP~\cite{hamer2024} fixa estado civil, idade e sexo. O MACE~\cite{karimi2020} usa a mesma
+base sem lista própria. Nenhum desses trabalhos usa os seis meses de histórico para decidir o
+que muda.
+
+\textbf{Custo do algoritmo PC.} Kalisch e Bühlmann~\cite{kalisch2007} limitam o custo do PC no
+pior caso por $O(p^q)$, em que $p$ é o número de variáveis e $q$ o maior número de vizinhos. A
+versão estável de Colombo e Maathuis~\cite{colombo2014} remove arestas só no fim de cada
+nível, o que torna os testes de um nível independentes e paralelizáveis; Le et
+al.~\cite{le2016} exploram isso em processadores de vários núcleos.
 
 % ------------------------------------------------------------------------------------
 \section{Método}
 
+\subsection{Formulação}
+Seja $f:\mathcal{X}\to\{0,1\}$ o classificador, com 1 como classe desejada (crédito
+aprovado), e $x$ um cliente com $f(x)=0$. O DiCE~\cite{mothilal2020} busca $k$
+contrafactuais $c_1,\dots,c_k$ minimizando
+\begin{equation}
+\frac{1}{k}\sum_{i=1}^{k}\ell\big(f(c_i),1\big)
++\frac{\lambda_1}{k}\sum_{i=1}^{k}d(c_i,x)
+-\lambda_2\,\mathrm{div}(c_1,\dots,c_k),
+\label{eq:dice}
+\end{equation}
+em que $\ell$ é a perda de validade, $\mathrm{div}$ mede a diversidade do conjunto e a
+distância soma uma parte contínua e uma categórica:
+\begin{equation}
+d(c,x)=\frac{1}{|C|}\sum_{j\in C}\frac{|c_j-x_j|}{\MAD_j}
++\frac{1}{|D|}\sum_{j\in D}\mathbb{1}[c_j\neq x_j],
+\label{eq:dist}
+\end{equation}
+com $C$ e $D$ os atributos contínuos e categóricos e $\MAD_j$ o desvio absoluto mediano do
+atributo $j$ no treino. As restrições entram de duas formas: Um atributo fixo sai do conjunto
+de atributos que a busca pode mudar, e um atributo ``só aumenta'' ganha, para cada cliente, a
+faixa permitida $[x_j,\max_j]$.
+
+Dada uma lista de referência com atributos imutáveis $I$ e ``só aumenta'' $U$, um
+contrafactual é \emph{acionável} se $c_j=x_j$ para todo $j\in I$ e $c_j\geq x_j$ para todo
+$j\in U$. A métrica principal é a fração de clientes com saída:
+\begin{equation}
+R=\frac{1}{N}\sum_{n=1}^{N}\mathbb{1}\big[\exists\,c\in\mathcal{C}_n:\ f(c)=1,\
+A(c,x_n),\ P(c)\big],
+\label{eq:metric}
+\end{equation}
+em que $\mathcal{C}_n$ são os contrafactuais do cliente $n$, $A$ indica acionável e $P$
+plausível (Seção~\ref{sec:metricas}).
+
 \subsection{Detector}
-Para cada atributo calculamos três pontuações, só com os dados de treino, sem a variável de
-saída e sem as listas de referência:
+Para cada atributo $j$ calculamos três pontuações, só com os dados de treino, sem a variável
+de saída e sem as listas de referência:
 \begin{enumerate}
-  \item \textbf{Grafo causal:} Fração dos outros atributos ligados a este no esqueleto do
-  grafo do algoritmo PC. Usamos só o esqueleto porque a orientação das arestas errou
-  justamente os atributos demográficos (por exemplo, \texttt{job}$\rightarrow$\texttt{age}).
+  \item \textbf{Grafo causal:} Fração dos outros atributos ligados a $j$ no esqueleto do
+  grafo do algoritmo PC, $s^{\mathrm{c}}_j=\deg(j)/(p-1)$. Usamos só o esqueleto porque a
+  orientação das arestas errou justamente os atributos demográficos (por exemplo,
+  \texttt{job}$\rightarrow$\texttt{age}).
   \item \textbf{Previsibilidade condicional:} $R^2$ com validação cruzada de uma floresta
-  aleatória que prevê o atributo a partir dos demais (pseudo-$R^2$ de McFadden para
-  categóricos). Alto indica atributo ``amarrado'' aos outros.
+  aleatória que prevê $x_j$ a partir dos demais atributos. Para categóricos, o pseudo-$R^2$ de
+  McFadden, $1-\mathcal{L}_{\mathrm{modelo}}/\mathcal{L}_{\mathrm{marginal}}$, com
+  $\mathcal{L}$ a log-perda. Valor alto indica atributo ``amarrado'' aos outros.
   \item \textbf{Custo por percentil}~\cite{ustun2019}: Deslocamento médio no percentil ao
-  mover o atributo um passo; para categóricos, 1 menos a frequência da categoria alternativa
-  mais comum.
+  mover o atributo um passo, $s^{\mathrm{p}}_j=\mathbb{E}\big[F_j(x_j+\MAD_j)-F_j(x_j)\big]$,
+  com $F_j$ a distribuição acumulada no treino; para categóricos, 1 menos a frequência da
+  categoria alternativa mais comum.
 \end{enumerate}
-A dificuldade é a média dos postos normalizados das três pontuações. Atributos com
-dificuldade $\geq 0{,}6$ ficam fixos (\texttt{features\_to\_vary}); os pesos dos contínuos
-são os do DiCE ($1/\mathrm{MAD}$). O detector foi desenvolvido só no Adult e congelado
-antes da avaliação nas bases de teste. Uma variante (\emph{detector + fundo}) recebe como
-conhecimento de fundo quais atributos são raízes do grafo; ela não é automática e serve só
-de comparação.
+As escalas são diferentes, então a dificuldade é a média dos postos normalizados:
+$\delta_j=\frac{1}{3}\sum_{s}\tilde r_s(j)$, com $\tilde r_s(j)\in[0,1]$ o posto de $j$ na
+pontuação $s$. Atributos com $\delta_j\geq 0{,}6$ ficam fixos; os pesos dos contínuos são os do
+DiCE ($1/\MAD_j$). O detector foi desenvolvido só no Adult e congelado antes da avaliação nas
+bases de teste. Uma variante (\emph{detector + fundo}) recebe como conhecimento de fundo quais
+atributos são raízes do grafo; ela não é automática e serve só de comparação.
+
+\subsection{O algoritmo PC e seu custo}
+\label{sec:pc}
+O PC parte do grafo completo e remove a aresta entre $x$ e $y$ quando encontra um conjunto
+$S$ de vizinhos de $x$ tal que $x$ e $y$ são independentes dado $S$. Os atributos contínuos
+são discretizados em 5 quantis, e a independência é testada com a estatística
+\begin{equation}
+G^2=2\sum_{s}\sum_{a,b}O_{abs}\ln\frac{O_{abs}}{E_{abs}},\qquad
+E_{abs}=\frac{O_{a\cdot s}\,O_{\cdot bs}}{O_{\cdot\cdot s}},
+\label{eq:gsq}
+\end{equation}
+com $O$ as contagens observadas em cada combinação de valores de $x$, $y$ e $S$, comparada a
+uma $\chi^2$ ao nível $\alpha=0{,}05$. Os tamanhos de $S$ crescem de um em um (a
+\emph{profundidade} $\ell$). Na versão estável~\cite{colombo2014}, que usamos, todos os
+subconjuntos de cada tamanho são testados, e as arestas só saem no fim da profundidade. O
+número de testes na profundidade $\ell$ é, então,
+\begin{equation}
+T_\ell=\sum_{x}\deg_\ell(x)\binom{\deg_\ell(x)-1}{\ell},
+\label{eq:tests}
+\end{equation}
+com $\deg_\ell(x)$ o número de vizinhos de $x$ no início da profundidade. Se o grafo para de
+mudar, o total restante fica perto de $\sum_x\deg(x)\,2^{\deg(x)-1}$: Exponencial no grau,
+como o limite $O(p^q)$ de Kalisch e Bühlmann~\cite{kalisch2007}. No pior caso (grafo
+completo do início ao fim) são $p(p-1)\,2^{p-2}$ testes: $3{,}2\times10^5$ com os 13 atributos
+do Adult e $1{,}06\times10^9$ com os 23 da Taiwan.
+
+Na Taiwan, a implementação da biblioteca \texttt{causal-learn} não terminou em mais de 12
+horas. Reimplementamos só a etapa do esqueleto, com três mudanças que não alteram o
+resultado: Cada teste roda uma vez (a biblioteca testa $(x,y\mid S)$ e $(y,x\mid S)$ e
+guarda todos os p-valores); os testes de cada profundidade são divididos entre núcleos, o que
+a versão estável permite; e a variante com conhecimento de fundo reaproveita o esqueleto, que
+é o mesmo porque as raízes só proíbem direções. Conferimos que o grafo orientado e os
+conjuntos separadores são idênticos aos da biblioteca no Adult, no German Credit, no COMPAS e
+em amostras da Taiwan.
+
+\subsection{Detector temporal}
+Na Taiwan, três grupos de atributos são medidos em seis meses: Situação do pagamento,
+valor da fatura e valor pago. Para cada grupo $g$, com $x_{i,t}$ o valor do cliente $i$ no mês
+$t$, calculamos a fração da variância que acontece dentro da mesma pessoa:
+\begin{equation}
+w_g=\frac{\frac{1}{n}\sum_{i=1}^{n}\Var_t(x_{i,t})}{\Var_{i,t}(x_{i,t})}.
+\label{eq:within}
+\end{equation}
+É um menos a correlação intraclasse. Valor alto indica que o atributo muda de um mês para o
+outro na mesma pessoa. Regras, fixadas antes de rodar: Grupos com $w_g\geq 0{,}10$ ficam
+livres e os demais fixos; os atributos medidos uma vez só (limite, sexo, escolaridade, estado
+civil e idade) ficam fixos, porque não há evidência de que mudem. Uma variante deixa esses
+últimos livres. A ressalva é que quais colunas a base repete foi escolha de quem a montou:
+Fixar ``o que não se repete'' usa esse conhecimento, não o descobre.
 
 \subsection{Condições}
 Todas as condições usam o mesmo modelo, os mesmos clientes negados e $k=4$ contrafactuais:
 \begin{itemize}
   \item \textbf{Original:} DiCE sem restrições; mostra o sinal de viés.
-  \item \textbf{Manual:} Restrições da lista de consenso (abaixo); é o teto de comparação.
+  \item \textbf{Manual:} Restrições da lista de referência principal (o consenso publicado nas
+  três primeiras bases; a lista do grupo na Taiwan); é o teto de comparação.
   \item \textbf{Detector} e \textbf{detector + fundo}.
   \item \textbf{Controles:} \texttt{age\_only} fixa só a idade; \texttt{random\_k} fixa o
   mesmo número de atributos que o detector, sorteados.
+  \item \textbf{Só na Taiwan:} Detector temporal, sua variante, e a condição manual com a
+  leitura ``janela móvel'' da lista do grupo (abaixo).
 \end{itemize}
 
 \subsection{Padrão-ouro}
@@ -154,19 +274,60 @@ Adult, \texttt{age}, \texttt{race} e \texttt{sex}; COMPAS, \texttt{age},
 lista, a fração de contrafactuais acionáveis do DiCE original no German Credit vai de 3\% a
 93\%.
 
+\textbf{Lista do grupo.} Cada autor marcou sozinho, para cada atributo das quatro bases, se
+um banco poderia pedir a mudança a um cliente negado (imutável, só aumenta ou mutável), com um
+critério combinado antes para histórico: A recomendação pode pedir para esperar; um período
+encerrado ou uma contagem acumulada não mudam; uma janela dos últimos meses muda. A lista do
+grupo é a da maioria (2 de 3). A concordância é o kappa de Fleiss~\cite{fleiss1971},
+\begin{equation}
+\kappa=\frac{\bar P-\bar P_e}{1-\bar P_e},\qquad \bar P_e=\sum_j p_j^2,
+\label{eq:kappa}
+\end{equation}
+\begin{equation*}
+\bar P=\frac{1}{N}\sum_{i=1}^{N}\frac{\sum_j n_{ij}(n_{ij}-1)}{m(m-1)},
+\end{equation*}
+com $n_{ij}$ o número de autores que deram a categoria $j$ ao atributo $i$, $m=3$ autores e
+$p_j$ a fração de marcações na categoria $j$. Nas três primeiras bases a lista não é cega
+(os autores já tinham visto o detector) e entra só no painel; na Taiwan é a referência
+principal. A Tabela~\ref{tab:twlists} mostra as listas da Taiwan. A maioria tratou as colunas
+mensais, que têm o nome do mês (``setembro de 2005''), como período encerrado; por isso a
+leitura ``janela móvel'', com essas colunas mutáveis, entra como análise de sensibilidade. O
+mapeamento da lista de Ustun et al., que usa atributos derivados, foi conferido nos dados
+processados dos autores: Os atributos de atraso imutáveis vêm só da situação do pagamento.
+
+\begin{table}[t]
+\centering
+\caption{Listas de referência da Taiwan.}
+\label{tab:twlists}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Lista & Imutáveis & Só aumenta \\
+\midrule
+Grupo (principal) & Sexo; situação, fatura e valor & Idade, \\
+ & pago dos 6 meses & escolaridade \\
+Grupo, janela móvel & Sexo & Idade, escol. \\
+Ustun et al.~\cite{ustun2019} & Estado civil, idade, situação & Escolaridade \\
+ & do pagamento dos 6 meses & \\
+StEP~\cite{hamer2024} & Estado civil, idade, sexo & Escolaridade \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Métricas}
-A métrica principal é a fração de clientes com ao menos um contrafactual válido,
-\emph{acionável} (não muda atributo imutável do consenso) e \emph{plausível} (não cria um par
-de categorias raro no treino). O DiCE gera 12 contrafactuais por cliente, os implausíveis são
-descartados e ficam até 4. Como o filtro e a métrica usam a mesma regra, verificamos também
-com uma medida independente: Um contrafactual é implausível se fica mais longe do treino
-(distância de Gower ao vizinho mais próximo) do que 95\% das pessoas reais do teste. Reportamos
-ainda as métricas do artigo original (validade, proximidade, esparsidade, diversidade) e a
-robustez a pequenos desvios.
+\label{sec:metricas}
+A métrica principal é a da Eq.~\eqref{eq:metric}: Fração de clientes com ao menos um
+contrafactual válido, acionável e \emph{plausível} (não cria um par de categorias raro no
+treino). O DiCE gera 12 contrafactuais por cliente, os implausíveis são descartados e ficam
+até 4. Como o filtro e a métrica usam a mesma regra, verificamos também com uma medida
+independente: Um contrafactual é implausível se fica mais longe do treino (distância de Gower
+ao vizinho mais próximo) do que 95\% das pessoas reais do teste. Reportamos ainda as métricas
+do artigo original (validade, proximidade, esparsidade, diversidade) e a robustez a pequenos
+desvios.
 
 \subsection{Busca e teto de chamadas}
-Usamos o método \texttt{genetic} do DiCE sobre uma rede MLP do scikit-learn e, como
-comparação, o método \texttt{gradient} do artigo original sobre uma rede equivalente em
+Usamos o método \texttt{genetic} do DiCE sobre uma rede MLP do scikit-learn (20 neurônios) e,
+como comparação, o método \texttt{gradient} do artigo original sobre uma rede equivalente em
 PyTorch. A inicialização do \texttt{genetic} sorteia candidatos até achar um número fixo de
 válidos, sem limite de tentativas; quando as restrições deixam pouca região permitida, ela não
 termina. Limitamos as chamadas ao modelo a 150.000 por cliente; acima disso, o cliente conta
@@ -175,9 +336,38 @@ como sem contrafactual.
 \subsection{Protocolo}
 O Adult é a base de desenvolvimento; German Credit e COMPAS são bases de teste, vistas uma
 única vez com o detector congelado. Cada base roda com cinco sementes (42, 1, 2, 3 e 4), que
-mudam a divisão treino/teste, o modelo e a amostra de clientes: Todos os negados do teste no
-German Credit (44 a 59) e 100 no Adult e no COMPAS. A análise entre sementes é descritiva;
-dentro de cada semente, comparamos condições cliente a cliente com o teste de McNemar.
+mudam a divisão treino/teste (80/20), o modelo e a amostra de clientes: Todos os negados do
+teste no German Credit (44 a 59) e 100 no Adult, no COMPAS e na Taiwan. A análise entre
+sementes é descritiva; dentro de cada semente, comparamos condições cliente a cliente com o
+teste de McNemar.
+
+\textbf{Taiwan.} Os 30 mil clientes têm 23 atributos e 22\% de inadimplentes; os códigos de
+escolaridade e estado civil sem documentação foram agrupados em ``outros'' antes de carregar
+a base. O protocolo foi registrado antes de carregar a base no projeto, e as listas do grupo
+foram preenchidas antes de qualquer rodada. A Tabela~\ref{tab:predictions} traz as previsões
+registradas; P1 a P6 foram escritas antes das listas do grupo, e P7 e P8 depois delas, mas
+antes de rodar. O modelo tem AUC entre 0,77 e 0,79 nas cinco sementes.
+
+\begin{table}[t]
+\centering
+\caption{Previsões registradas antes de rodar na Taiwan e situação parcial.}
+\label{tab:predictions}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.4cm}p{5.6cm}p{1.6cm}}
+\toprule
+ & Previsão & Situação \\
+\midrule
+P1 & O detector congelado fixa a maioria dos atributos mensais e deixa sexo e estado civil livres & Em execução \\
+P2 & O detector congelado fica abaixo do \texttt{age\_only} & Em execução \\
+P3 & Com a lista do grupo, o original tem mais saídas que a média das outras bases (66\%) & Não (0\%) \\
+P4 & Com a lista de Ustun, o original tem bem menos saídas que com a do grupo & Não (0\% e 0\%) \\
+P5 & O detector temporal fica perto da condição manual & Não (0\% e 87\%) \\
+P6 & A variante do detector temporal fica perto do original & Sim (idêntica) \\
+P7 & Com a lista do grupo, o original fica abaixo de 20\%, e a maioria das saídas que sobram muda o limite ou o estado civil & Sim (0\%); não sobram saídas \\
+P8 & A manual com janela móvel fica 30 pontos acima da manual & Não (+12,8) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ------------------------------------------------------------------------------------
 \section{Resultados}
@@ -327,6 +517,94 @@ COMPAS & Sexo & $-18{,}4$ & $-25{,}8$ & $-29{,}4$ & $-12{,}6$ \\
 \end{tabular}
 \end{table}
 
+\subsection{Taiwan: Resultados parciais}
+A Tabela~\ref{tab:taiwan} mostra as seis condições que não dependem do grafo causal, nas
+cinco sementes, avaliadas com cada lista. O detector congelado ainda está em execução
+(Seção~\ref{sec:custo}).
+
+\begin{table}[t]
+\centering
+\caption{Taiwan: Clientes com saída acionável e plausível (\%), média de 5 sementes, conforme
+a lista usada na avaliação.}
+\label{tab:taiwan}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Condição & Grupo & Janela & Publicadas & StEP \\
+ & (principal) & móvel & (consenso) & \\
+\midrule
+Original & 0,0 & 64,0 & 0,0 & 21,8 \\
+Manual (grupo) & 87,2 & 87,2 & 50,8 & 50,8 \\
+Manual (janela móvel) & 0,0 & 100,0 & 0,0 & 88,8 \\
+\texttt{age\_only} & 0,0 & 91,8 & 0,0 & 83,4 \\
+Detector temporal & 0,0 & 100,0 & 0,0 & 100,0 \\
+Temporal, variante & 0,0 & 64,0 & 0,0 & 21,8 \\
+Detector congelado & \multicolumn{4}{c}{em execução} \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\parbox{\columnwidth}{\footnotesize Publicadas: Consenso de Ustun et al. e StEP (com duas
+listas, a união). Com a lista de Ustun sozinha, os números são os da coluna de consenso.}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{A pergunta da proposta tem resposta extrema.} Pela lista do grupo, o DiCE
+  original não dá saída viável a nenhum dos 500 clientes: Todos os contrafactuais mudam
+  algum atributo mensal (a fatura mais recente muda em 100\% dos clientes e a situação do
+  pagamento do último mês em 97\%). O original também diminui a idade em 50\% dos
+  contrafactuais e muda o sexo em 25\%.
+  \item \textbf{As saídas da condição manual dependem do banco.} Com os atributos mensais
+  fixos, todos os clientes com saída a obtêm mudando o limite de crédito, e 55\% também
+  mudando o estado civil. A saída que sobra é ``o banco aumentar o seu limite'', que não
+  depende do cliente. De 9 a 18 clientes por semente batem no teto de chamadas nessa
+  condição; nas outras, nenhum.
+  \item \textbf{Com a janela móvel, o quadro se inverte.} O original dá saída a 64\% dos
+  clientes, e o detector temporal e a manual com janela móvel, a 100\%.
+  \item \textbf{O detector temporal libera os três grupos mensais.} A fração dentro da pessoa
+  (Eq.~\eqref{eq:within}) foi de 0,29 na situação do pagamento, de 0,67 a 0,70 no valor pago
+  e de 0,103 a 0,106 no valor da fatura, este colado no limiar de 0,10 nas cinco sementes.
+  Com os três grupos livres, a variante sem a regra para atributos não repetidos não fixa
+  nada e coincide com o original.
+\end{itemize}
+
+\subsection{Custo do grafo causal na Taiwan}
+\label{sec:custo}
+A Tabela~\ref{tab:pccost} mostra o PC em amostras do treino da Taiwan. Com mais linhas, o
+teste $G^2$ passa a detectar dependências mais fracas, menos arestas saem, e o maior grau
+sobe de 9 para 17; como o custo é exponencial no grau (Eq.~\eqref{eq:tests}), o número de
+testes cresce muito mais que o número de linhas. Com 8 mil linhas, nenhuma aresta sai da
+profundidade 5 em diante, que responde por cerca de 90\% do tempo: Quase todo o custo
+confirma arestas que não mudam.
+
+No treino completo (24 mil linhas, semente 42), o grafo passou de 253 para 144 arestas até a
+profundidade 8. Um atributo continua ligado a todos os outros 22; pela Eq.~\eqref{eq:tests},
+faltavam até 54 milhões de testes, 84\% deles só desse atributo
+($22\cdot2^{21}\approx4{,}6\times10^7$). Com 8 núcleos, a estimativa é de cerca de um dia por
+semente, contra semanas na implementação original.
+
+\begin{table}[t]
+\centering
+\caption{PC na Taiwan, amostras do treino da semente 42 (com e sem conhecimento de fundo).}
+\label{tab:pccost}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrr}
+\toprule
+Linhas & Maior & Testes & Paralelo & Biblioteca \\
+ & grau & & (10 núcleos) & \\
+\midrule
+1.000 & 9 & 51 mil & 2,8 s & 13 s \\
+2.000 & 11 & 108 mil & 9 s & 51 s \\
+4.000 & 13 & 366 mil & 45 s & 6,5 min \\
+8.000 & 17 & 2,0 milhões & 17 min & $>$1 h \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\parbox{\columnwidth}{\footnotesize Testes contados como na biblioteca
+(Eq.~\eqref{eq:tests}). Tempos com a máquina dividida com outras rodadas. Grafo e conjuntos
+separadores idênticos nas duas implementações até 4 mil linhas; com 8 mil, a biblioteca não
+terminou em 1 hora.}
+\end{table}
+
 % ------------------------------------------------------------------------------------
 \section{Discussão}
 
@@ -352,7 +630,19 @@ uma leitura comum. Na Taiwan, as colunas mensais têm nome de mês fixo, e a mai
 como período encerrado, embora o comportamento de pagamento possa mudar daqui para frente.
 Por isso reportamos as duas leituras. Nas bases German, Adult e COMPAS a lista do grupo não é
 cega, porque os autores já tinham visto as escolhas do detector.
-\pendente{Resultados com a lista do grupo nas quatro bases.}
+
+\textbf{O que a Taiwan mostra.} A parte difícil não é reconhecer a demografia, mas decidir o
+que fazer com o histórico. É ali que as listas publicadas divergem entre si (Ustun et al.
+fixam o histórico de atraso, o StEP não), que os autores divergiram, e é dessa escolha que
+depende a resposta: De 0\% a 64\% dos clientes com saída no DiCE original. Nem os dados de um
+momento, nem uma regra sobre atributos protegidos resolvem essa escolha; ela é normativa. O
+detector temporal mede o que muda dentro da pessoa, mas não diz se é aceitável pedir que o
+cliente mude o seu histórico daqui para frente.
+
+\textbf{Escala do componente causal.} O custo do PC é dominado pelo atributo de maior grau
+(Eq.~\eqref{eq:tests}). Bases com muitos atributos correlacionados, como as de histórico
+mensal, levam o grau ao máximo, e mais dados pioram o custo em vez de ajudar. Um detector
+baseado em grafo causal precisa considerar esse custo antes de ser aplicado a bases maiores.
 
 % ------------------------------------------------------------------------------------
 \section{Limitações}
@@ -365,17 +655,39 @@ cega, porque os autores já tinham visto as escolhas do detector.
   zero.
   \item As bases de teste já tinham sido vistas uma vez antes das cinco sementes; a análise
   entre sementes é descritiva.
+  \item Na Taiwan, a regra do detector temporal para atributos não repetidos usa uma escolha
+  de quem montou a base, e o valor da fatura ficou colado no limiar de 0,10.
+  \item A lista do grupo foi feita por três pessoas, que divergiram no histórico; ela é uma
+  referência, não um padrão-ouro.
 \end{itemize}
 
 % ------------------------------------------------------------------------------------
-\section{Conclusão e trabalhos futuros}
+\section{Conclusão}
 Um detector estatístico de atributos difíceis de mudar, a partir de dados transversais, não
 melhora de forma confiável as restrições do DiCE: Um controle que só fixa a idade empata ou
-vence, e os ganhos aparentes vêm de contrafactuais implausíveis. Como trabalhos futuros,
-propomos (i) uma fonte semântica, como um modelo de linguagem que julgue a mutabilidade pelo
-nome e descrição do atributo, e (ii) dados longitudinais, na base de crédito de Taiwan, que
-tem seis meses de histórico por cliente.
-\pendente{Resultado da Taiwan entra aqui se rodar antes da entrega.}
+vence, e os ganhos aparentes vêm de contrafactuais implausíveis. Na Taiwan, os resultados
+parciais mostram que a fração de clientes com saída depende sobretudo de como se classifica o
+histórico de pagamento, e que o componente causal do detector tem custo exponencial no grau
+do grafo.
+
+\subsection{O que falta para concluir o projeto}
+\begin{enumerate}
+  \item \textbf{Detector congelado na Taiwan:} Terminar as cinco sementes com o PC paralelo
+  (previsão: 21/11) e marcar as previsões P1 e P2.
+  \item \textbf{Análises da Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
+  MAD zero e subgrupos (sexo, idade, escolaridade e estado civil), como nas outras bases.
+  \item \textbf{Lista do grupo nas três primeiras bases:} Reavaliar os contrafactuais já
+  gerados com a lista do grupo (sem gerar novos) e comparar com o consenso publicado.
+  \item \textbf{Busca bibliográfica final} e revisão das referências.
+  \item \textbf{Texto final:} Atualizar resumo, discussão e conclusão com os números
+  completos.
+\end{enumerate}
+
+\subsection{Trabalhos futuros}
+Propomos (i) uma fonte semântica, como uma lista legal de atributos protegidos ou um modelo
+de linguagem que julgue a mutabilidade pelo nome e descrição do atributo, e (ii) critérios
+explícitos para atributos de histórico, que foram a principal fonte de divergência entre as
+listas e entre os autores.
 
 % ------------------------------------------------------------------------------------
 \begin{thebibliography}{99}
@@ -408,6 +720,25 @@ explainers,'' arXiv:2403.13940, 2024.
 \bibitem{mcce2021} A.~Redelmeier, M.~Jullum, K.~Aas e A.~Løland, ``MCCE: Monte Carlo
 sampling of valid and realistic counterfactual explanations for tabular data,''
 arXiv:2111.09790, 2021.
+\bibitem{yeh2009} I.-C. Yeh e C.-H. Lien, ``The comparisons of data mining techniques for the
+predictive accuracy of probability of default of credit card clients,'' \emph{Expert Systems
+with Applications}, vol.~36, n.~2, pp.~2473--2480, 2009.
+\bibitem{hamer2024} J.~Hamer, N.~Perello, J.~Valladares, V.~Viswanathan e Y.~Zick, ``Simple
+steps to success: A method for step-based counterfactual explanations,'' \emph{Transactions on
+Machine Learning Research}, 2024. arXiv:2306.15557.
+\bibitem{karimi2020} A.-H. Karimi, G.~Barthe, B.~Balle e I.~Valera, ``Model-agnostic
+counterfactual explanations for consequential decisions,'' em \emph{Proc. AISTATS}, 2020.
+arXiv:1905.11190.
+\bibitem{kalisch2007} M.~Kalisch e P.~Bühlmann, ``Estimating high-dimensional directed acyclic
+graphs with the PC-algorithm,'' \emph{Journal of Machine Learning Research}, vol.~8,
+pp.~613--636, 2007.
+\bibitem{colombo2014} D.~Colombo e M.~H. Maathuis, ``Order-independent constraint-based causal
+structure learning,'' \emph{Journal of Machine Learning Research}, vol.~15, pp.~3921--3962,
+2014.
+\bibitem{le2016} T.~D. Le, T.~Hoang, J.~Li, L.~Liu, H.~Liu e S.~Hu, ``A fast PC algorithm for
+high dimensional causal discovery with multi-core PCs,'' arXiv:1502.02454, 2015.
+\bibitem{fleiss1971} J.~L. Fleiss, ``Measuring nominal scale agreement among many raters,''
+\emph{Psychological Bulletin}, vol.~76, n.~5, pp.~378--382, 1971.
 \end{thebibliography}
 
 \end{document}
