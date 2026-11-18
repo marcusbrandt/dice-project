@@ -13,7 +13,11 @@
 Compilar (requer `latexmk`, `texlive-publishers` e `texlive-lang-portuguese`):
 
 ```
-cd docs/relatorio && latexmk -pdf relatorio.tex
+cd docs/relatorio && latexmk -pdf relatorio.tex          # com apêndice
+latexmk -pdf -jobname=relatorio-sem-apendice \
+  -usepretex='\def\semapendice{}' relatorio.tex           # sem apêndice
 ```
+
+As duas versões saem da mesma fonte (`\apx{com}{sem}` no texto), para o grupo escolher.
 
 Ou subir `relatorio.tex` no Overleaf, que já tem o `IEEEtran`.
