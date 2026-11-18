@@ -19,7 +19,11 @@
 \usepackage[brazilian]{babel}
 \usepackage{booktabs}
 \usepackage{url}
-\newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+% Versão parcial: O que falta concluir aparece em vermelho. Para a versão final, trocar as
+% duas linhas abaixo por \newcommand{\pendente}[1]{} e \newcommand{\falta}[1]{#1} (o texto de
+% \falta fica, sem cor) e conferir que não sobrou nada em vermelho.
+\newcommand{\pendente}[1]{\textcolor{red}{[A concluir: #1]}}
+\newcommand{\falta}[1]{\textcolor{red}{#1}}
 \DeclareMathOperator{\MAD}{MAD}
 \DeclareMathOperator{\Var}{Var}
 
@@ -65,6 +69,9 @@ pagamento: Pela lista dos autores, nenhum cliente negado tem saída viável no D
 com o histórico tratado como mudável, 64\% têm. O componente causal do detector não escala
 para essa base, e explicamos o custo com a fórmula do número de testes do algoritmo PC.
 \end{abstract}
+
+\noindent\falta{\textbf{Versão parcial.} Os trechos em vermelho indicam o que ainda falta
+concluir (Seção~\ref{sec:falta}).}
 
 \begin{IEEEkeywords}
 explicações contrafactuais, recurso algorítmico, acionabilidade, DiCE
@@ -141,6 +148,8 @@ pior caso por $O(p^q)$, em que $p$ é o número de variáveis e $q$ o maior núm
 versão estável de Colombo e Maathuis~\cite{colombo2014} remove arestas só no fim de cada
 nível, o que torna os testes de um nível independentes e paralelizáveis; Le et
 al.~\cite{le2016} exploram isso em processadores de vários núcleos.
+
+\pendente{Busca bibliográfica final, perto da entrega, e revisão das referências.}
 
 % ------------------------------------------------------------------------------------
 \section{Método}
@@ -357,8 +366,8 @@ antes de rodar. O modelo tem AUC entre 0,77 e 0,79 nas cinco sementes.
 \toprule
  & Previsão & Situação \\
 \midrule
-P1 & O detector congelado fixa a maioria dos atributos mensais e deixa sexo e estado civil livres & Em execução \\
-P2 & O detector congelado fica abaixo do \texttt{age\_only} & Em execução \\
+P1 & O detector congelado fixa a maioria dos atributos mensais e deixa sexo e estado civil livres & \falta{Em execução} \\
+P2 & O detector congelado fica abaixo do \texttt{age\_only} & \falta{Em execução} \\
 P3 & Com a lista do grupo, o original tem mais saídas que a média das outras bases (66\%) & Não (0\%) \\
 P4 & Com a lista de Ustun, o original tem bem menos saídas que com a do grupo & Não (0\% e 0\%) \\
 P5 & O detector temporal fica perto da condição manual & Não (0\% e 87\%) \\
@@ -539,7 +548,7 @@ Manual (janela móvel) & 0,0 & 100,0 & 0,0 & 88,8 \\
 \texttt{age\_only} & 0,0 & 91,8 & 0,0 & 83,4 \\
 Detector temporal & 0,0 & 100,0 & 0,0 & 100,0 \\
 Temporal, variante & 0,0 & 64,0 & 0,0 & 21,8 \\
-Detector congelado & \multicolumn{4}{c}{em execução} \\
+Detector congelado & \multicolumn{4}{c}{\falta{em execução}} \\
 \bottomrule
 \end{tabular}
 \\[2pt]
@@ -567,6 +576,10 @@ listas, a união). Com a lista de Ustun sozinha, os números são os da coluna d
   nada e coincide com o original.
 \end{itemize}
 
+\pendente{Detector congelado e detector + fundo nas cinco sementes; plausibilidade pelo
+vizinho mais próximo, atributos de MAD zero e subgrupos (sexo, idade, escolaridade e estado
+civil) da Taiwan.}
+
 \subsection{Custo do grafo causal na Taiwan}
 \label{sec:custo}
 A Tabela~\ref{tab:pccost} mostra o PC em amostras do treino da Taiwan. Com mais linhas, o
@@ -580,7 +593,8 @@ No treino completo (24 mil linhas, semente 42), o grafo passou de 253 para 144 a
 profundidade 8. Um atributo continua ligado a todos os outros 22; pela Eq.~\eqref{eq:tests},
 faltavam até 54 milhões de testes, 84\% deles só desse atributo
 ($22\cdot2^{21}\approx4{,}6\times10^7$). Com 8 núcleos, a estimativa é de cerca de um dia por
-semente, contra semanas na implementação original.
+semente, contra semanas na implementação original. \pendente{Tempo real e testes por
+profundidade no treino completo das cinco sementes.}
 
 \begin{table}[t]
 \centering
@@ -629,7 +643,8 @@ histórico (condenações anteriores e contagens juvenis): O critério combinado
 uma leitura comum. Na Taiwan, as colunas mensais têm nome de mês fixo, e a maioria as tratou
 como período encerrado, embora o comportamento de pagamento possa mudar daqui para frente.
 Por isso reportamos as duas leituras. Nas bases German, Adult e COMPAS a lista do grupo não é
-cega, porque os autores já tinham visto as escolhas do detector.
+cega, porque os autores já tinham visto as escolhas do detector. \pendente{Reavaliar os
+contrafactuais das três primeiras bases com a lista do grupo e comparar com o consenso.}
 
 \textbf{O que a Taiwan mostra.} A parte difícil não é reconhecer a demografia, mas decidir o
 que fazer com o histórico. É ali que as listas publicadas divergem entre si (Ustun et al.
@@ -671,7 +686,8 @@ histórico de pagamento, e que o componente causal do detector tem custo exponen
 do grafo.
 
 \subsection{O que falta para concluir o projeto}
-\begin{enumerate}
+\label{sec:falta}
+\begin{enumerate}\color{red}
   \item \textbf{Detector congelado na Taiwan:} Terminar as cinco sementes com o PC paralelo
   (previsão: 21/11) e marcar as previsões P1 e P2.
   \item \textbf{Análises da Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
