@@ -700,10 +700,23 @@ do grafo.
 \end{enumerate}
 
 \subsection{Trabalhos futuros}
-Propomos (i) uma fonte semântica, como uma lista legal de atributos protegidos ou um modelo
-de linguagem que julgue a mutabilidade pelo nome e descrição do atributo, e (ii) critérios
-explícitos para atributos de histórico, que foram a principal fonte de divergência entre as
-listas e entre os autores.
+\textbf{Um padrão-ouro verificável, em duas camadas.} Hoje a referência são listas escritas
+por pessoas, que divergem entre si e entre os autores. Dados em painel, com a mesma pessoa
+observada várias vezes, permitem medir quanto cada atributo muda de fato, em que direção e em
+quanto tempo, e validar a parte ``difícil de mudar'' de qualquer detector com uma referência
+empírica, como já fizemos parcialmente com a Eq.~\eqref{eq:within} na Taiwan. Essa camada não
+responde se é aceitável pedir a mudança: O estado civil muda com frequência, mas não deve ser
+recomendado, e o histórico de pagamento muda, mas foi onde os autores divergiram. Propomos,
+por isso, uma segunda camada normativa explícita sobre a empírica, para separar os erros de
+medida dos erros de julgamento. Bases candidatas: A PNAD Contínua~\cite{pnadc}, em que cada
+domicílio é entrevistado em cinco trimestres seguidos (o pareamento de pessoas exige uma
+metodologia própria~\cite{ipea2022}), e a Home Credit Default Risk~\cite{homecredit}, com o
+histórico mensal de crédito de cada cliente.
+
+\textbf{Outras fontes de informação.} Uma fonte semântica, como uma lista legal de atributos
+protegidos ou um modelo de linguagem que julgue a mutabilidade pelo nome e descrição do
+atributo, e critérios explícitos para atributos de histórico, que foram a principal fonte de
+divergência entre as listas e entre os autores.
 
 % ------------------------------------------------------------------------------------
 \begin{thebibliography}{99}
@@ -753,6 +766,13 @@ structure learning,'' \emph{Journal of Machine Learning Research}, vol.~15, pp.~
 2014.
 \bibitem{le2016} T.~D. Le, T.~Hoang, J.~Li, L.~Liu, H.~Liu e S.~Hu, ``A fast PC algorithm for
 high dimensional causal discovery with multi-core PCs,'' arXiv:1502.02454, 2015.
+\bibitem{pnadc} IBGE, ``Pesquisa Nacional por Amostra de Domicílios Contínua: Notas
+metodológicas,'' Instituto Brasileiro de Geografia e Estatística. \pendente{conferir a
+referência exata da nota metodológica.}
+\bibitem{ipea2022} IPEA, ``Sobre a montagem de painéis da PNAD Contínua,'' \emph{Boletim
+Mercado de Trabalho}, n.~73. \pendente{conferir autores e ano.}
+\bibitem{homecredit} Home Credit Group, ``Home Credit Default Risk,'' competição Kaggle, 2018.
+\pendente{conferir as regras de uso dos dados.}
 \bibitem{fleiss1971} J.~L. Fleiss, ``Measuring nominal scale agreement among many raters,''
 \emph{Psychological Bulletin}, vol.~76, n.~5, pp.~378--382, 1971.
 \end{thebibliography}
