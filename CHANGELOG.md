@@ -13,6 +13,29 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-18: Teste G² esparso (D49)
+
+**Adicionado**
+- `src/diceproj/detector/fast_gsq.py`: G² calculado só nas células não vazias da tabela de
+  contagens (a biblioteca monta a tabela completa, quase toda zero quando |S| é grande). Usado
+  pelo PC paralelo a partir de |S| = 7 (`SPARSE_FROM`); abaixo, a biblioteca é mais rápida.
+
+**Resultados**
+- Comparação teste a teste (200 testes por tamanho de S, quatro bases): Maior diferença de
+  p-valor 2,3 × 10⁻¹⁵, decisões (p > 0,05) iguais em 100%. A diferença vem só da ordem da soma
+  em ponto flutuante. Tempo por teste na Taiwan: 21,5 contra 6,9 ms com |S| = 10 (3,1x) e 58,8
+  contra 12,7 ms com |S| = 21 (4,6x).
+- Grafo orientado e conjuntos separadores idênticos aos da biblioteca no Adult, German,
+  COMPAS e Taiwan com 1, 2 e 4 mil linhas (`results/fast_pc/check_sparse.json`). Taiwan, 4 mil
+  linhas: 81 s contra 635 s (4 núcleos, máquina ocupada).
+
+**Decisões**
+- **D49. G² esparso no PC paralelo:** Não muda o detector; ao contrário da D48, o p-valor não
+  é idêntico bit a bit, por isso a garantia é o grafo idêntico, conferido nas quatro bases. As
+  duas filas da Taiwan foram reiniciadas em 18/11 às 19:35 (a semente 42 estava na
+  profundidade 10, a 1 no começo); a estimativa cai de cerca de 28 para 10 a 12 horas por
+  semente.
+
 ## 2026-11-18: PC paralelo com o mesmo resultado (D48)
 
 **Contexto**

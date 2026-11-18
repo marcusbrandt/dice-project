@@ -56,20 +56,32 @@ def worst_case_tests(p: int) -> int:
     return p * (p - 1) * 2 ** (p - 2)
 
 
-def _init_worker(indep_test, alpha):
+def _init_worker(indep_test, alpha, sparse=False):
     _WORKER["test"] = indep_test
     _WORKER["alpha"] = alpha
+    _WORKER["sparse"] = sparse
+
+
+# D49: A partir deste tamanho de S, o G² esparso (`fast_gsq`) é mais rápido que o da
+# biblioteca (medido na Taiwan e no Adult); abaixo, a biblioteca é mais rápida.
+SPARSE_FROM = 7
 
 
 def _run_chunk(chunk):
     """Roda os testes e devolve só os que deram independência (p > alfa)."""
+    from .fast_gsq import gsq_pvalue
+
     test, alpha = _WORKER["test"], _WORKER["alpha"]
+    sparse = _WORKER.get("sparse", False) and test.method == "gsq"
     found = []
     for x, y, S in chunk:
         Xs, Ys, cond, _ = test.get_formatted_XYZ_and_cachekey(x, y, S)
         idx = cond + Xs + Ys
-        p = test.chisq_or_gsq_test(test.data[:, idx].T, test.cardinalities[idx],
-                                   G_sq=test.method == "gsq")
+        if sparse and len(cond) >= SPARSE_FROM:
+            p = gsq_pvalue(test.data[:, idx].T, test.cardinalities[idx])
+        else:
+            p = test.chisq_or_gsq_test(test.data[:, idx].T, test.cardinalities[idx],
+                                       G_sq=test.method == "gsq")
         if p > alpha:
             found.append((x, y, S))
     return found
@@ -98,7 +110,7 @@ def remaining_tests(degrees: list[int], depth: int) -> int:
 
 def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                             skeleton_cache: dict | None = None, chunk_size: int = 2000,
-                            log_every: float = 300.0):
+                            log_every: float = 300.0, sparse: bool = True):
     """Substituto de `SkeletonDiscovery.skeleton_discovery` (mesma assinatura).
 
     Com `stats`, também escreve no log, a cada profundidade, os graus e quantos testes
@@ -127,7 +139,7 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                 return cached
 
         ctx = mp.get_context("fork")
-        pool = ctx.Pool(n_jobs, initializer=_init_worker, initargs=(indep_test, alpha)) \
+        pool = ctx.Pool(n_jobs, initializer=_init_worker, initargs=(indep_test, alpha, sparse)) \
             if n_jobs > 1 else None
         try:
             depth = -1
@@ -166,7 +178,7 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                 results = (pool.imap_unordered(_run_chunk, _chunks(tasks(), chunk_size))
                            if pool else map(_run_chunk, _chunks(tasks(), chunk_size)))
                 if pool is None:
-                    _init_worker(indep_test, alpha)
+                    _init_worker(indep_test, alpha, sparse)
                 last_log = time.time()
                 for n_chunks, chunk_found in enumerate(results, start=1):
                     if stats is not None and time.time() - last_log > log_every:
@@ -233,12 +245,16 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
 
 
 @contextmanager
-def patched_skeleton(n_jobs: int, stats: list | None = None, skeleton_cache: dict | None = None):
-    """Usa o esqueleto paralelo dentro do `pc` da `causal-learn`."""
+def patched_skeleton(n_jobs: int, stats: list | None = None, skeleton_cache: dict | None = None,
+                     sparse: bool = True):
+    """Usa o esqueleto paralelo dentro do `pc` da `causal-learn`.
+
+    `sparse` (D49): G² esparso a partir de |S| = `SPARSE_FROM`."""
     from causallearn.utils.PCUtils import SkeletonDiscovery
 
     original = SkeletonDiscovery.skeleton_discovery
-    SkeletonDiscovery.skeleton_discovery = make_skeleton_discovery(n_jobs, stats, skeleton_cache)
+    SkeletonDiscovery.skeleton_discovery = make_skeleton_discovery(n_jobs, stats, skeleton_cache,
+                                                                   sparse=sparse)
     try:
         yield
     finally:
