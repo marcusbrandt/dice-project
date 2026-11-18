@@ -91,9 +91,20 @@ def _banned(bk, cg, x, y) -> bool:
                                and bk.is_forbidden(cg.G.nodes[y], cg.G.nodes[x]))
 
 
+def remaining_tests(degrees: list[int], depth: int) -> int:
+    """Testes da profundidade `depth` em diante se nenhuma aresta sair (com repetições)."""
+    return sum(d * sum(comb(d - 1, k) for k in range(depth, d)) for d in degrees if d >= 1)
+
+
 def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
-                            skeleton_cache: dict | None = None, chunk_size: int = 2000):
-    """Substituto de `SkeletonDiscovery.skeleton_discovery` (mesma assinatura)."""
+                            skeleton_cache: dict | None = None, chunk_size: int = 2000,
+                            log_every: float = 300.0):
+    """Substituto de `SkeletonDiscovery.skeleton_discovery` (mesma assinatura).
+
+    Com `stats`, também escreve no log, a cada profundidade, os graus e quantos testes
+    faltam se nenhuma aresta sair mais (limite superior, que vira exato quando o grafo
+    para de mudar), e o ritmo dentro da profundidade a cada `log_every` segundos.
+    """
     from causallearn.graph.GraphClass import CausalGraph
     from causallearn.utils.PCUtils.Helper import append_value
 
@@ -126,6 +137,12 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                 adj = {x: cg.neighbors(x) for x in range(p)}
                 adj_set = {x: set(map(int, adj[x])) for x in range(p)}
                 degrees = [len(adj[x]) for x in range(p)]
+                this_depth = expected_tests(degrees, depth)
+                if stats is not None:
+                    print(f"[PC] profundidade {depth}: arestas {sum(degrees) // 2}, graus "
+                          f"{sorted(degrees, reverse=True)}; testes nesta profundidade "
+                          f"{this_depth}; restantes se nenhuma aresta sair "
+                          f"{remaining_tests(degrees, depth)}", flush=True)
 
                 counter = [0]
 
@@ -150,7 +167,15 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                            if pool else map(_run_chunk, _chunks(tasks(), chunk_size)))
                 if pool is None:
                     _init_worker(indep_test, alpha)
-                for chunk_found in results:
+                last_log = time.time()
+                for n_chunks, chunk_found in enumerate(results, start=1):
+                    if stats is not None and time.time() - last_log > log_every:
+                        done = n_chunks * chunk_size
+                        rate = done / (time.time() - t0)
+                        print(f"[PC] profundidade {depth}: cerca de {done} testes em "
+                              f"{time.time() - t0:.0f} s ({rate:.1f}/s; até {this_depth} "
+                              f"nesta profundidade)", flush=True)
+                        last_log = time.time()
                     for x, y, S in chunk_found:
                         a, b = min(x, int(y)), max(x, int(y))
                         found.setdefault((a, b), []).append(tuple(sorted(map(int, S))))
