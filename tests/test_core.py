@@ -258,3 +258,22 @@ def test_taiwan_dataset_describes_the_protocol():
     assert set(ds.categorical) == {"SEX", "EDUCATION", "MARRIAGE"}
     assert sum(len(c) for c in ds.repeated.values()) == 18
     assert {c for cols in ds.repeated.values() for c in cols} <= set(ds.continuous)
+
+
+def test_fast_pc_gives_the_library_result_on_german():
+    # D48: O esqueleto paralelo tem de dar o mesmo grafo e os mesmos conjuntos separadores.
+    from causallearn.search.ConstraintBased.PC import pc
+
+    from diceproj.detector import _discretize
+    from diceproj.detector.fast_pc import patched_skeleton
+
+    ds = DATASETS["german"]
+    train = split_data(ds.load(), ds.outcome, seed=42).train[ds.features]
+    data = _discretize(train, [f for f in ds.continuous if f in ds.features], 5)
+    kwargs = dict(alpha=0.05, indep_test="gsq", stable=True, show_progress=False,
+                  node_names=list(ds.features))
+    original = pc(data, **kwargs)
+    with patched_skeleton(2):
+        fast = pc(data, **kwargs)
+    assert np.array_equal(original.G.graph, fast.G.graph)
+    assert repr(original.sepset.tolist()) == repr(fast.sepset.tolist())

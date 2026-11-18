@@ -13,6 +13,53 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-18: PC paralelo com o mesmo resultado (D48)
+
+**Contexto**
+- O PC do detector congelado não terminou na Taiwan: 2h40 na primeira rodada, 12 horas na
+  segunda (5 sementes, um núcleo cada, memória chegando a 2 GB por processo), além de um
+  reinício da máquina no meio. A rodada foi interrompida em 18/11 às 11:23, sem resultado
+  do detector. As 6 condições sem o PC estão completas nas 5 sementes.
+
+**Adicionado**
+- `src/diceproj/detector/fast_pc.py`: Esqueleto do PC estável em paralelo, plugado no `pc`
+  da `causal-learn` (a orientação continua a da biblioteca). Três mudanças sem efeito no
+  resultado: Cada teste roda uma vez (a biblioteca testa (x, y | S) e (y, x | S) e guarda
+  todos os p-valores); os testes de cada profundidade são divididos entre núcleos (a versão
+  estável só remove arestas no fim da profundidade; Colombo e Maathuis, 2014, p. 11); e o
+  `detector_bk` reaproveita o esqueleto do `detector` (as raízes só proíbem direções).
+- `scripts/check_fast_pc.py` (`results/fast_pc/check.json`): Grafo orientado e conjuntos
+  separadores idênticos aos da biblioteca no Adult, German, COMPAS e na Taiwan com 1, 2 e 4
+  mil linhas, sem e com conhecimento de fundo. Teste novo no German em `tests/`.
+- `run_baseline.py --pc-jobs`: Núcleos do PC e da floresta do detector (não muda o
+  resultado). `pc_stats` no `summary.json`: Testes, arestas e tempo por profundidade.
+- `scripts/run_detector_queue.sh`: Fila do detector, uma semente por vez; várias filas
+  podem rodar juntas (trava por semente).
+
+**Resultados**
+- Custo do PC na Taiwan (amostras do treino da semente 42; tempos com a máquina dividida):
+
+  | Linhas | Maior grau | Testes (biblioteca) | Paralelo (10 núcleos) | Biblioteca |
+  |---|---|---|---|---|
+  | 1.000 | 9 | 51 mil | 2,8 s | 13 s |
+  | 2.000 | 11 | 108 mil | 9 s | 51 s |
+  | 4.000 | 13 | 366 mil | 45 s | 6,5 min |
+  | 8.000 | 17 | 2,0 milhões | 17 min | mais de 1 h (não terminou) |
+
+- Fórmula: Na profundidade d, a versão estável faz Σ_x grau(x) · C(grau(x) − 1, d) testes;
+  no total, perto de Σ_x grau(x) · 2^(grau(x) − 1). O custo é exponencial no grau máximo,
+  como o pior caso O(p^q) de Kalisch e Bühlmann (2007, p. 10). O grau sobe com o número de
+  linhas, porque o G² passa a detectar dependências cada vez mais fracas. Com 8 mil linhas,
+  nenhuma aresta é removida da profundidade 5 em diante, cerca de 90% do tempo.
+- Estimativa para o treino inteiro (cerca de 24 mil linhas): Grau máximo de 20 a 22, de 30 a
+  70 milhões de testes por semente; com o paralelo em 16 núcleos, de 8 a 18 horas por
+  semente.
+
+**Decisões**
+- **D48. PC paralelo no detector congelado:** Passa a ser o padrão do `causal_graph`
+  (`fast=False` volta à biblioteca). Não é uma mudança do detector: O resultado é o mesmo,
+  conferido nas quatro bases.
+
 ## 2026-11-17: Ordem de execução das condições (D47)
 
 **Alterado**

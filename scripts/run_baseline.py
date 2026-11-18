@@ -70,7 +70,8 @@ def manual_constraints(reference: dict, ds: Dataset) -> Constraints:
 
 def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFrame,
                seed: int, threshold: float, weight_scale: float,
-               components: list[str], state: dict | None = None) -> dict[str, Constraints]:
+               components: list[str], state: dict | None = None,
+               pc_jobs: int = -1) -> dict[str, Constraints]:
     """Constraints de cada condição.
 
     `state`: Dicionário reaproveitado entre chamadas, para calcular uma condição por vez
@@ -108,7 +109,7 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
             else:
                 scores = score_features(train, ds.features, ds.continuous, seed=seed,
                                         causal_mode=mode, roots=ds.background_roots,
-                                        components=components, cache=cache)
+                                        components=components, cache=cache, n_jobs=pc_jobs)
                 cons = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
                 fixed = [f for f in ds.features if f not in cons.features_to_vary]
             if name == "detector":
@@ -160,6 +161,9 @@ def main() -> None:
     p.add_argument("--freeze", nargs="+", default=[],
                    help="sensibilidade (D41): Atributos fixados em todas as condições, inclusive "
                         "a original (ex.: capital_gain capital_loss)")
+    p.add_argument("--pc-jobs", type=int, default=-1,
+                   help="núcleos do PC e da floresta do detector (D48; -1 = todos). Não muda o "
+                        "resultado")
     p.add_argument("--final", action="store_true",
                    help="autoriza o detector na base de teste (avaliação única, D11)")
     args = p.parse_args()
@@ -251,9 +255,12 @@ def main() -> None:
     for spec in order:
         t_cons = time.time()
         built = conditions([spec], reference, ds, split.train, args.seed, args.threshold,
-                           args.weight_scale, args.components, state=state)
+                           args.weight_scale, args.components, state=state,
+                           pc_jobs=args.pc_jobs)
         cons_seconds = round(time.time() - t_cons, 1)
         print(f"Restrições de {spec}: {cons_seconds} s", flush=True)
+        if "pc_stats" in state.get("cache", {}):
+            print(f"PC por profundidade: {json.dumps(state['cache']['pc_stats'])}", flush=True)
         for name, cons in built.items():
             if args.freeze:
                 vary = ds.features if cons.features_to_vary == "all" else cons.features_to_vary
@@ -299,6 +306,8 @@ def main() -> None:
             agg = summarize(per_person)
             agg["seconds"] = round(elapsed, 1)
             agg["constraints_seconds"] = cons_seconds
+            if name in ("detector", "detector_bk") and "pc_stats" in state.get("cache", {}):
+                agg["pc_stats"] = state["cache"]["pc_stats"]  # D48
             calls = per_person["model_calls"].dropna()
             agg["call_budget"] = {"limit": (args.call_budget or 0) * args.oversample or None,
                                   "exceeded": int(per_person["budget_exceeded"].sum()),

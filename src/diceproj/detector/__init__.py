@@ -73,10 +73,16 @@ def _discretize(train: pd.DataFrame, continuous: list[str], bins: int) -> np.nda
 
 
 def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05,
-                 bins: int = 5, roots: list[str] | None = None) -> np.ndarray:
+                 bins: int = 5, roots: list[str] | None = None, fast: bool = True,
+                 n_jobs: int = -1, stats: list | None = None,
+                 skeleton_cache: dict | None = None) -> np.ndarray:
     """Roda o PC com teste G² (dados mistos discretizados).
 
     `roots`: Atributos que não podem ter pais (conhecimento de fundo).
+    `fast` (D48): Esqueleto em paralelo (`fast_pc`), com o mesmo resultado da biblioteca
+    (conferido em `scripts/check_fast_pc.py`). `n_jobs=-1` usa todos os núcleos.
+    `stats` recebe testes e tempo por profundidade; `skeleton_cache` reaproveita o
+    esqueleto entre chamadas com os mesmos dados.
     Devolve a matriz do causal-learn: `G[i, j] == -1 and G[j, i] == 1` é i -> j;
     os dois -1 é aresta não orientada.
     """
@@ -92,8 +98,17 @@ def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05
                 if other != r and other not in roots:
                     bk.add_forbidden_by_pattern(f"^{other}$", f"^{r}$")
     data = _discretize(train, continuous, bins)
-    cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
-            node_names=names, background_knowledge=bk)
+    if not fast:
+        cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
+                node_names=names, background_knowledge=bk)
+        return cg.G.graph
+    import os
+
+    from .fast_pc import patched_skeleton
+    jobs = os.cpu_count() if n_jobs == -1 else n_jobs
+    with patched_skeleton(jobs, stats=stats, skeleton_cache=skeleton_cache):
+        cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
+                node_names=names, background_knowledge=bk)
     return cg.G.graph
 
 
@@ -124,7 +139,7 @@ def causal_scores(graph: np.ndarray) -> pd.DataFrame:
 # ------------------------------------------------------------ 2. previsibilidade
 
 def predictability(train: pd.DataFrame, continuous: list[str], seed: int = 42,
-                   folds: int = 5, max_rows: int = 10_000) -> pd.Series:
+                   folds: int = 5, max_rows: int = 10_000, n_jobs: int = -1) -> pd.Series:
     """R² (ou pseudo-R²) com validação cruzada.
 
     Usa no máximo `max_rows` linhas (amostra fixa pela semente), porque a
@@ -142,13 +157,13 @@ def predictability(train: pd.DataFrame, continuous: list[str], seed: int = 42,
         y = train[f]
         if f in continuous:
             est = Pipeline([("pre", pre), ("rf", RandomForestRegressor(
-                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=-1))])
+                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=n_jobs))])
             pred = cross_val_predict(est, X, y.astype(float), cv=cv)
             sst = float(((y - y.mean()) ** 2).sum())
             score = 1.0 - float(((y - pred) ** 2).sum()) / sst
         else:
             est = Pipeline([("pre", pre), ("rf", RandomForestClassifier(
-                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=-1))])
+                n_estimators=200, min_samples_leaf=5, random_state=seed, n_jobs=n_jobs))])
             with warnings.catch_warnings():  # categorias raras faltam em alguns folds
                 warnings.simplefilter("ignore")
                 proba = cross_val_predict(est, X, y, cv=cv, method="predict_proba")
@@ -190,7 +205,7 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
                    seed: int = 42, alpha: float = 0.05, causal_mode: str = "skeleton",
                    roots: list[str] | None = None,
                    components: list[str] | None = None,
-                   cache: dict | None = None) -> pd.DataFrame:
+                   cache: dict | None = None, n_jobs: int = -1) -> pd.DataFrame:
     """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
 
     `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
@@ -212,13 +227,18 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
         raise ValueError("causal_mode='background' exige `roots`")
     X = train[features].reset_index(drop=True)
     cont = [f for f in continuous if f in features]
-    graph = causal_graph(X, cont, alpha=alpha, roots=roots if causal_mode == "background" else None)
+    cache = {} if cache is None else cache
+    pc_stats: list = []
+    graph = causal_graph(X, cont, alpha=alpha, roots=roots if causal_mode == "background" else None,
+                         stats=pc_stats, skeleton_cache=cache.setdefault("skeleton", {}),
+                         n_jobs=n_jobs)
+    if pc_stats:  # testes e tempo por profundidade do PC (D48)
+        cache.setdefault("pc_stats", {})[causal_mode] = pc_stats
     causal = causal_scores(graph)
     causal.index = features
     causal["causal"] = causal["connectivity"] if causal_mode == "skeleton" else causal["causal_directed"]
-    cache = {} if cache is None else cache
     if "r2" not in cache:
-        cache["r2"] = predictability(X, cont, seed=seed)
+        cache["r2"] = predictability(X, cont, seed=seed, n_jobs=n_jobs)
         cache["percentile_cost"] = percentile_cost(X, cont)
     scores = causal.join(cache["r2"]).join(cache["percentile_cost"])
     ranks = scores[components].rank(pct=True, method="average")
