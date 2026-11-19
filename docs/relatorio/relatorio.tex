@@ -72,7 +72,7 @@ bases de crédito e justiça, com cinco sementes. O detector não supera o contr
 nenhuma base de teste; onde parecia ajudar, os contrafactuais pediam mudanças implausíveis,
 como ganhos de capital de dezenas de milhares de dólares. O detector mede acoplamento entre
 atributos e custo de mudança, não imutabilidade, que não é identificável em dados de um único
-momento. Numa base com seis meses de histórico (Taiwan), a fração de clientes com saída
+momento. Numa base com seis meses de histórico (a base de Taiwan), a fração de clientes com saída
 depende sobretudo de como se classifica o histórico de pagamento: De 0\% a 64\% no DiCE
 original, conforme a lista.
 \end{abstract}
@@ -128,18 +128,20 @@ mostram, com dados longitudinais simulados do Adult, que a fração com recurso 
 trajetórias frequentes.
 
 \textbf{Causalidade sem imutabilidade.} O FCx~\cite{fcx2026} roda o algoritmo PC antes do
-treino, mas define os imutáveis à mão; é o trabalho mais próximo do nosso em método.
+treino, mas define à mão os atributos imutáveis; é o trabalho mais próximo do nosso em
+método.
 
 \textbf{O problema, com restrições dadas.} Kothari et al.~\cite{kothari2024} e Cheon et
 al.~\cite{cheon2025} mostram que métodos de explicação destacam ou mudam atributos imutáveis;
 Nguyen et al.~\cite{frpd2023} apontam que as restrições ainda exigem especialista. O
-DiCE-Extended~\cite{diceext2025} acrescenta robustez à perda do DiCE com imutáveis dados à mão.
+DiCE-Extended~\cite{diceext2025} acrescenta robustez à perda do DiCE, com atributos imutáveis
+definidos à mão.
 
 \textbf{A base de Taiwan.} A base de inadimplência de Yeh e Lien~\cite{yeh2009} é usada em
 trabalhos de recurso com listas escritas à mão: Ustun et al.~\cite{ustun2019} fixam estado
 civil, idade e histórico de atraso; o StEP~\cite{hamer2024}, estado civil, idade e sexo; o
-MACE~\cite{karimi2020} usa a base sem lista própria. Nenhum usa os seis meses de histórico
-para decidir o que muda.
+MACE~\cite{karimi2020} usa a base sem lista própria. Nenhum deles usa os seis meses de
+histórico para decidir o que muda.
 
 \pendente{Busca bibliográfica final, perto da entrega, e revisão das referências.}
 
@@ -163,8 +165,8 @@ d(c,x)=\frac{1}{|C|}\sum_{j\in C}\frac{|c_j-x_j|}{\MAD_j}
 \label{eq:dist}
 \end{equation}
 com $C$ e $D$ os atributos contínuos e categóricos e $\MAD_j$ o desvio absoluto mediano no
-treino. Um atributo fixo sai do conjunto que a busca pode mudar; um atributo ``só aumenta''
-ganha, para cada cliente, a faixa permitida $[x_j,\max_j]$.
+treino. Um atributo fixo sai do conjunto de atributos que a busca pode mudar; um atributo
+``só aumenta'' ganha, para cada cliente, a faixa permitida $[x_j,\max_j]$.
 
 Dada uma lista de referência com imutáveis $I$ e ``só aumenta'' $U$, um contrafactual é
 \emph{acionável}, $A(c,x)$, se $c_j=x_j$ para $j\in I$ e $c_j\geq x_j$ para $j\in U$. A métrica
@@ -184,9 +186,9 @@ de saída e sem as listas de referência:
   \item \textbf{Grafo causal:} Fração dos outros atributos ligados a $j$ no esqueleto do
   grafo do algoritmo PC (versão estável~\cite{colombo2014}, teste $G^2$ sobre os dados
   discretizados), $s^{\mathrm{c}}_j=\deg(j)/(p-1)$. Usamos só o esqueleto porque a orientação
-  das arestas errou justamente os demográficos (por exemplo, \texttt{job}$\rightarrow$\texttt{age}).
+  das arestas errou justamente os atributos demográficos (por exemplo, \texttt{job}$\rightarrow$\texttt{age}).
   \item \textbf{Previsibilidade condicional:} $R^2$ com validação cruzada de uma floresta
-  aleatória que prevê $x_j$ a partir dos demais; para categóricos, o pseudo-$R^2$ de McFadden,
+  aleatória que prevê $x_j$ a partir dos demais atributos; para categóricos, o pseudo-$R^2$ de McFadden,
   $1-\mathcal{L}_{\mathrm{modelo}}/\mathcal{L}_{\mathrm{marginal}}$, com $\mathcal{L}$ a
   log-perda.
   \item \textbf{Custo por percentil}~\cite{ustun2019}:
@@ -198,7 +200,8 @@ A dificuldade é a média dos postos normalizados, $\delta_j=\frac{1}{3}\sum_s\t
 com $\tilde r_s(j)\in[0,1]$. Atributos com $\delta_j\geq 0{,}6$ ficam fixos; os pesos dos
 contínuos são os do DiCE ($1/\MAD_j$). O detector foi desenvolvido só no Adult e congelado
 antes das bases de teste. Uma variante (\emph{detector + fundo}) recebe como conhecimento de
-fundo quais atributos são raízes do grafo; ela não é automática e serve de comparação.
+fundo quais atributos são raízes do grafo; ela não é automática e serve apenas de
+comparação.
 
 \subsection{Detector temporal}
 Em bases com atributos medidos várias vezes na mesma pessoa, a mudança pode ser observada.
@@ -211,15 +214,15 @@ w_g=\frac{\frac{1}{n}\sum_{i=1}^{n}\Var_t(x_{i,t})}{\Var_{i,t}(x_{i,t})}.
 \end{equation}
 Grupos com $w_g\geq 0{,}10$ ficam livres e os demais fixos; atributos medidos uma vez só
 ficam fixos, porque não há evidência de que mudem. Uma variante deixa esses últimos livres.
-Quais colunas a base repete foi escolha de quem a montou: Fixar ``o que não se repete'' usa
-esse conhecimento, não o descobre.
+A escolha de quais colunas se repetem foi de quem montou a base: Fixar ``o que não se
+repete'' usa esse conhecimento, em vez de descobri-lo.
 
 \subsection{Condições e listas de referência}
 Todas as condições usam o mesmo modelo, os mesmos clientes negados e $k=4$:
 \textbf{original} (DiCE sem restrições); \textbf{manual} (restrições da lista de referência
 principal, o teto de comparação); \textbf{detector} e \textbf{detector + fundo}; os controles
 \texttt{age\_only} (fixa só a idade) e \texttt{random\_k} (fixa o mesmo número de atributos
-que o detector, sorteados); e, na Taiwan, o detector temporal e sua variante.
+que o detector, sorteados); e, na base de Taiwan, o detector temporal e sua variante.
 
 \textbf{Listas publicadas.} Usamos um painel de listas, cada uma conferida no artigo de
 origem~\cite{cdice2022,carla2021,ceocl2022,ensemble2024,ellice2026,mcce2021}, e o consenso:
@@ -234,12 +237,12 @@ da maioria, e a concordância é o kappa de Fleiss~\cite{fleiss1971},
 $\kappa=(\bar P-\bar P_e)/(1-\bar P_e)$, com $\bar P$ a concordância média observada e
 $\bar P_e=\sum_j p_j^2$ a esperada ao acaso. Os autores preencheram as listas sem conhecer quais atributos o
 detector fixava. Nas três primeiras bases, a referência principal, definida antes, continua
-o consenso publicado, e a lista do grupo é uma avaliação adicional; na Taiwan, ela é a
-principal.
+o consenso publicado, e a lista do grupo é uma avaliação adicional; na base de Taiwan, ela
+é a referência principal.
 
 \begin{table}[t]
 \centering
-\caption{Listas de referência da Taiwan.}
+\caption{Listas de referência da base de Taiwan.}
 \label{tab:twlists}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lll}
@@ -277,11 +280,11 @@ Taiwan~\cite{yeh2009} & 30.000 & 23 & Teste (histórico) & 100 \\
 \end{table}
 
 A Tabela~\ref{tab:bases} resume as bases. O modelo é uma rede MLP do scikit-learn com uma
-camada de 20 neurônios, como no artigo do DiCE (AUC na semente 42: 0,90 no Adult, 0,75 no German Credit, 0,73 no COMPAS e 0,78 na Taiwan). Cada
+camada de 20 neurônios, como no artigo do DiCE (AUC na semente 42: 0,90 no Adult, 0,75 no German Credit, 0,73 no COMPAS e 0,78 na base de Taiwan). Cada
 base roda com cinco sementes (42, 1, 2, 3 e 4), que mudam a divisão, o modelo e os clientes.
 Usamos o método \texttt{genetic} do DiCE: Ele gera 12 contrafactuais por cliente, os
 implausíveis são descartados e ficam até 4. A busca é limitada a 150.000 chamadas ao modelo
-por cliente; acima disso, o cliente conta como sem saída. Como robustez, repetimos as três
+por cliente; acima disso, o cliente conta como sem saída. Para verificar a robustez, repetimos as três
 primeiras bases com o método \texttt{gradient} do artigo original numa rede equivalente em
 PyTorch.
 
@@ -292,7 +295,8 @@ atributos de MAD zero, em que o DiCE usa peso 1 em vez de $1/\MAD_j$.
 
 \textbf{Protocolo.} O Adult é a base de desenvolvimento; German Credit, COMPAS e Taiwan são
 bases de teste, vistas com o detector congelado. A análise entre sementes é descritiva; dentro
-de cada semente, comparamos condições cliente a cliente com o teste de McNemar. Na Taiwan, o
+de cada semente, comparamos condições cliente a cliente com o teste de McNemar. Na base de
+Taiwan, o
 protocolo e as previsões foram registrados antes de carregar a base, e as listas do grupo
 foram preenchidas antes de qualquer rodada\apx{ (Apêndice~\ref{apx:previsoes})}{}. O código, o
 registro de decisões e os resultados por semente estão \repo.
@@ -336,8 +340,8 @@ Com as medidas de plausibilidade independentes (Tabela~\ref{tab:posthoc}), o ori
   abaixo do original (63,8\%) em todas as sementes, e as outras condições mudam menos de 2
   pontos.
   \item \textbf{COMPAS:} O detector fixa idade, antecedentes e grau da acusação. Sobram as
-  contagens juvenis, que 60\% dos contrafactuais aumentam (mediana de 8 ocorrências). Histórico
-  não muda, mas nenhuma lista publicada marca esses atributos.
+  contagens juvenis, que 60\% dos contrafactuais aumentam (mediana de 8 ocorrências). O
+  histórico não muda, mas nenhuma lista publicada marca esses atributos.
 \end{itemize}
 
 \begin{table}[t]
@@ -369,9 +373,10 @@ Com o \texttt{gradient}, o detector supera o \texttt{age\_only} no Adult (+23 po
 artefato: 98\% a 100\% dos contrafactuais de todas as condições pedem ganho de capital, e sem
 eles todas ficam entre 0\% e 2\%. Nas bases de teste ele perde também com o \texttt{gradient}
 ($-17{,}3$ no German e $-6{,}4$ no COMPAS)\apx{ (Apêndice~\ref{apx:busca})}{}. No COMPAS, de
-13 a 65 clientes por semente batem no teto na condição manual; o \texttt{gradient}, sem teto,
-encontra saída para 219 dos 301, mas para nenhum dos 220 do detector: O teto esconde saídas da
-condição manual, mas não explica a queda do detector.
+13 a 65 clientes por semente batem no teto na condição manual. O \texttt{gradient}, que não tem
+teto, encontra saída para 219 dos 301 clientes da condição manual que bateram no teto, mas para
+nenhum dos 220 da condição do detector: O teto esconde saídas da condição manual, mas não
+explica a queda do detector.
 
 \subsection{Subgrupos}
 A Tabela~\ref{tab:subgroups} mostra a diferença na fração de clientes com saída entre grupos.
@@ -416,16 +421,17 @@ os dois empatam (70,9\% e 71,4\%), e no COMPAS quase nenhum cliente tem saída e
 condição, porque a lista fixa o histórico juvenil. A conclusão se mantém com uma referência
 independente.
 
-\subsection{Taiwan: O histórico decide}
-A concordância entre os autores foi de 0,82 no Adult, 0,57 no German, 0,51 na Taiwan e 0,16 no
-COMPAS. No COMPAS e na Taiwan, as divergências estão no histórico. Na Taiwan, as colunas
+\subsection{Base de Taiwan: O histórico decide}
+A concordância entre os autores foi de 0,82 no Adult, 0,57 no German Credit, 0,51 na base de
+Taiwan e 0,16 no COMPAS. No COMPAS e na base de Taiwan, as divergências estão no histórico.
+Nessa última, as colunas
 mensais têm o nome do mês (``setembro de 2005''), e a maioria as tratou como período
 encerrado; por isso reportamos também a leitura ``janela móvel'', com essas colunas mutáveis
 (Tabela~\ref{tab:twlists}). A Tabela~\ref{tab:taiwan} mostra as condições já concluídas.
 
 \begin{table}[t]
 \centering
-\caption{Taiwan: Clientes com saída acionável e plausível (\%), média de 5 sementes, conforme
+\caption{Base de Taiwan: Clientes com saída acionável e plausível (\%), média de 5 sementes, conforme
 a lista usada na avaliação.}
 \label{tab:taiwan}
 \setlength{\tabcolsep}{3pt}
@@ -457,16 +463,16 @@ listas, a união); com a de Ustun sozinha, os números são os mesmos.}
   fixos, todos os clientes com saída a obtêm mudando o limite de crédito, e 55\% também o
   estado civil: A saída é ``o banco aumentar o seu limite''.
   \item \textbf{Com a janela móvel, o quadro se inverte.} O original dá saída a 64\% dos
-  clientes; o detector temporal e a manual com janela móvel, a 100\%.
+  clientes; o detector temporal e a condição manual com janela móvel, a 100\%.
   \item \textbf{O sinal temporal libera o histórico.} A fração dentro da pessoa
   (Eq.~\eqref{eq:within}) foi de 0,29 na situação do pagamento, de 0,67 a 0,70 no valor pago e
-  de 0,103 a 0,106 no valor da fatura, este colado no limiar de 0,10.
+  de 0,103 a 0,106 no valor da fatura, este último colado no limiar de 0,10.
 \end{itemize}
 Das oito previsões registradas antes de rodar, duas se confirmaram, quatro não e duas
 aguardam o detector\apx{ (Apêndice~\ref{apx:previsoes})}{}.
 
 \pendente{Detector e detector + fundo nas cinco sementes; plausibilidade pelo vizinho mais
-próximo, MAD zero e subgrupos (sexo, idade, escolaridade e estado civil) da Taiwan.}
+próximo, MAD zero e subgrupos (sexo, idade, escolaridade e estado civil) da base de Taiwan.}
 
 % ------------------------------------------------------------------------------------
 \section{Discussão}
@@ -485,7 +491,7 @@ do ganho possível.
 \textbf{O histórico é uma escolha normativa.} A parte difícil não é reconhecer a demografia,
 mas decidir o que fazer com o histórico: É ali que as listas publicadas divergem (Ustun et al.
 fixam o histórico de atraso, o StEP não), que os autores divergiram, e é dessa escolha que
-depende a resposta, de 0\% a 64\% na Taiwan. O detector temporal mede o que muda dentro da
+depende a resposta, de 0\% a 64\% na base de Taiwan. O detector temporal mede o que muda dentro da
 pessoa, mas não diz se é aceitável pedir que o cliente mude o histórico daqui para frente.
 
 \textbf{Custo do componente causal.} Na versão estável do PC, a profundidade $\ell$ faz
@@ -495,12 +501,13 @@ T_\ell=\sum_{x}\deg_\ell(x)\binom{\deg_\ell(x)-1}{\ell}
 \end{equation}
 testes, com $\deg_\ell(x)$ o número de vizinhos no início da profundidade. Se o grafo para de
 mudar, o restante fica perto de $\sum_x\deg(x)\,2^{\deg(x)-1}$: Exponencial no grau, como o
-limite $O(p^q)$ de Kalisch e Bühlmann~\cite{kalisch2007}. Na Taiwan, os atributos mensais são
+limite $O(p^q)$ de Kalisch e Bühlmann~\cite{kalisch2007}. Na base de Taiwan, os atributos
+mensais são
 muito correlacionados, e mais dados levam o $G^2$ a detectar dependências mais fracas: O maior
 grau sobe de 9 (mil linhas) para 22 (treino completo), e um único atributo ligado a todos os
 outros responde por 84\% dos testes restantes. A implementação da biblioteca não terminou em 12
-horas; uma implementação paralela, com o mesmo grafo, leva cerca de um dia por
-semente\apx{ (Apêndice~\ref{apx:pc})}{}. Um detector baseado em grafo causal precisa considerar
+horas; uma implementação paralela, com o mesmo grafo, leva cerca de 6 a 7 horas por
+semente, com cerca de 55 milhões de testes\apx{ (Apêndice~\ref{apx:pc})}{}. Um detector baseado em grafo causal precisa considerar
 esse custo antes de ser aplicado a bases com muitos atributos correlacionados.
 
 % ------------------------------------------------------------------------------------
@@ -529,9 +536,9 @@ de pagamento, uma decisão normativa que nem os dados nem as listas publicadas r
 \subsection{O que falta para concluir o projeto}
 \label{sec:falta}
 \begin{enumerate}\color{red}
-  \item \textbf{Detector na Taiwan:} Terminar as cinco sementes (previsão: 22/11) e marcar as
+  \item \textbf{Detector na base de Taiwan:} Terminar as cinco sementes (previsão: 20/11) e marcar as
   previsões P1 e P2.
-  \item \textbf{Análises da Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
+  \item \textbf{Análises da base de Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
   MAD zero e subgrupos, como nas outras bases.
   \item \textbf{Busca bibliográfica final} e revisão das referências.
   \item \textbf{Texto final:} Atualizar resumo, discussão e conclusão com os números
@@ -542,7 +549,7 @@ de pagamento, uma decisão normativa que nem os dados nem as listas publicadas r
 \textbf{Um padrão-ouro verificável, em duas camadas.} Dados em painel, com a mesma pessoa
 observada várias vezes, permitem medir quanto cada atributo muda de fato, em que direção e em
 quanto tempo, e validar a parte ``difícil de mudar'' de qualquer detector, como a
-Eq.~\eqref{eq:within} faz na Taiwan. Essa camada não responde se é aceitável pedir a mudança;
+Eq.~\eqref{eq:within} faz na base de Taiwan. Essa camada não responde se é aceitável pedir a mudança;
 propomos uma segunda camada normativa explícita, para separar erros de medida de erros de
 julgamento. Bases candidatas: A PNAD Contínua~\cite{pnadc}, em que cada domicílio é
 entrevistado em cinco trimestres seguidos (o pareamento de pessoas exige uma metodologia
@@ -557,14 +564,14 @@ atributo, e critérios explícitos para atributos de histórico.
 \apx{
 \appendices
 
-\section{Previsões registradas na Taiwan}
+\section{Previsões registradas para a base de Taiwan}
 \label{apx:previsoes}
 P1 a P6 foram escritas antes das listas do grupo; P7 e P8, depois delas e antes de rodar.
 Cada previsão é marcada sem reescrever.
 
 \begin{table}[h]
 \centering
-\caption{Previsões registradas antes de rodar na Taiwan.}
+\caption{Previsões registradas antes de rodar na base de Taiwan.}
 \label{tab:predictions}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{p{0.4cm}p{5.6cm}p{1.6cm}}
@@ -578,7 +585,7 @@ P4 & Com a lista de Ustun, o original tem bem menos saídas que com a do grupo &
 P5 & O detector temporal fica perto da condição manual & Não (0\% e 87\%) \\
 P6 & A variante do detector temporal fica perto do original & Sim (idêntica) \\
 P7 & Com a lista do grupo, o original fica abaixo de 20\%, e a maioria das saídas que sobram muda o limite ou o estado civil & Sim (0\%); não sobram saídas \\
-P8 & A manual com janela móvel fica 30 pontos acima da manual & Não (+12,8) \\
+P8 & A condição manual com janela móvel fica 30 pontos acima da manual & Não (+12,8) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -604,26 +611,26 @@ scikit-learn no Adult e no German Credit, então a diferença vem do método de 
 o \texttt{gradient} troca a raça em quase todos os contrafactuais do original e do detector,
 que deixa a raça livre.
 
-\section{Custo do algoritmo PC na Taiwan}
+\section{Custo do algoritmo PC na base de Taiwan}
 \label{apx:pc}
 A independência é testada com
 $G^2=2\sum_{s}\sum_{a,b}O_{abs}\ln(O_{abs}/E_{abs})$, com $O$ as contagens em cada combinação
 de valores de $x$, $y$ e do conjunto $S$, e $E_{abs}=O_{a\cdot s}O_{\cdot bs}/O_{\cdot\cdot s}$.
 No pior caso (grafo completo do início ao fim), a Eq.~\eqref{eq:tests} dá $p(p-1)\,2^{p-2}$
 testes: $3{,}2\times10^5$ com os 13 atributos do Adult e $1{,}06\times10^9$ com os 23 da
-Taiwan. A Tabela~\ref{tab:pccost} mostra o custo em amostras do treino.
+base de Taiwan. A Tabela~\ref{tab:pccost} mostra o custo em amostras do treino.
 
 A implementação paralela muda só a etapa do esqueleto: Cada teste roda uma vez (a biblioteca
 testa $(x,y\mid S)$ e $(y,x\mid S)$ e guarda todos os p-valores), os testes de cada
 profundidade são divididos entre núcleos, o que a versão estável permite~\cite{colombo2014,
 le2016}, e a variante com conhecimento de fundo reaproveita o esqueleto. O grafo orientado e os
 conjuntos separadores são idênticos aos da biblioteca no Adult, no German Credit, no COMPAS e
-nas amostras da Taiwan até 4 mil linhas. Com 8 mil linhas, nenhuma aresta sai da profundidade 5
+nas amostras da base de Taiwan até 4 mil linhas. Com 8 mil linhas, nenhuma aresta sai da profundidade 5
 em diante, que responde por cerca de 90\% do tempo.
 
 \begin{table}[h]
 \centering
-\caption{PC na Taiwan, amostras do treino da semente 42.}
+\caption{PC na base de Taiwan, treino da semente 42 (amostras e completo).}
 \label{tab:pccost}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{rrrrr}
@@ -635,9 +642,12 @@ Linhas & Maior & Testes & Paralelo & Biblioteca \\
 2.000 & 11 & 108 mil & 9 s & 51 s \\
 4.000 & 13 & 366 mil & 45 s & 6,5 min \\
 8.000 & 17 & 2,0 milhões & 17 min & $>$1 h \\
-24.000 & 22 & \falta{em execução} & \falta{em execução} & $>$12 h \\
+24.000 & 22 & 55,8 milhões & 6,7 h$^*$ & $>$12 h \\
 \bottomrule
 \end{tabular}
+\\[2pt]
+\parbox{\columnwidth}{\footnotesize $^*$Treino completo: 8 núcleos e teste $G^2$ calculado só
+nas células não vazias da tabela de contagens, com o mesmo grafo da biblioteca.}
 \end{table}
 }{}
 
