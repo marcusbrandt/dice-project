@@ -13,9 +13,9 @@ atributos marcados por pelo menos metade das listas publicadas (ver `consensus`)
 `provisional` foi escrita pelo grupo e fica só como registro.
 
 Lista do grupo (`group`, D44): Maioria das marcações independentes dos três membros
-(`docs/lista_grupo/`). No German, Adult e COMPAS ela não é cega (o grupo já tinha visto o
-detector) e entra só como mais uma lista do painel. Na Taiwan ela é a referência
-principal, e `group_window` é a sensibilidade "janela móvel".
+(`docs/lista_grupo/`), preenchidas sem conhecer o que o detector fixava (D51). No German,
+Adult e COMPAS entra como mais uma lista do painel (a principal continua `consensus`). Na
+Taiwan ela é a referência principal, e `group_window` é a sensibilidade "janela móvel".
 
 As listas `provisional` foram montadas a partir do que é comum na literatura
 (atributos demográficos fixos, idade só aumenta). A lista `c_dice` foi conferida

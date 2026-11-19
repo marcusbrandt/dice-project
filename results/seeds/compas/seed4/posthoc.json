@@ -28,7 +28,11 @@
       "has_actionable_knn_consensus": 0.73,
       "has_actionable_knn_carla": 0.88,
       "has_actionable_knn_ensemble": 0.73,
-      "has_actionable_knn_group": 0.09
+      "has_actionable_knn_group": 0.09,
+      "has_actionable_plausible_no_madzero_consensus": 0.57,
+      "has_actionable_plausible_no_madzero_carla": 0.69,
+      "has_actionable_plausible_no_madzero_ensemble": 0.57,
+      "has_actionable_plausible_no_madzero_group": 0.09
     },
     "manual": {
       "n_clients": 100,
@@ -47,7 +51,11 @@
       "has_actionable_knn_consensus": 0.34,
       "has_actionable_knn_carla": 0.34,
       "has_actionable_knn_ensemble": 0.34,
-      "has_actionable_knn_group": 0.0
+      "has_actionable_knn_group": 0.0,
+      "has_actionable_plausible_no_madzero_consensus": 0.34,
+      "has_actionable_plausible_no_madzero_carla": 0.34,
+      "has_actionable_plausible_no_madzero_ensemble": 0.34,
+      "has_actionable_plausible_no_madzero_group": 0.0
     },
     "detector": {
       "n_clients": 100,
@@ -66,7 +74,11 @@
       "has_actionable_knn_consensus": 0.03,
       "has_actionable_knn_carla": 0.03,
       "has_actionable_knn_ensemble": 0.03,
-      "has_actionable_knn_group": 0.0
+      "has_actionable_knn_group": 0.0,
+      "has_actionable_plausible_no_madzero_consensus": 0.0,
+      "has_actionable_plausible_no_madzero_carla": 0.0,
+      "has_actionable_plausible_no_madzero_ensemble": 0.0,
+      "has_actionable_plausible_no_madzero_group": 0.0
     },
     "detector_bk": {
       "n_clients": 100,
@@ -85,7 +97,11 @@
       "has_actionable_knn_consensus": 0.36,
       "has_actionable_knn_carla": 0.36,
       "has_actionable_knn_ensemble": 0.36,
-      "has_actionable_knn_group": 0.0
+      "has_actionable_knn_group": 0.0,
+      "has_actionable_plausible_no_madzero_consensus": 0.35,
+      "has_actionable_plausible_no_madzero_carla": 0.35,
+      "has_actionable_plausible_no_madzero_ensemble": 0.35,
+      "has_actionable_plausible_no_madzero_group": 0.0
     },
     "age_only": {
       "n_clients": 100,
@@ -104,7 +120,11 @@
       "has_actionable_knn_consensus": 0.46,
       "has_actionable_knn_carla": 0.5,
       "has_actionable_knn_ensemble": 0.46,
-      "has_actionable_knn_group": 0.0
+      "has_actionable_knn_group": 0.0,
+      "has_actionable_plausible_no_madzero_consensus": 0.43,
+      "has_actionable_plausible_no_madzero_carla": 0.48,
+      "has_actionable_plausible_no_madzero_ensemble": 0.43,
+      "has_actionable_plausible_no_madzero_group": 0.0
     }
   }
 }

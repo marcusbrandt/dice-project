@@ -13,7 +13,14 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
-## 2026-11-19: Lista do grupo nas três primeiras bases (D50)
+## 2026-11-19: Lista do grupo nas três primeiras bases (D50, D51)
+
+**Corrigido**
+- **D51. A lista do grupo é cega nas quatro bases:** O Marcus informou que os membros
+  preencheram as listas sem conhecer quais atributos o detector fixava. A D44 e o README da
+  lista diziam que nas três primeiras bases ela não era cega; era uma suposição do assistente.
+  A referência principal de cada base não muda (consenso nas três primeiras, grupo na
+  Taiwan), porque foi definida antes dos resultados.
 
 **Alterado**
 - `run_posthoc.py`: Também calcula a métrica principal e a do vizinho mais próximo com cada
@@ -21,8 +28,7 @@ Categorias usadas em cada entrada:
   condições da Taiwan e aceita `--jobs`. Os valores que já existiam não mudam.
 
 **Resultados**
-- Métrica principal, média de 5 sementes, consenso publicado → lista do grupo (não cega
-  nessas bases):
+- Métrica principal, média de 5 sementes, consenso publicado → lista do grupo:
   - German: Original 62,2 → 53,7; manual 100,0 → 77,9; detector 88,0 → 74,3;
     `age_only` 87,6 → 79,0.
   - Adult: Original 62,6 → 32,0; manual 94,8 → 36,0; detector 71,2 → 63,6; `age_only`
@@ -31,8 +37,10 @@ Categorias usadas em cada entrada:
   - COMPAS: Original 74,4 → 6,0; todas as condições com restrição vão a 0. A lista do grupo
     fixa as contagens juvenis e faz `priors_count` só aumentar.
 - Leitura: Com a lista do grupo, o detector supera o `age_only` no Adult (+29 pontos; +19
-  pelo vizinho mais próximo), mas a lista não é cega e parte das saídas do detector no Adult
-  depende de `capital_gain` (D41). No COMPAS, quase ninguém tem saída.
+  pelo vizinho mais próximo), mas é efeito do `capital_gain` (D41): Sem os contrafactuais que
+  mudam atributos de MAD zero, o detector cai para 25,6%, abaixo do `age_only` (33,2%) e do
+  original (31,4%). No German empatam (70,9 e 71,4). No COMPAS, quase ninguém tem saída. A
+  conclusão central se mantém com uma lista independente e cega.
 
 **Decisões**
 - **D50. Lista do grupo como avaliação adicional nas três primeiras bases:** Só reavalia os

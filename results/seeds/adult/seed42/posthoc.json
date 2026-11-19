@@ -33,7 +33,14 @@
       "has_actionable_knn_ensemble": 0.81,
       "has_actionable_knn_mcce": 0.73,
       "has_actionable_knn_provisional": 0.79,
-      "has_actionable_knn_group": 0.31
+      "has_actionable_knn_group": 0.31,
+      "has_actionable_plausible_no_madzero_consensus": 0.62,
+      "has_actionable_plausible_no_madzero_c_dice": 0.93,
+      "has_actionable_plausible_no_madzero_carla": 0.62,
+      "has_actionable_plausible_no_madzero_ensemble": 0.79,
+      "has_actionable_plausible_no_madzero_mcce": 0.72,
+      "has_actionable_plausible_no_madzero_provisional": 0.77,
+      "has_actionable_plausible_no_madzero_group": 0.31
     },
     "manual": {
       "n_clients": 100,
@@ -58,7 +65,14 @@
       "has_actionable_knn_ensemble": 0.9,
       "has_actionable_knn_mcce": 0.96,
       "has_actionable_knn_provisional": 0.9,
-      "has_actionable_knn_group": 0.38
+      "has_actionable_knn_group": 0.38,
+      "has_actionable_plausible_no_madzero_consensus": 0.93,
+      "has_actionable_plausible_no_madzero_c_dice": 0.93,
+      "has_actionable_plausible_no_madzero_carla": 0.93,
+      "has_actionable_plausible_no_madzero_ensemble": 0.87,
+      "has_actionable_plausible_no_madzero_mcce": 0.93,
+      "has_actionable_plausible_no_madzero_provisional": 0.87,
+      "has_actionable_plausible_no_madzero_group": 0.38
     },
     "detector": {
       "n_clients": 100,
@@ -83,7 +97,14 @@
       "has_actionable_knn_ensemble": 0.38,
       "has_actionable_knn_mcce": 0.4,
       "has_actionable_knn_provisional": 0.38,
-      "has_actionable_knn_group": 0.35
+      "has_actionable_knn_group": 0.35,
+      "has_actionable_plausible_no_madzero_consensus": 0.29,
+      "has_actionable_plausible_no_madzero_c_dice": 0.29,
+      "has_actionable_plausible_no_madzero_carla": 0.29,
+      "has_actionable_plausible_no_madzero_ensemble": 0.27,
+      "has_actionable_plausible_no_madzero_mcce": 0.29,
+      "has_actionable_plausible_no_madzero_provisional": 0.27,
+      "has_actionable_plausible_no_madzero_group": 0.27
     },
     "detector_bk": {
       "n_clients": 100,
@@ -108,7 +129,14 @@
       "has_actionable_knn_ensemble": 0.59,
       "has_actionable_knn_mcce": 0.59,
       "has_actionable_knn_provisional": 0.59,
-      "has_actionable_knn_group": 0.57
+      "has_actionable_knn_group": 0.57,
+      "has_actionable_plausible_no_madzero_consensus": 0.4,
+      "has_actionable_plausible_no_madzero_c_dice": 0.4,
+      "has_actionable_plausible_no_madzero_carla": 0.4,
+      "has_actionable_plausible_no_madzero_ensemble": 0.4,
+      "has_actionable_plausible_no_madzero_mcce": 0.4,
+      "has_actionable_plausible_no_madzero_provisional": 0.4,
+      "has_actionable_plausible_no_madzero_group": 0.4
     },
     "age_only": {
       "n_clients": 100,
@@ -133,7 +161,14 @@
       "has_actionable_knn_ensemble": 0.83,
       "has_actionable_knn_mcce": 1.0,
       "has_actionable_knn_provisional": 0.83,
-      "has_actionable_knn_group": 0.35
+      "has_actionable_knn_group": 0.35,
+      "has_actionable_plausible_no_madzero_consensus": 0.86,
+      "has_actionable_plausible_no_madzero_c_dice": 0.97,
+      "has_actionable_plausible_no_madzero_carla": 0.86,
+      "has_actionable_plausible_no_madzero_ensemble": 0.8,
+      "has_actionable_plausible_no_madzero_mcce": 0.96,
+      "has_actionable_plausible_no_madzero_provisional": 0.8,
+      "has_actionable_plausible_no_madzero_group": 0.35
     }
   }
 }

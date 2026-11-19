@@ -43,10 +43,11 @@ que cada um classifique os atributos reais sozinho.
 
 ## Cuidados que vão para o relatório
 
-- **German, Adult e COMPAS:** O grupo já viu o que o detector escolhe nessas bases, então a
-  lista delas não é cega. Isso precisa constar no relatório.
-- **Taiwan:** Ninguém rodou o detector nela. É a única base em que a lista do grupo é
-  independente da saída do detector; por isso vale preencher antes de qualquer rodada.
+- **Cegueira (corrigido em 19/11/2026, D51):** Os três membros preencheram as listas sem
+  conhecer quais atributos o detector fixava, em nenhuma das bases. A lista é cega nas quatro.
+- **German, Adult e COMPAS:** A referência principal, definida antes, continua o consenso
+  publicado; a lista do grupo é uma avaliação adicional.
+- **Taiwan:** A lista do grupo é a referência principal (D44).
 
 ## Situação (17/11/2026)
 

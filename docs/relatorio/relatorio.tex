@@ -232,8 +232,10 @@ combinado antes para histórico: A recomendação pode pedir para esperar; um pe
 ou uma contagem acumulada não mudam; uma janela dos últimos meses muda. A lista do grupo é a
 da maioria, e a concordância é o kappa de Fleiss~\cite{fleiss1971},
 $\kappa=(\bar P-\bar P_e)/(1-\bar P_e)$, com $\bar P$ a concordância média observada e
-$\bar P_e=\sum_j p_j^2$ a esperada ao acaso. Nas três primeiras bases a lista não é cega (os
-autores já tinham visto o detector); na Taiwan é a referência principal.
+$\bar P_e=\sum_j p_j^2$ a esperada ao acaso. Os autores preencheram as listas sem conhecer quais atributos o
+detector fixava. Nas três primeiras bases, a referência principal, definida antes, continua
+o consenso publicado, e a lista do grupo é uma avaliação adicional; na Taiwan, ela é a
+principal.
 
 \begin{table}[t]
 \centering
@@ -405,6 +407,15 @@ COMPAS & Sexo & $-18{,}4$ & $-25{,}8$ & $-29{,}4$ & $-12{,}6$ \\
 \end{tabular}
 \end{table}
 
+\subsection{Com a lista dos autores}
+A lista do grupo foi preenchida sem conhecer o que o detector fixa. Com ela, nas três
+primeiras bases, o detector supera o \texttt{age\_only} no Adult (63,6\% contra 34,4\%), mas
+o ganho vem dos ganhos de capital: Sem os contrafactuais que mudam atributos de MAD zero, cai
+para 25,6\%, abaixo do \texttt{age\_only} (33,2\%) e do original (31,4\%). No German Credit
+os dois empatam (70,9\% e 71,4\%), e no COMPAS quase nenhum cliente tem saída em nenhuma
+condição, porque a lista fixa o histórico juvenil. A conclusão se mantém com uma referência
+independente.
+
 \subsection{Taiwan: O histórico decide}
 A concordância entre os autores foi de 0,82 no Adult, 0,57 no German, 0,51 na Taiwan e 0,16 no
 COMPAS. No COMPAS e na Taiwan, as divergências estão no histórico. Na Taiwan, as colunas
@@ -522,8 +533,6 @@ de pagamento, uma decisão normativa que nem os dados nem as listas publicadas r
   previsões P1 e P2.
   \item \textbf{Análises da Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
   MAD zero e subgrupos, como nas outras bases.
-  \item \textbf{Lista do grupo nas três primeiras bases:} Reavaliar os contrafactuais já
-  gerados com a lista do grupo e comparar com o consenso publicado.
   \item \textbf{Busca bibliográfica final} e revisão das referências.
   \item \textbf{Texto final:} Atualizar resumo, discussão e conclusão com os números
   completos.

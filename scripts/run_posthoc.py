@@ -168,6 +168,10 @@ def run(path: Path) -> dict | None:
             **{f"has_actionable_knn_{n}": round(float(per.apply(
                 lambda g, n=n: bool((g[f"act_{n}"] & g.knn_ok).any())).sum()) / n_clients, 4)
                for n in REFERENCES[ds.name]},
+            **{f"has_actionable_plausible_no_madzero_{n}": round(float(per.apply(
+                lambda g, n=n: bool((g[f"act_{n}"] & g.pair_ok & ~g.madzero).any())).sum())
+                / n_clients, 4)
+               for n in REFERENCES[ds.name]},
         }
     (path / "posthoc.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     return result

@@ -50,8 +50,7 @@ Listas em `src/diceproj/reference.py` (`REFERENCES["taiwan"]`):
 | `step`: Hamer et al. (2024), publicada | `MARRIAGE`, `AGE`, `SEX` | `EDUCATION` | o resto, inclusive todos os mensais |
 | `consensus` das duas publicadas (secundária) | `MARRIAGE`, `AGE`, `SEX`, `PAY_*` | `EDUCATION` | `LIMIT_BAL`, `BILL_AMT*`, `PAY_AMT*` |
 
-- **Referência principal: A lista do grupo.** É a única cega (ninguém viu o detector na
-  Taiwan). Kappa de Fleiss 0,51; os membros divergiram em `EDUCATION` e nos `PAY_*`. A
+- **Referência principal: A lista do grupo.** Foi preenchida sem conhecer o que o detector fixa (D51). Kappa de Fleiss 0,51; os membros divergiram em `EDUCATION` e nos `PAY_*`. A
   secundária é o `consensus` das listas publicadas.
 - **Por que há a sensibilidade:** A proposta (D43) supunha que o grupo trataria os
   atributos mensais como "janela móvel" (mudáveis, porque o cliente pode pagar em dia daqui
