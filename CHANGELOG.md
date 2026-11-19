@@ -13,6 +13,31 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-19: Lista do grupo nas três primeiras bases (D50)
+
+**Alterado**
+- `run_posthoc.py`: Também calcula a métrica principal e a do vizinho mais próximo com cada
+  lista da base (`has_actionable_plausible_<lista>`, `has_actionable_knn_<lista>`), lê as
+  condições da Taiwan e aceita `--jobs`. Os valores que já existiam não mudam.
+
+**Resultados**
+- Métrica principal, média de 5 sementes, consenso publicado → lista do grupo (não cega
+  nessas bases):
+  - German: Original 62,2 → 53,7; manual 100,0 → 77,9; detector 88,0 → 74,3;
+    `age_only` 87,6 → 79,0.
+  - Adult: Original 62,6 → 32,0; manual 94,8 → 36,0; detector 71,2 → 63,6; `age_only`
+    89,2 → 34,4. A lista do grupo fixa `relationship` e `native_country` e faz `education` só
+    aumentar; o detector fixa `relationship`, e a manual e o `age_only` não.
+  - COMPAS: Original 74,4 → 6,0; todas as condições com restrição vão a 0. A lista do grupo
+    fixa as contagens juvenis e faz `priors_count` só aumentar.
+- Leitura: Com a lista do grupo, o detector supera o `age_only` no Adult (+29 pontos; +19
+  pelo vizinho mais próximo), mas a lista não é cega e parte das saídas do detector no Adult
+  depende de `capital_gain` (D41). No COMPAS, quase ninguém tem saída.
+
+**Decisões**
+- **D50. Lista do grupo como avaliação adicional nas três primeiras bases:** Só reavalia os
+  contrafactuais já gerados; a referência principal continua o consenso publicado.
+
 ## 2026-11-18: Teste G² esparso (D49)
 
 **Adicionado**

@@ -20,7 +20,15 @@
       "pair_ok_but_knn_out": 0.02,
       "madzero_change_frac": 0.1875,
       "has_actionable_plausible_no_madzero": 0.57,
-      "madzero_jump_pct": 0.0512
+      "madzero_jump_pct": 0.0512,
+      "has_actionable_plausible_consensus": 0.73,
+      "has_actionable_plausible_carla": 0.88,
+      "has_actionable_plausible_ensemble": 0.73,
+      "has_actionable_plausible_group": 0.09,
+      "has_actionable_knn_consensus": 0.73,
+      "has_actionable_knn_carla": 0.88,
+      "has_actionable_knn_ensemble": 0.73,
+      "has_actionable_knn_group": 0.09
     },
     "manual": {
       "n_clients": 100,
@@ -31,7 +39,15 @@
       "pair_ok_but_knn_out": 0.0357,
       "madzero_change_frac": 0.0929,
       "has_actionable_plausible_no_madzero": 0.34,
-      "madzero_jump_pct": 0.0235
+      "madzero_jump_pct": 0.0235,
+      "has_actionable_plausible_consensus": 0.35,
+      "has_actionable_plausible_carla": 0.35,
+      "has_actionable_plausible_ensemble": 0.35,
+      "has_actionable_plausible_group": 0.0,
+      "has_actionable_knn_consensus": 0.34,
+      "has_actionable_knn_carla": 0.34,
+      "has_actionable_knn_ensemble": 0.34,
+      "has_actionable_knn_group": 0.0
     },
     "detector": {
       "n_clients": 100,
@@ -42,7 +58,15 @@
       "pair_ok_but_knn_out": 0.4872,
       "madzero_change_frac": 0.4359,
       "has_actionable_plausible_no_madzero": 0.0,
-      "madzero_jump_pct": 0.0565
+      "madzero_jump_pct": 0.0565,
+      "has_actionable_plausible_consensus": 0.18,
+      "has_actionable_plausible_carla": 0.18,
+      "has_actionable_plausible_ensemble": 0.18,
+      "has_actionable_plausible_group": 0.0,
+      "has_actionable_knn_consensus": 0.03,
+      "has_actionable_knn_carla": 0.03,
+      "has_actionable_knn_ensemble": 0.03,
+      "has_actionable_knn_group": 0.0
     },
     "detector_bk": {
       "n_clients": 100,
@@ -53,7 +77,15 @@
       "pair_ok_but_knn_out": 0.0658,
       "madzero_change_frac": 0.0658,
       "has_actionable_plausible_no_madzero": 0.35,
-      "madzero_jump_pct": 0.0214
+      "madzero_jump_pct": 0.0214,
+      "has_actionable_plausible_consensus": 0.37,
+      "has_actionable_plausible_carla": 0.37,
+      "has_actionable_plausible_ensemble": 0.37,
+      "has_actionable_plausible_group": 0.0,
+      "has_actionable_knn_consensus": 0.36,
+      "has_actionable_knn_carla": 0.36,
+      "has_actionable_knn_ensemble": 0.36,
+      "has_actionable_knn_group": 0.0
     },
     "age_only": {
       "n_clients": 100,
@@ -64,7 +96,15 @@
       "pair_ok_but_knn_out": 0.1091,
       "madzero_change_frac": 0.0409,
       "has_actionable_plausible_no_madzero": 0.43,
-      "madzero_jump_pct": 0.0494
+      "madzero_jump_pct": 0.0494,
+      "has_actionable_plausible_consensus": 0.48,
+      "has_actionable_plausible_carla": 0.52,
+      "has_actionable_plausible_ensemble": 0.48,
+      "has_actionable_plausible_group": 0.0,
+      "has_actionable_knn_consensus": 0.46,
+      "has_actionable_knn_carla": 0.5,
+      "has_actionable_knn_ensemble": 0.46,
+      "has_actionable_knn_group": 0.0
     }
   }
 }

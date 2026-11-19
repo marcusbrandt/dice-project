@@ -38,13 +38,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import get_dataset  # noqa: E402
+from diceproj.reference import REFERENCES  # noqa: E402
 from diceproj.metrics import is_actionable  # noqa: E402
 from diceproj.model import split_data, train_model  # noqa: E402
 from diceproj.plausibility import PairPlausibility  # noqa: E402
 
 KNN_QUANTILE = 0.95
 KNN_REFERENCE_ROWS = 1000
-MAIN_CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only"]
+MAIN_CONDITIONS = ["original", "manual", "manual_group_window", "detector", "detector_bk",
+                   "age_only", "temporal", "temporal_nobk"]
+JOBS = -1  # núcleos do vizinho mais próximo (--jobs)
 
 
 class GowerSpace:
@@ -93,7 +96,7 @@ def run(path: Path) -> dict | None:
     train = split.train[ds.features]
     pairs = PairPlausibility(split.train, ds.categorical)
     space = GowerSpace(train, ds)
-    nn = NearestNeighbors(n_neighbors=1, metric="manhattan", algorithm="brute", n_jobs=-1)
+    nn = NearestNeighbors(n_neighbors=1, metric="manhattan", algorithm="brute", n_jobs=JOBS)
     nn.fit(space.encode(train))
 
     def knn_dist(df: pd.DataFrame) -> np.ndarray:
@@ -133,6 +136,9 @@ def run(path: Path) -> dict | None:
             rows.append({
                 "person": cf["person"],
                 "actionable": is_actionable(q, cf, reference, ds),
+                # D50: A métrica principal com cada lista da base (ex.: lista do grupo)
+                **{f"act_{n}": is_actionable(q, cf, ref, ds)
+                   for n, ref in REFERENCES[ds.name].items()},
                 "pair_ok": not pairs.is_implausible(q, cf),
                 "knn_ok": bool(dist[i] <= threshold),
                 "madzero": bool(changed_zero),
@@ -156,6 +162,12 @@ def run(path: Path) -> dict | None:
             "madzero_change_frac": round(float(r.madzero.mean()), 4),
             "has_actionable_plausible_no_madzero": round(float(no_zero.sum()) / n_clients, 4),
             "madzero_jump_pct": round(float(np.median(jumps)), 4) if jumps else None,
+            **{f"has_actionable_plausible_{n}": round(float(per.apply(
+                lambda g, n=n: bool((g[f"act_{n}"] & g.pair_ok).any())).sum()) / n_clients, 4)
+               for n in REFERENCES[ds.name]},
+            **{f"has_actionable_knn_{n}": round(float(per.apply(
+                lambda g, n=n: bool((g[f"act_{n}"] & g.knn_ok).any())).sum()) / n_clients, 4)
+               for n in REFERENCES[ds.name]},
         }
     (path / "posthoc.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     return result
@@ -182,9 +194,12 @@ def aggregate(roots: list[str]) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("paths", nargs="+", help="diretórios de rodada (ou raízes, com --aggregate)")
+    p.add_argument("--jobs", type=int, default=-1, help="núcleos do vizinho mais próximo")
     p.add_argument("--aggregate", action="store_true",
                    help="só junta os posthoc.json já gravados, por base")
     args = p.parse_args()
+    global JOBS
+    JOBS = args.jobs
     if args.aggregate:
         aggregate(args.paths)
         return
