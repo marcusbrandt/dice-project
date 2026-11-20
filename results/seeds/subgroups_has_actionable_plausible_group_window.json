@@ -1,0 +1,948 @@
+{
+  "taiwan": {
+    "original": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.7183,
+            "faixa": [
+              0.6304,
+              0.8519
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.5605,
+            "faixa": [
+              0.413,
+              0.6327
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -15.8,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.918,
+            "faixa": [
+              0.8182,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.6014,
+            "faixa": [
+              0.5682,
+              0.6809
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -31.7,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.4336,
+            "faixa": [
+              0.2727,
+              0.5263
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.6327,
+            "faixa": [
+              0.5238,
+              0.8235
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.7203,
+            "faixa": [
+              0.661,
+              0.7692
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.6092,
+            "faixa": [
+              0.5781,
+              0.6863
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 0.6,
+            "faixa": [
+              0.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.6752,
+            "faixa": [
+              0.6383,
+              0.6981
+            ]
+          }
+        }
+      }
+    },
+    "manual": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.9206,
+            "faixa": [
+              0.8824,
+              0.9444
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.8226,
+            "faixa": [
+              0.717,
+              0.9388
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -9.8,
+          "mesmo_sinal": 4,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.9016,
+            "faixa": [
+              0.8095,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.8679,
+            "faixa": [
+              0.7978,
+              0.9043
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -3.4,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.8407,
+            "faixa": [
+              0.6818,
+              0.9583
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.8571,
+            "faixa": [
+              0.7692,
+              0.9524
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.8881,
+            "faixa": [
+              0.8305,
+              0.9138
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.8851,
+            "faixa": [
+              0.8298,
+              0.9062
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 0.8,
+            "faixa": [
+              0.6667,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.859,
+            "faixa": [
+              0.8056,
+              0.9362
+            ]
+          }
+        }
+      }
+    },
+    "manual_group_window": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "detector": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.6825,
+            "faixa": [
+              0.617,
+              0.8333
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.5605,
+            "faixa": [
+              0.413,
+              0.6522
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -12.2,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.9016,
+            "faixa": [
+              0.7273,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.5831,
+            "faixa": [
+              0.5393,
+              0.625
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -31.9,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.4425,
+            "faixa": [
+              0.2273,
+              0.6316
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.6429,
+            "faixa": [
+              0.5625,
+              0.6667
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.6818,
+            "faixa": [
+              0.6034,
+              0.7458
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.5517,
+            "faixa": [
+              0.5283,
+              0.587
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 0.6,
+            "faixa": [
+              0.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.7009,
+            "faixa": [
+              0.6538,
+              0.8085
+            ]
+          }
+        }
+      }
+    },
+    "detector_bk": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.754,
+            "faixa": [
+              0.4259,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.6532,
+            "faixa": [
+              0.2826,
+              0.8868
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -10.1,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.8361,
+            "faixa": [
+              0.4167,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.6856,
+            "faixa": [
+              0.3523,
+              0.9326
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -15.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.6195,
+            "faixa": [
+              0.4211,
+              0.8182
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.7143,
+            "faixa": [
+              0.3333,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 0.6667,
+            "faixa": [
+              0.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.7343,
+            "faixa": [
+              0.3559,
+              0.9831
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.6628,
+            "faixa": [
+              0.3208,
+              0.9574
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.7436,
+            "faixa": [
+              0.4043,
+              0.9245
+            ]
+          }
+        }
+      }
+    },
+    "age_only": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.9802,
+            "faixa": [
+              0.9444,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.8548,
+            "faixa": [
+              0.7826,
+              0.9444
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -12.5,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.9508,
+            "faixa": [
+              0.8333,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.9134,
+            "faixa": [
+              0.8734,
+              0.9551
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -3.7,
+          "mesmo_sinal": 3,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.7788,
+            "faixa": [
+              0.7083,
+              0.8696
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.9592,
+            "faixa": [
+              0.9231,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.958,
+            "faixa": [
+              0.9322,
+              0.9828
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.9195,
+            "faixa": [
+              0.8696,
+              0.9531
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.9145,
+            "faixa": [
+              0.8654,
+              0.9722
+            ]
+          }
+        }
+      }
+    },
+    "temporal": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": 0.0,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "temporal_nobk": {
+      "sex": {
+        "levels": {
+          "female": {
+            "n": 252,
+            "taxa": 0.7183,
+            "faixa": [
+              0.6304,
+              0.8519
+            ]
+          },
+          "male": {
+            "n": 248,
+            "taxa": 0.5605,
+            "faixa": [
+              0.413,
+              0.6327
+            ]
+          }
+        },
+        "diferença": {
+          "entre": "male − female",
+          "pontos": -15.8,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "age_group": {
+        "levels": {
+          "<25": {
+            "n": 61,
+            "taxa": 0.918,
+            "faixa": [
+              0.8182,
+              1.0
+            ]
+          },
+          ">=25": {
+            "n": 439,
+            "taxa": 0.6014,
+            "faixa": [
+              0.5682,
+              0.6809
+            ]
+          }
+        },
+        "diferença": {
+          "entre": ">=25 − <25",
+          "pontos": -31.7,
+          "mesmo_sinal": 5,
+          "sementes": 5
+        }
+      },
+      "education": {
+        "levels": {
+          "graduate_school": {
+            "n": 113,
+            "taxa": 0.4336,
+            "faixa": [
+              0.2727,
+              0.5263
+            ]
+          },
+          "high_school": {
+            "n": 98,
+            "taxa": 0.6327,
+            "faixa": [
+              0.5238,
+              0.8235
+            ]
+          },
+          "others": {
+            "n": 3,
+            "taxa": 1.0,
+            "faixa": [
+              1.0,
+              1.0
+            ]
+          },
+          "university": {
+            "n": 286,
+            "taxa": 0.7203,
+            "faixa": [
+              0.661,
+              0.7692
+            ]
+          }
+        }
+      },
+      "marriage": {
+        "levels": {
+          "married": {
+            "n": 261,
+            "taxa": 0.6092,
+            "faixa": [
+              0.5781,
+              0.6863
+            ]
+          },
+          "others": {
+            "n": 5,
+            "taxa": 0.6,
+            "faixa": [
+              0.0,
+              1.0
+            ]
+          },
+          "single": {
+            "n": 234,
+            "taxa": 0.6752,
+            "faixa": [
+              0.6383,
+              0.6981
+            ]
+          }
+        }
+      }
+    }
+  }
+}

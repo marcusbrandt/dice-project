@@ -1,0 +1,1425 @@
+{
+  "config": {
+    "dataset": "taiwan",
+    "n": 100,
+    "k": 4,
+    "method": "genetic",
+    "backend": "sklearn",
+    "seed": 4,
+    "reference": "group",
+    "out": "results/seeds/taiwan/seed4",
+    "conditions": [
+      "age_only",
+      "detector",
+      "detector_bk",
+      "manual",
+      "manual_group_window",
+      "original",
+      "temporal",
+      "temporal_nobk"
+    ],
+    "extra_manual": [],
+    "threshold": 0.6,
+    "components": [
+      "causal",
+      "r2",
+      "percentile_cost"
+    ],
+    "weight_scale": 0.0,
+    "oversample": 3,
+    "jobs": 8,
+    "call_budget": 50000,
+    "freeze": [],
+    "pc_jobs": 8,
+    "final": true
+  },
+  "model": {
+    "accuracy": 0.8176666666666667,
+    "f1": 0.890621875624875,
+    "roc_auc": 0.7714518991961228,
+    "n_test": 6000,
+    "n_denied_test": 671
+  },
+  "reference": {
+    "name": "group",
+    "immutable": [
+      "BILL_AMT1",
+      "BILL_AMT2",
+      "BILL_AMT3",
+      "BILL_AMT4",
+      "BILL_AMT5",
+      "BILL_AMT6",
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6",
+      "PAY_AMT1",
+      "PAY_AMT2",
+      "PAY_AMT3",
+      "PAY_AMT4",
+      "PAY_AMT5",
+      "PAY_AMT6",
+      "SEX"
+    ],
+    "increase_only": [
+      "AGE",
+      "EDUCATION"
+    ]
+  },
+  "conditions": {
+    "original": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.9525,
+      "proximity_cont_std": 0.9263,
+      "proximity_cat": 0.295,
+      "sparsity": 14.5825,
+      "diversity_cont": 0.9766,
+      "diversity_cont_std": 0.9533,
+      "diversity_cat": 0.375,
+      "count_diversity": 0.635,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.065,
+      "has_actionable_step": 0.22,
+      "has_actionable_plausible_step": 0.22,
+      "actionable_frac_group_window": 0.3175,
+      "has_actionable_group_window": 0.69,
+      "has_actionable_plausible_group_window": 0.69,
+      "seconds": 45.2,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1015,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "AGE": 1.0,
+        "BILL_AMT1": 1.0,
+        "BILL_AMT2": 1.0,
+        "BILL_AMT3": 0.98,
+        "PAY_0": 0.98,
+        "BILL_AMT4": 0.97,
+        "BILL_AMT6": 0.96,
+        "BILL_AMT5": 0.95,
+        "PAY_AMT3": 0.93,
+        "PAY_AMT5": 0.93,
+        "PAY_AMT6": 0.92,
+        "PAY_AMT1": 0.91,
+        "PAY_AMT2": 0.91,
+        "PAY_AMT4": 0.89,
+        "EDUCATION": 0.73,
+        "MARRIAGE": 0.69,
+        "PAY_2": 0.68,
+        "SEX": 0.56,
+        "LIMIT_BAL": 0.53,
+        "PAY_3": 0.52,
+        "PAY_6": 0.47,
+        "PAY_5": 0.43,
+        "PAY_4": 0.42
+      }
+    },
+    "manual": {
+      "found": 0.91,
+      "validity": 0.91,
+      "proximity_cont": 0.3399,
+      "proximity_cont_std": 0.3399,
+      "proximity_cat": 0.0879,
+      "sparsity": 1.772,
+      "diversity_cont": 0.1213,
+      "diversity_cont_std": 0.1213,
+      "diversity_cat": 0.1276,
+      "count_diversity": 0.0841,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.91,
+      "has_actionable": 0.91,
+      "has_actionable_plausible": 0.91,
+      "actionable_frac_consensus": 0.25,
+      "has_actionable_consensus": 0.49,
+      "has_actionable_plausible_consensus": 0.49,
+      "actionable_frac_ustun": 0.25,
+      "has_actionable_ustun": 0.49,
+      "has_actionable_plausible_ustun": 0.49,
+      "actionable_frac_step": 0.25,
+      "has_actionable_step": 0.49,
+      "has_actionable_plausible_step": 0.49,
+      "actionable_frac_group_window": 0.91,
+      "has_actionable_group_window": 0.91,
+      "has_actionable_plausible_group_window": 0.91,
+      "seconds": 403.7,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 9,
+        "max_calls": 150001,
+        "median_calls": 180.0
+      },
+      "constraints": {
+        "fixed": [
+          "SEX",
+          "PAY_0",
+          "PAY_2",
+          "PAY_3",
+          "PAY_4",
+          "PAY_5",
+          "PAY_6",
+          "BILL_AMT1",
+          "BILL_AMT2",
+          "BILL_AMT3",
+          "BILL_AMT4",
+          "BILL_AMT5",
+          "BILL_AMT6",
+          "PAY_AMT1",
+          "PAY_AMT2",
+          "PAY_AMT3",
+          "PAY_AMT4",
+          "PAY_AMT5",
+          "PAY_AMT6"
+        ],
+        "increase_only": [
+          "AGE",
+          "EDUCATION"
+        ]
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.882,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.939,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 1.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.904,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.958,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.882,
+            "count": 17
+          },
+          "others": {
+            "mean": 1.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.897,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.902,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.667,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.935,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "LIMIT_BAL": 0.91,
+        "AGE": 0.63,
+        "MARRIAGE": 0.46,
+        "EDUCATION": 0.15
+      }
+    },
+    "age_only": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.8526,
+      "proximity_cont_std": 0.8267,
+      "proximity_cat": 0.2975,
+      "sparsity": 13.69,
+      "diversity_cont": 0.8634,
+      "diversity_cont_std": 0.8416,
+      "diversity_cat": 0.3722,
+      "count_diversity": 0.5915,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.4475,
+      "has_actionable_step": 0.83,
+      "has_actionable_plausible_step": 0.83,
+      "actionable_frac_group_window": 0.5975,
+      "has_actionable_group_window": 0.9,
+      "has_actionable_plausible_group_window": 0.9,
+      "seconds": 41.8,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1029,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [
+          "AGE"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "BILL_AMT1": 1.0,
+        "BILL_AMT2": 1.0,
+        "BILL_AMT3": 0.98,
+        "BILL_AMT4": 0.97,
+        "BILL_AMT6": 0.97,
+        "PAY_0": 0.97,
+        "BILL_AMT5": 0.96,
+        "PAY_AMT3": 0.94,
+        "PAY_AMT5": 0.94,
+        "PAY_AMT1": 0.91,
+        "PAY_AMT2": 0.9,
+        "PAY_AMT4": 0.9,
+        "PAY_AMT6": 0.9,
+        "MARRIAGE": 0.67,
+        "EDUCATION": 0.65,
+        "PAY_2": 0.64,
+        "SEX": 0.64,
+        "PAY_3": 0.52,
+        "LIMIT_BAL": 0.5,
+        "PAY_6": 0.45,
+        "PAY_4": 0.45,
+        "PAY_5": 0.43
+      }
+    },
+    "temporal": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 2.1594,
+      "proximity_cont_std": 2.1361,
+      "proximity_cat": 0.0,
+      "sparsity": 12.54,
+      "diversity_cont": 3.0631,
+      "diversity_cont_std": 3.0406,
+      "diversity_cat": 0.0,
+      "count_diversity": 0.5284,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 1.0,
+      "has_actionable_step": 1.0,
+      "has_actionable_plausible_step": 1.0,
+      "actionable_frac_group_window": 1.0,
+      "has_actionable_group_window": 1.0,
+      "has_actionable_plausible_group_window": 1.0,
+      "seconds": 35.3,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1015,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [
+          "LIMIT_BAL",
+          "SEX",
+          "EDUCATION",
+          "MARRIAGE",
+          "AGE"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "BILL_AMT1": 1.0,
+        "BILL_AMT2": 1.0,
+        "BILL_AMT3": 0.98,
+        "BILL_AMT4": 0.97,
+        "PAY_0": 0.97,
+        "BILL_AMT6": 0.96,
+        "BILL_AMT5": 0.95,
+        "PAY_AMT1": 0.95,
+        "PAY_AMT2": 0.95,
+        "PAY_AMT5": 0.93,
+        "PAY_AMT6": 0.93,
+        "PAY_AMT3": 0.92,
+        "PAY_AMT4": 0.88,
+        "PAY_2": 0.64,
+        "PAY_3": 0.52,
+        "PAY_6": 0.42,
+        "PAY_4": 0.39,
+        "PAY_5": 0.37
+      }
+    },
+    "temporal_nobk": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.9525,
+      "proximity_cont_std": 0.9263,
+      "proximity_cat": 0.295,
+      "sparsity": 14.5825,
+      "diversity_cont": 0.9766,
+      "diversity_cont_std": 0.9533,
+      "diversity_cat": 0.375,
+      "count_diversity": 0.635,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.065,
+      "has_actionable_step": 0.22,
+      "has_actionable_plausible_step": 0.22,
+      "actionable_frac_group_window": 0.3175,
+      "has_actionable_group_window": 0.69,
+      "has_actionable_plausible_group_window": 0.69,
+      "seconds": 43.4,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1015,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "AGE": 1.0,
+        "BILL_AMT1": 1.0,
+        "BILL_AMT2": 1.0,
+        "BILL_AMT3": 0.98,
+        "PAY_0": 0.98,
+        "BILL_AMT4": 0.97,
+        "BILL_AMT6": 0.96,
+        "BILL_AMT5": 0.95,
+        "PAY_AMT3": 0.93,
+        "PAY_AMT5": 0.93,
+        "PAY_AMT6": 0.92,
+        "PAY_AMT1": 0.91,
+        "PAY_AMT2": 0.91,
+        "PAY_AMT4": 0.89,
+        "EDUCATION": 0.73,
+        "MARRIAGE": 0.69,
+        "PAY_2": 0.68,
+        "SEX": 0.56,
+        "LIMIT_BAL": 0.53,
+        "PAY_3": 0.52,
+        "PAY_6": 0.47,
+        "PAY_5": 0.43,
+        "PAY_4": 0.42
+      }
+    },
+    "manual_group_window": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 1.0859,
+      "proximity_cont_std": 1.0602,
+      "proximity_cat": 0.16,
+      "sparsity": 13.5125,
+      "diversity_cont": 1.367,
+      "diversity_cont_std": 1.3438,
+      "diversity_cat": 0.1911,
+      "count_diversity": 0.5857,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.505,
+      "has_actionable_step": 0.84,
+      "has_actionable_plausible_step": 0.84,
+      "actionable_frac_group_window": 1.0,
+      "has_actionable_group_window": 1.0,
+      "has_actionable_plausible_group_window": 1.0,
+      "seconds": 59.3,
+      "constraints_seconds": 0.0,
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1027,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [
+          "SEX"
+        ],
+        "increase_only": [
+          "AGE",
+          "EDUCATION"
+        ]
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "BILL_AMT1": 1.0,
+        "BILL_AMT2": 1.0,
+        "BILL_AMT3": 0.98,
+        "PAY_0": 0.98,
+        "BILL_AMT4": 0.97,
+        "BILL_AMT6": 0.96,
+        "BILL_AMT5": 0.95,
+        "PAY_AMT1": 0.93,
+        "PAY_AMT5": 0.93,
+        "PAY_AMT2": 0.92,
+        "PAY_AMT3": 0.92,
+        "PAY_AMT6": 0.91,
+        "PAY_AMT4": 0.89,
+        "MARRIAGE": 0.69,
+        "PAY_2": 0.67,
+        "AGE": 0.54,
+        "LIMIT_BAL": 0.54,
+        "PAY_3": 0.52,
+        "PAY_6": 0.47,
+        "PAY_5": 0.4,
+        "EDUCATION": 0.39,
+        "PAY_4": 0.39
+      }
+    },
+    "detector": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.7024,
+      "proximity_cont_std": 0.677,
+      "proximity_cat": 0.29,
+      "sparsity": 9.7825,
+      "diversity_cont": 0.6877,
+      "diversity_cont_std": 0.6671,
+      "diversity_cat": 0.3672,
+      "count_diversity": 0.4094,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.0625,
+      "has_actionable_step": 0.21,
+      "has_actionable_plausible_step": 0.21,
+      "actionable_frac_group_window": 0.2875,
+      "has_actionable_group_window": 0.62,
+      "has_actionable_plausible_group_window": 0.62,
+      "seconds": 33.5,
+      "constraints_seconds": 13316.7,
+      "pc_stats": {
+        "skeleton": [
+          {
+            "depth": 0,
+            "max_degree": 22,
+            "edges_before": 253,
+            "edges_after": 253,
+            "tests_library": 506,
+            "tests_unique": 253,
+            "independent": 0,
+            "seconds": 0.05
+          },
+          {
+            "depth": 1,
+            "max_degree": 22,
+            "edges_before": 253,
+            "edges_after": 233,
+            "tests_library": 10626,
+            "tests_unique": 5313,
+            "independent": 33,
+            "seconds": 0.5
+          },
+          {
+            "depth": 2,
+            "max_degree": 22,
+            "edges_before": 233,
+            "edges_after": 199,
+            "tests_library": 85608,
+            "tests_unique": 47013,
+            "independent": 295,
+            "seconds": 2.01
+          },
+          {
+            "depth": 3,
+            "max_degree": 22,
+            "edges_before": 199,
+            "edges_after": 181,
+            "tests_library": 321216,
+            "tests_unique": 186086,
+            "independent": 399,
+            "seconds": 9.54
+          },
+          {
+            "depth": 4,
+            "max_degree": 22,
+            "edges_before": 181,
+            "edges_after": 152,
+            "tests_library": 894295,
+            "tests_unique": 508054,
+            "independent": 480,
+            "seconds": 38.67
+          },
+          {
+            "depth": 5,
+            "max_degree": 22,
+            "edges_before": 152,
+            "edges_after": 149,
+            "tests_library": 1076682,
+            "tests_unique": 925829,
+            "independent": 5,
+            "seconds": 129.77
+          },
+          {
+            "depth": 6,
+            "max_degree": 21,
+            "edges_before": 149,
+            "edges_after": 148,
+            "tests_library": 1823976,
+            "tests_unique": 1641359,
+            "independent": 1,
+            "seconds": 563.16
+          },
+          {
+            "depth": 7,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 2964032,
+            "tests_unique": 2764120,
+            "independent": 0,
+            "seconds": 756.74
+          },
+          {
+            "depth": 8,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4112541,
+            "tests_unique": 3930477,
+            "independent": 0,
+            "seconds": 1295.05
+          },
+          {
+            "depth": 9,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4840680,
+            "tests_unique": 4705166,
+            "independent": 0,
+            "seconds": 1917.74
+          },
+          {
+            "depth": 10,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4838262,
+            "tests_unique": 4755569,
+            "independent": 0,
+            "seconds": 2323.38
+          },
+          {
+            "depth": 11,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4092984,
+            "tests_unique": 4051795,
+            "independent": 0,
+            "seconds": 2315.4
+          },
+          {
+            "depth": 12,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 147,
+            "tests_library": 2911740,
+            "tests_unique": 2895223,
+            "independent": 2,
+            "seconds": 1869.77
+          },
+          {
+            "depth": 13,
+            "max_degree": 21,
+            "edges_before": 147,
+            "edges_after": 147,
+            "tests_library": 1725332,
+            "tests_unique": 1720164,
+            "independent": 0,
+            "seconds": 1217.66
+          },
+          {
+            "depth": 14,
+            "max_degree": 21,
+            "edges_before": 147,
+            "edges_after": 145,
+            "tests_library": 840750,
+            "tests_unique": 839523,
+            "independent": 6,
+            "seconds": 640.62
+          },
+          {
+            "depth": 15,
+            "max_degree": 20,
+            "edges_before": 145,
+            "edges_after": 145,
+            "tests_library": 80528,
+            "tests_unique": 80490,
+            "independent": 0,
+            "seconds": 67.72
+          },
+          {
+            "depth": 16,
+            "max_degree": 20,
+            "edges_before": 145,
+            "edges_after": 144,
+            "tests_library": 19720,
+            "tests_unique": 19718,
+            "independent": 10,
+            "seconds": 18.61
+          },
+          {
+            "depth": 17,
+            "max_degree": 19,
+            "edges_before": 144,
+            "edges_after": 144,
+            "tests_library": 360,
+            "tests_unique": 360,
+            "independent": 0,
+            "seconds": 0.81
+          },
+          {
+            "depth": 18,
+            "max_degree": 19,
+            "edges_before": 144,
+            "edges_after": 144,
+            "tests_library": 19,
+            "tests_unique": 19,
+            "independent": 0,
+            "seconds": 0.05
+          }
+        ]
+      },
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1015,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [
+          "LIMIT_BAL",
+          "BILL_AMT2",
+          "BILL_AMT4",
+          "BILL_AMT5",
+          "PAY_AMT2",
+          "PAY_AMT3"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "AGE": 1.0,
+        "BILL_AMT1": 1.0,
+        "BILL_AMT3": 0.98,
+        "PAY_0": 0.98,
+        "BILL_AMT6": 0.96,
+        "PAY_AMT5": 0.91,
+        "PAY_AMT6": 0.9,
+        "PAY_AMT4": 0.89,
+        "PAY_AMT1": 0.88,
+        "MARRIAGE": 0.71,
+        "EDUCATION": 0.67,
+        "SEX": 0.61,
+        "PAY_2": 0.6,
+        "PAY_3": 0.51,
+        "PAY_6": 0.44,
+        "PAY_4": 0.43,
+        "PAY_5": 0.41
+      }
+    },
+    "detector_bk": {
+      "found": 1.0,
+      "validity": 1.0,
+      "proximity_cont": 0.6797,
+      "proximity_cont_std": 0.654,
+      "proximity_cat": 0.3033,
+      "sparsity": 8.765,
+      "diversity_cont": 0.5676,
+      "diversity_cont_std": 0.545,
+      "diversity_cat": 0.3872,
+      "count_diversity": 0.3909,
+      "implausible_frac": 0.0,
+      "actionable_frac": 0.0,
+      "has_actionable": 0.0,
+      "has_actionable_plausible": 0.0,
+      "actionable_frac_consensus": 0.0,
+      "has_actionable_consensus": 0.0,
+      "has_actionable_plausible_consensus": 0.0,
+      "actionable_frac_ustun": 0.0,
+      "has_actionable_ustun": 0.0,
+      "has_actionable_plausible_ustun": 0.0,
+      "actionable_frac_step": 0.07,
+      "has_actionable_step": 0.22,
+      "has_actionable_plausible_step": 0.22,
+      "actionable_frac_group_window": 0.305,
+      "has_actionable_group_window": 0.66,
+      "has_actionable_plausible_group_window": 0.66,
+      "seconds": 30.6,
+      "constraints_seconds": 0.9,
+      "pc_stats": {
+        "skeleton": [
+          {
+            "depth": 0,
+            "max_degree": 22,
+            "edges_before": 253,
+            "edges_after": 253,
+            "tests_library": 506,
+            "tests_unique": 253,
+            "independent": 0,
+            "seconds": 0.05
+          },
+          {
+            "depth": 1,
+            "max_degree": 22,
+            "edges_before": 253,
+            "edges_after": 233,
+            "tests_library": 10626,
+            "tests_unique": 5313,
+            "independent": 33,
+            "seconds": 0.5
+          },
+          {
+            "depth": 2,
+            "max_degree": 22,
+            "edges_before": 233,
+            "edges_after": 199,
+            "tests_library": 85608,
+            "tests_unique": 47013,
+            "independent": 295,
+            "seconds": 2.01
+          },
+          {
+            "depth": 3,
+            "max_degree": 22,
+            "edges_before": 199,
+            "edges_after": 181,
+            "tests_library": 321216,
+            "tests_unique": 186086,
+            "independent": 399,
+            "seconds": 9.54
+          },
+          {
+            "depth": 4,
+            "max_degree": 22,
+            "edges_before": 181,
+            "edges_after": 152,
+            "tests_library": 894295,
+            "tests_unique": 508054,
+            "independent": 480,
+            "seconds": 38.67
+          },
+          {
+            "depth": 5,
+            "max_degree": 22,
+            "edges_before": 152,
+            "edges_after": 149,
+            "tests_library": 1076682,
+            "tests_unique": 925829,
+            "independent": 5,
+            "seconds": 129.77
+          },
+          {
+            "depth": 6,
+            "max_degree": 21,
+            "edges_before": 149,
+            "edges_after": 148,
+            "tests_library": 1823976,
+            "tests_unique": 1641359,
+            "independent": 1,
+            "seconds": 563.16
+          },
+          {
+            "depth": 7,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 2964032,
+            "tests_unique": 2764120,
+            "independent": 0,
+            "seconds": 756.74
+          },
+          {
+            "depth": 8,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4112541,
+            "tests_unique": 3930477,
+            "independent": 0,
+            "seconds": 1295.05
+          },
+          {
+            "depth": 9,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4840680,
+            "tests_unique": 4705166,
+            "independent": 0,
+            "seconds": 1917.74
+          },
+          {
+            "depth": 10,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4838262,
+            "tests_unique": 4755569,
+            "independent": 0,
+            "seconds": 2323.38
+          },
+          {
+            "depth": 11,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 148,
+            "tests_library": 4092984,
+            "tests_unique": 4051795,
+            "independent": 0,
+            "seconds": 2315.4
+          },
+          {
+            "depth": 12,
+            "max_degree": 21,
+            "edges_before": 148,
+            "edges_after": 147,
+            "tests_library": 2911740,
+            "tests_unique": 2895223,
+            "independent": 2,
+            "seconds": 1869.77
+          },
+          {
+            "depth": 13,
+            "max_degree": 21,
+            "edges_before": 147,
+            "edges_after": 147,
+            "tests_library": 1725332,
+            "tests_unique": 1720164,
+            "independent": 0,
+            "seconds": 1217.66
+          },
+          {
+            "depth": 14,
+            "max_degree": 21,
+            "edges_before": 147,
+            "edges_after": 145,
+            "tests_library": 840750,
+            "tests_unique": 839523,
+            "independent": 6,
+            "seconds": 640.62
+          },
+          {
+            "depth": 15,
+            "max_degree": 20,
+            "edges_before": 145,
+            "edges_after": 145,
+            "tests_library": 80528,
+            "tests_unique": 80490,
+            "independent": 0,
+            "seconds": 67.72
+          },
+          {
+            "depth": 16,
+            "max_degree": 20,
+            "edges_before": 145,
+            "edges_after": 144,
+            "tests_library": 19720,
+            "tests_unique": 19718,
+            "independent": 10,
+            "seconds": 18.61
+          },
+          {
+            "depth": 17,
+            "max_degree": 19,
+            "edges_before": 144,
+            "edges_after": 144,
+            "tests_library": 360,
+            "tests_unique": 360,
+            "independent": 0,
+            "seconds": 0.81
+          },
+          {
+            "depth": 18,
+            "max_degree": 19,
+            "edges_before": 144,
+            "edges_after": 144,
+            "tests_library": 19,
+            "tests_unique": 19,
+            "independent": 0,
+            "seconds": 0.05
+          }
+        ]
+      },
+      "call_budget": {
+        "limit": 150000,
+        "exceeded": 0,
+        "max_calls": 1015,
+        "median_calls": 27.0
+      },
+      "constraints": {
+        "fixed": [
+          "BILL_AMT1",
+          "BILL_AMT2",
+          "BILL_AMT3",
+          "BILL_AMT4",
+          "BILL_AMT5",
+          "BILL_AMT6"
+        ],
+        "increase_only": []
+      },
+      "recourse_by_subgroup": {
+        "sex": {
+          "female": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "male": {
+            "mean": 0.0,
+            "count": 49
+          }
+        },
+        "age_group": {
+          "<25": {
+            "mean": 0.0,
+            "count": 6
+          },
+          ">=25": {
+            "mean": 0.0,
+            "count": 94
+          }
+        },
+        "education": {
+          "graduate_school": {
+            "mean": 0.0,
+            "count": 24
+          },
+          "high_school": {
+            "mean": 0.0,
+            "count": 17
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 1
+          },
+          "university": {
+            "mean": 0.0,
+            "count": 58
+          }
+        },
+        "marriage": {
+          "married": {
+            "mean": 0.0,
+            "count": 51
+          },
+          "others": {
+            "mean": 0.0,
+            "count": 3
+          },
+          "single": {
+            "mean": 0.0,
+            "count": 46
+          }
+        }
+      },
+      "features_changed_freq": {
+        "AGE": 1.0,
+        "PAY_0": 0.98,
+        "PAY_AMT5": 0.95,
+        "PAY_AMT1": 0.92,
+        "PAY_AMT3": 0.92,
+        "PAY_AMT6": 0.92,
+        "PAY_AMT2": 0.91,
+        "PAY_AMT4": 0.9,
+        "EDUCATION": 0.73,
+        "MARRIAGE": 0.69,
+        "SEX": 0.63,
+        "PAY_2": 0.62,
+        "LIMIT_BAL": 0.56,
+        "PAY_3": 0.53,
+        "PAY_6": 0.49,
+        "PAY_4": 0.45,
+        "PAY_5": 0.44
+      }
+    }
+  }
+}

@@ -13,6 +13,26 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-20: Detector na base de Taiwan, 5 sementes (D52)
+
+**Resultados**
+- Detector congelado e detector + fundo concluídos nas 5 sementes (fila única com 8 núcleos,
+  de 18/11 20:15 a 20/11 02:50). Grafo causal: De 30,6 a 56,1 milhões de testes e de 3,7 a 7,1
+  horas por semente. Tabela no README ("Base de Taiwan").
+- Lista do grupo (principal): Só a manual dá saída (87,2%); todas as outras, inclusive o
+  detector, ficam em 0%. Pelo vizinho mais próximo, a manual cai para 41,4%.
+- Janela móvel: Detector 62,2% contra `age_only` 91,8% (−29,6; pior em 5 de 5) e original
+  64,0%. O detector fixa sempre `LIMIT_BAL`, `PAY_AMT2`, `PAY_AMT3` e de 2 a 4 faturas; nunca
+  um `PAY_*`.
+- Previsões: **P1 não se confirma** (fixa no máximo 4 dos 12 atributos `PAY_*` e `BILL_AMT*`;
+  a segunda parte, sexo e estado civil livres, se confirma). **P2:** Pela lista principal, há
+  empate em 0% nas 5 sementes, então "abaixo do `age_only`" não se confirma; pela janela móvel,
+  se confirma (5 de 5). O protocolo não previa empate; registrado como está, para o grupo
+  decidir como reportar.
+
+**Alterado**
+- `scripts/subgroups.py`: `--metric` e `--bases` (saída em `subgroups_<métrica>.json`).
+
 ## 2026-11-19: Lista do grupo nas três primeiras bases (D50, D51)
 
 **Corrigido**

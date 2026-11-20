@@ -538,6 +538,42 @@ scripts/run_seeds.sh adult`; `results/seeds-freeze/`):
 - **German:** Nada muda de forma relevante; o empate entre o detector e o `age_only` se
   mantém.
 
+## Base de Taiwan (D43 a D52)
+
+Protocolo em `docs/protocolo_taiwan.md`, registrado antes de carregar a base. Referência
+principal: Lista do grupo (`group`, cega); sensibilidade "janela móvel" (`group_window`, com os
+18 atributos mensais livres). Rodada: `bash scripts/run_seeds.sh taiwan` (condições sem o
+grafo causal) e `PC_JOBS=8 bash scripts/run_detector_queue.sh taiwan` (detector, D48 e D49).
+Pós-geração: `scripts/run_posthoc.py`. Subgrupos: `scripts/subgroups.py --metric
+has_actionable_plausible_group_window --bases taiwan`.
+
+Clientes com saída acionável e plausível (%), média de 5 sementes:
+
+| Condição | Grupo (principal) | Janela móvel | Janela, vizinho mais próximo | Janela, sem MAD zero | StEP |
+|---|---|---|---|---|---|
+| Original | 0,0 | 64,0 | 61,6 | 18,2 | 21,8 |
+| Manual (grupo) | 87,2 | 87,2 | 41,4 | 87,2 | 50,8 |
+| Manual (janela móvel) | 0,0 | 100,0 | 99,0 | 39,6 | 88,8 |
+| `age_only` | 0,0 | 91,8 | 89,6 | 29,4 | 83,4 |
+| Detector temporal | 0,0 | 100,0 | 99,0 | 38,4 | 100,0 |
+| Temporal, variante | 0,0 | 64,0 | 61,6 | 18,2 | 21,8 |
+| **Detector** | **0,0** | **62,2** | 60,4 | 18,6 | 24,2 |
+| Detector + fundo | 0,0 | 70,4 (dp 24,1) | 66,4 | 18,8 | 45,2 |
+
+- **Pela lista do grupo, só a condição manual dá saída**, e sempre mudando o limite de
+  crédito (decisão do banco); pelo vizinho mais próximo, 41,4% (mais da metade dessas saídas
+  fica fora da distribuição). Com a de Ustun ou o consenso publicado, todas as outras ficam em
+  0%.
+- **Janela móvel:** O detector fica 29,6 pontos abaixo do `age_only` (pior em 5 de 5
+  sementes) e no nível do original (−1,8). Fixa o limite de crédito, de 2 a 4 faturas e dois
+  valores pagos; nunca uma situação de pagamento. O detector + fundo varia de 36% a 94%.
+- **MAD zero na Taiwan:** São `PAY_2` a `PAY_6` (a maioria paga em dia). Sem os contrafactuais
+  que os mudam, todas as condições caem; a ordem entre elas se mantém.
+- **Subgrupos (janela móvel, original):** Mulheres 71,8% e homens 56,0%; menores de 25 anos
+  91,8% e 25 ou mais 60,1% (o DiCE diminui a idade); pós-graduação 43,4%.
+- **Grafo causal no treino completo (24 mil linhas):** De 30,6 a 56,1 milhões de testes e de
+  3,7 a 7,1 horas por semente, com 8 núcleos (D48, D49).
+
 ## Limitações
 
 - **Espaço de busca pequeno depois das restrições:** Em bases com poucos atributos, como o

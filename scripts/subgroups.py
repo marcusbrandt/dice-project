@@ -48,9 +48,10 @@ def load(base_dir: Path, condition: str) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
-def analyse(root: Path) -> dict:
+def analyse(root: Path, metric: str = METRIC, bases: list[str] | None = None) -> dict:
     out = {}
-    for base_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+    for base_dir in sorted(p for p in root.iterdir() if p.is_dir()
+                           and (bases is None or p.name in bases)):
         groups = None
         base_out = {}
         for cond in CONDITIONS:
@@ -59,7 +60,9 @@ def analyse(root: Path) -> dict:
                 continue
             if groups is None:
                 groups = [g for g in REFERENCE_LEVEL if g in df.columns]
-            df[METRIC] = df[METRIC].fillna(0).astype(float)
+            if metric not in df.columns:
+                continue
+            df[METRIC] = df[metric].fillna(0).astype(float)
             cond_out = {}
             for g in groups:
                 levels = {}
@@ -114,12 +117,17 @@ def show(result: dict) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", default=str(ROOT / "results" / "seeds"))
+    p.add_argument("--metric", default=METRIC,
+                   help="coluna do <condição>_per_person.csv (ex.: "
+                        "has_actionable_plausible_group_window, D44)")
+    p.add_argument("--bases", nargs="+", default=None, help="só estas bases")
     args = p.parse_args()
     root = Path(args.root)
-    result = analyse(root)
-    (root / "subgroups.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    result = analyse(root, args.metric, args.bases)
+    name = "subgroups.json" if args.metric == METRIC else f"subgroups_{args.metric}.json"
+    (root / name).write_text(json.dumps(result, indent=2, ensure_ascii=False))
     show(result)
-    print(f"Resumo em {root / 'subgroups.json'}")
+    print(f"Resumo em {root / name}")
 
 
 if __name__ == "__main__":
