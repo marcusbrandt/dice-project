@@ -21,6 +21,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[brazilian]{babel}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{url}
 % Versão parcial: O que falta concluir aparece em vermelho. Para a versão final, trocar as
 % duas linhas abaixo por \newcommand{\pendente}[1]{} e \newcommand{\falta}[1]{#1} (o texto de
@@ -74,7 +75,8 @@ como ganhos de capital de dezenas de milhares de dólares. O detector mede acopl
 atributos e custo de mudança, não imutabilidade, que não é identificável em dados de um único
 momento. Numa base com seis meses de histórico (a base de Taiwan), a fração de clientes com saída
 depende sobretudo de como se classifica o histórico de pagamento: De 0\% a 64\% no DiCE
-original, conforme a lista.
+original, conforme a lista; o detector não muda esse quadro e fica 30 pontos abaixo do controle
+quando o histórico é tratado como mudável.
 \end{abstract}
 
 \noindent\falta{\textbf{Versão parcial.} Os trechos em vermelho indicam o que ainda falta
@@ -427,7 +429,7 @@ Taiwan e 0,16 no COMPAS. No COMPAS e na base de Taiwan, as divergências estão 
 Nessa última, as colunas
 mensais têm o nome do mês (``setembro de 2005''), e a maioria as tratou como período
 encerrado; por isso reportamos também a leitura ``janela móvel'', com essas colunas mutáveis
-(Tabela~\ref{tab:twlists}). A Tabela~\ref{tab:taiwan} mostra as condições já concluídas.
+(Tabela~\ref{tab:twlists}). A Tabela~\ref{tab:taiwan} mostra as oito condições.
 
 \begin{table}[t]
 \centering
@@ -446,7 +448,8 @@ Manual (janela móvel) & 0,0 & 100,0 & 0,0 & 88,8 \\
 \texttt{age\_only} & 0,0 & 91,8 & 0,0 & 83,4 \\
 Detector temporal & 0,0 & 100,0 & 0,0 & 100,0 \\
 Temporal, variante & 0,0 & 64,0 & 0,0 & 21,8 \\
-Detector & \multicolumn{4}{c}{\falta{em execução}} \\
+Detector & 0,0 & 62,2 & 0,0 & 24,2 \\
+Detector + fundo & 0,0 & 70,4 & 0,4 & 45,2 \\
 \bottomrule
 \end{tabular}
 \\[2pt]
@@ -461,18 +464,23 @@ listas, a união); com a de Ustun sozinha, os números são os mesmos.}
   muda o sexo em 25\%.
   \item \textbf{As saídas da condição manual dependem do banco.} Com os atributos mensais
   fixos, todos os clientes com saída a obtêm mudando o limite de crédito, e 55\% também o
-  estado civil: A saída é ``o banco aumentar o seu limite''.
+  estado civil: A saída é ``o banco aumentar o seu limite''. Pelo vizinho mais próximo, só
+  41,4\% dos clientes mantêm uma saída plausível.
   \item \textbf{Com a janela móvel, o quadro se inverte.} O original dá saída a 64\% dos
   clientes; o detector temporal e a condição manual com janela móvel, a 100\%.
+  \item \textbf{O detector não supera o controle.} Pela janela móvel, fica em 62,2\%, no
+  nível do original (64,0\%) e 29,6 pontos abaixo do \texttt{age\_only}, pior em todas as
+  sementes. Fixa sempre o limite de crédito, dois valores pagos e de duas a quatro faturas,
+  mas nunca a situação do pagamento. O detector + fundo varia de 36\% a 94\% entre sementes.
   \item \textbf{O sinal temporal libera o histórico.} A fração dentro da pessoa
   (Eq.~\eqref{eq:within}) foi de 0,29 na situação do pagamento, de 0,67 a 0,70 no valor pago e
   de 0,103 a 0,106 no valor da fatura, este último colado no limiar de 0,10.
 \end{itemize}
-Das oito previsões registradas antes de rodar, duas se confirmaram, quatro não e duas
-aguardam o detector\apx{ (Apêndice~\ref{apx:previsoes})}{}.
-
-\pendente{Detector e detector + fundo nas cinco sementes; plausibilidade pelo vizinho mais
-próximo, MAD zero e subgrupos (sexo, idade, escolaridade e estado civil) da base de Taiwan.}
+Pela janela móvel, o DiCE original dá menos saída aos homens (56,0\% contra 71,8\%) e aos
+clientes de 25 anos ou mais (60,1\% contra 91,8\%), porque diminui a idade, como no German
+Credit. Das oito previsões registradas antes de rodar, duas se confirmaram, cinco não, e uma
+depende da lista\apx{ (Apêndice~\ref{apx:previsoes})}{}: O detector empata com o
+\texttt{age\_only} em 0\% pela lista do grupo e fica abaixo dele pela janela móvel.
 
 % ------------------------------------------------------------------------------------
 \section{Discussão}
@@ -506,8 +514,8 @@ mensais são
 muito correlacionados, e mais dados levam o $G^2$ a detectar dependências mais fracas: O maior
 grau sobe de 9 (mil linhas) para 22 (treino completo), e um único atributo ligado a todos os
 outros responde por 84\% dos testes restantes. A implementação da biblioteca não terminou em 12
-horas; uma implementação paralela, com o mesmo grafo, leva cerca de 6 a 7 horas por
-semente, com cerca de 55 milhões de testes\apx{ (Apêndice~\ref{apx:pc})}{}. Um detector baseado em grafo causal precisa considerar
+horas; uma implementação paralela, com o mesmo grafo, leva de 3,7 a 7,1 horas por semente,
+com 31 a 56 milhões de testes\apx{ (Apêndice~\ref{apx:pc})}{}. Um detector baseado em grafo causal precisa considerar
 esse custo antes de ser aplicado a bases com muitos atributos correlacionados.
 
 % ------------------------------------------------------------------------------------
@@ -536,10 +544,8 @@ de pagamento, uma decisão normativa que nem os dados nem as listas publicadas r
 \subsection{O que falta para concluir o projeto}
 \label{sec:falta}
 \begin{enumerate}\color{red}
-  \item \textbf{Detector na base de Taiwan:} Terminar as cinco sementes (previsão: 20/11) e marcar as
-  previsões P1 e P2.
-  \item \textbf{Análises da base de Taiwan:} Plausibilidade pelo vizinho mais próximo, atributos de
-  MAD zero e subgrupos, como nas outras bases.
+  \item \textbf{Previsão P2:} O grupo decidir como reportar o empate em 0\% pela lista
+  principal, caso que o protocolo não previa.
   \item \textbf{Busca bibliográfica final} e revisão das referências.
   \item \textbf{Texto final:} Atualizar resumo, discussão e conclusão com os números
   completos.
@@ -574,12 +580,12 @@ Cada previsão é marcada sem reescrever.
 \caption{Previsões registradas antes de rodar na base de Taiwan.}
 \label{tab:predictions}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.4cm}p{5.6cm}p{1.6cm}}
+\begin{tabular}{p{0.4cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{2.7cm}}
 \toprule
  & Previsão & Situação \\
 \midrule
-P1 & O detector fixa a maioria dos atributos mensais e deixa sexo e estado civil livres & \falta{Em execução} \\
-P2 & O detector fica abaixo do \texttt{age\_only} & \falta{Em execução} \\
+P1 & O detector fixa a maioria dos atributos mensais e deixa sexo e estado civil livres & Não (no máximo 4 de 12); sexo e estado civil livres \\
+P2 & O detector fica abaixo do \texttt{age\_only} & Empate pela lista do grupo (0\%); sim pela janela móvel ($-29{,}6$) \\
 P3 & Com a lista do grupo, o original tem mais saídas que a média das outras bases (66\%) & Não (0\%) \\
 P4 & Com a lista de Ustun, o original tem bem menos saídas que com a do grupo & Não (0\% e 0\%) \\
 P5 & O detector temporal fica perto da condição manual & Não (0\% e 87\%) \\
@@ -630,7 +636,7 @@ em diante, que responde por cerca de 90\% do tempo.
 
 \begin{table}[h]
 \centering
-\caption{PC na base de Taiwan, treino da semente 42 (amostras e completo).}
+\caption{PC na base de Taiwan: Amostras do treino da semente 42 e treino completo.}
 \label{tab:pccost}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{rrrrr}
@@ -642,11 +648,11 @@ Linhas & Maior & Testes & Paralelo & Biblioteca \\
 2.000 & 11 & 108 mil & 9 s & 51 s \\
 4.000 & 13 & 366 mil & 45 s & 6,5 min \\
 8.000 & 17 & 2,0 milhões & 17 min & $>$1 h \\
-24.000 & 22 & 55,8 milhões & 6,7 h$^*$ & $>$12 h \\
+24.000 & 22 & 30,6 a 56,1 mi. & 3,7 a 7,1 h$^*$ & $>$12 h \\
 \bottomrule
 \end{tabular}
 \\[2pt]
-\parbox{\columnwidth}{\footnotesize $^*$Treino completo: 8 núcleos e teste $G^2$ calculado só
+\parbox{\columnwidth}{\footnotesize $^*$Treino completo, cinco sementes: 8 núcleos e teste $G^2$ calculado só
 nas células não vazias da tabela de contagens, com o mesmo grafo da biblioteca.}
 \end{table}
 }{}
