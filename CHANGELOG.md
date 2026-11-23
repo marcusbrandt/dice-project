@@ -13,6 +13,21 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-23: Pesos das três pontuações, análise exploratória (D53)
+
+- Motivo: Revisão prévia do professor; a média simples junta pontuações que medem coisas
+  diferentes.
+- `scripts/weights_analysis.py`: Grade de pesos (passo 0,1, 66 combinações) sobre os postos
+  normalizados, AP do ranking contra cada lista, média de 5 sementes; sem rodar o DiCE.
+  Pontuações recalculadas por semente em `results/weights/scores/` (os fixos batem com as
+  rodadas do artigo). Taiwan fica de fora até calcular o grafo (horas por semente).
+- Resultado (lista principal, AP do congelado / melhor pontuação sozinha / oráculo):
+  Adult 0,73 / grafo 0,77 / 0,95; German 0,24 / custo 0,46 / 0,47; COMPAS 0,68 / custo
+  1,00 / 1,00. O R² é a pontuação mais fraca nas três bases. O melhor peso muda de base
+  para base: Escolhido no Adult (0,7; 0,1; 0,2) melhora o German (0,43) e não muda o
+  COMPAS; escolhido nas outras bases (deixa uma fora) piora o Adult (0,31).
+- Exploratório: Não altera o detector congelado (D26) nem os resultados do artigo.
+
 ## 2026-11-20: Detector na base de Taiwan, 5 sementes (D52)
 
 **Resultados**
