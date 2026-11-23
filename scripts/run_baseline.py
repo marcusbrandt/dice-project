@@ -6,6 +6,7 @@ para os mesmos clientes em cada condição:
 - `original`: DiCE sem restrições (o baseline; sempre mantido).
 - `manual`: Restrições da lista de referência, escritas à mão. Teto de comparação.
 - `detector`: Restrições do detector congelado (D26; pontuação causal `skeleton`).
+- `detector_pesos`: Detector com os pesos escolhidos no Adult (análise exploratória, D53).
 - `detector_bk`: Detector com conhecimento de fundo no PC (`background_roots` da
   base). Mede quanto o conhecimento de especialista acrescenta (D13).
 - `age_only`, `random_k`: Controles (D29). Fixam só a idade, ou o mesmo número de
@@ -40,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from diceproj.datasets import DATASETS, Dataset, get_dataset  # noqa: E402
-from diceproj.detector import SCORES, score_features, to_constraints  # noqa: E402
+from diceproj.detector import SCORES, WEIGHTS_ADULT, score_features, to_constraints  # noqa: E402
 from diceproj.detector.temporal import temporal_constraints, temporal_scores  # noqa: E402
 from diceproj.explain import (DEFAULT_CALL_BUDGET, Constraints, build_explainer,  # noqa: E402
                               generate)
@@ -54,10 +55,11 @@ from diceproj.reference import REFERENCES  # noqa: E402
 TEST_DATASETS = ["german", "compas", "taiwan"]  # D11, D24 e D43
 # `random_k` depende do detector (usa o número de atributos que ele fixa), então
 # também exige `--final` nas bases de teste.
-DETECTOR_CONDITIONS = ["detector", "detector_bk", "random_k", "temporal", "temporal_nobk"]
+DETECTOR_CONDITIONS = ["detector", "detector_bk", "random_k", "temporal", "temporal_nobk",
+                       "detector_pesos"]
 CONTROL_SEEDS = [0, 1, 2, 3, 4]
 ALL_CONDITIONS = ["original", "manual", "detector", "detector_bk", "age_only", "random_k",
-                  "temporal", "temporal_nobk"]
+                  "temporal", "temporal_nobk", "detector_pesos"]
 
 
 def manual_constraints(reference: dict, ds: Dataset) -> Constraints:
@@ -102,15 +104,20 @@ def conditions(names: list[str], reference: dict, ds: Dataset, train: pd.DataFra
             shares = {g: round(float(s), 3) for g, s in tscores["within_share"].items()}
             fixed = [f for f in ds.features if f not in out[name].features_to_vary]
             print(f"{name}: fração dentro da pessoa = {shares}; atributos fixos = {fixed}")
-        elif name in ("detector", "detector_bk") or name == "random_k":
+        elif name in ("detector", "detector_bk", "detector_pesos") or name == "random_k":
             mode = "background" if name == "detector_bk" else "skeleton"
             if name == "random_k" and state.get("detector_fixed") is not None:
                 fixed = state["detector_fixed"]
             else:
                 scores = score_features(train, ds.features, ds.continuous, seed=seed,
                                         causal_mode=mode, roots=ds.background_roots,
-                                        components=components, cache=cache, n_jobs=pc_jobs)
+                                        components=components, cache=cache, n_jobs=pc_jobs,
+                                        weights=WEIGHTS_ADULT if name == "detector_pesos" else None)
                 cons = to_constraints(scores, threshold=threshold, weight_scale=weight_scale)
+                # Pontuações por atributo, para análises posteriores sem refazer o PC (D53).
+                state.setdefault("scores", {})[name] = scores[
+                    [c for c in ("connectivity", "causal", "r2", "percentile_cost", "difficulty")
+                     if c in scores]].round(6).to_dict("index")
                 fixed = [f for f in ds.features if f not in cons.features_to_vary]
             if name == "detector":
                 state["detector_fixed"] = fixed
@@ -306,8 +313,10 @@ def main() -> None:
             agg = summarize(per_person)
             agg["seconds"] = round(elapsed, 1)
             agg["constraints_seconds"] = cons_seconds
-            if name in ("detector", "detector_bk") and "pc_stats" in state.get("cache", {}):
+            if name in ("detector", "detector_bk", "detector_pesos") and "pc_stats" in state.get("cache", {}):
                 agg["pc_stats"] = state["cache"]["pc_stats"]  # D48
+            if name in state.get("scores", {}):
+                agg["detector_scores"] = state["scores"][name]  # D53
             calls = per_person["model_calls"].dropna()
             agg["call_budget"] = {"limit": (args.call_budget or 0) * args.oversample or None,
                                   "exceeded": int(per_person["budget_exceeded"].sum()),

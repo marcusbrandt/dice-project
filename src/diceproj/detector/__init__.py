@@ -205,7 +205,8 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
                    seed: int = 42, alpha: float = 0.05, causal_mode: str = "skeleton",
                    roots: list[str] | None = None,
                    components: list[str] | None = None,
-                   cache: dict | None = None, n_jobs: int = -1) -> pd.DataFrame:
+                   cache: dict | None = None, n_jobs: int = -1,
+                   weights: dict[str, float] | None = None) -> pd.DataFrame:
     """Uma linha por atributo, colunas `causal`, `r2`, `percentile_cost`, `difficulty`.
 
     `train` pode conter a coluna de saída; ela é descartada (o detector usa só X).
@@ -217,6 +218,9 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
     `cache`: Dicionário reaproveitado entre chamadas com o mesmo `train` e a mesma
     semente. A previsibilidade (a etapa lenta) e o custo por percentil não dependem do
     modo causal, então são calculados uma vez só.
+
+    `weights`: Peso de cada pontuação em `components` (soma 1). Padrão: Pesos iguais, o
+    detector congelado (D26). Outros pesos são só a análise exploratória (D53).
     """
     components = list(components or SCORES)
     if not set(components) <= set(SCORES):
@@ -242,7 +246,14 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
         cache["percentile_cost"] = percentile_cost(X, cont)
     scores = causal.join(cache["r2"]).join(cache["percentile_cost"])
     ranks = scores[components].rank(pct=True, method="average")
-    scores["difficulty"] = ((ranks - ranks.min()) / (ranks.max() - ranks.min())).mean(axis=1)
+    norm = (ranks - ranks.min()) / (ranks.max() - ranks.min())
+    if weights is None:
+        scores["difficulty"] = norm.mean(axis=1)
+    else:
+        w = pd.Series(weights, dtype=float).reindex(components).fillna(0.0)
+        if not np.isclose(w.sum(), 1.0):
+            raise ValueError("weights: a soma precisa ser 1")
+        scores["difficulty"] = (norm * w).sum(axis=1)
     scores["continuous"] = scores.index.isin(cont)
     scores["mad"] = [(_mad(X[f]) if f in cont else np.nan) for f in features]
     return scores.sort_values("difficulty", ascending=False)
@@ -253,6 +264,12 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
 # de plausibilidade com fator 3 (`run_baseline.py --oversample 3`).
 FROZEN = {"causal_mode": "skeleton", "components": SCORES, "threshold": 0.6,
           "weight_scale": 0.0, "oversample": 3}
+
+
+# Análise exploratória (D53): Melhor peso na lista principal do Adult (base de
+# desenvolvimento), grade de 0,1, média de 5 sementes (`scripts/weights_analysis.py`).
+# Não substitui o congelado; entra só na condição `detector_pesos` de `run_baseline.py`.
+WEIGHTS_ADULT = {"causal": 0.7, "r2": 0.1, "percentile_cost": 0.2}
 
 
 def to_constraints(scores: pd.DataFrame, threshold: float = 0.6,
