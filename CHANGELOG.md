@@ -13,6 +13,20 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-23: Teste registrado do v3 na base de Taiwan (D56)
+
+- Protocolo em `docs/protocolo_v3_taiwan.md`, versionado (commit 4cfb8f2) antes de calcular
+  qualquer pontuação do grafo ou do v3 nesta base.
+- A lista principal do grupo não serve para comparar rankings (21 de 23 positivos, acaso
+  0,91); o critério usa a janela móvel. A regra "categórico primeiro" entra como linha de
+  base obrigatória (na base de Taiwan ela chega a 0,79 na StEP e 0,49 na janela móvel; no
+  Adult e no German fica no acaso).
+- Rodada: `scripts/run_taiwan_scores.sh` no tmux (`taiwan_scores`), uma semente por vez, com
+  4 núcleos das 8h às 20h e 8 fora desse horário; ao fim, `scripts/v3_taiwan.py`. As mesmas
+  pontuações servem para a análise dos pesos (D53).
+- P2: Com o empate em 0% pela lista principal (efeito de piso), a leitura proposta ao grupo
+  passa a ser "inconclusiva pela lista principal; confirmada pela janela móvel".
+
 ## 2026-11-23: Vale testar o v3? Ablação e sensibilidade (D55)
 
 - `scripts/v3_sensitivity.py` (resultado em `results/v3/sensitivity.json`): As três
