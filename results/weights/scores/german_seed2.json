@@ -1,0 +1,223 @@
+{
+  "config": {
+    "dataset": "german",
+    "seed": 2,
+    "mode": "skeleton",
+    "n_train": 800
+  },
+  "seconds": 47.9,
+  "fixed": [
+    "property",
+    "housing",
+    "credit_amount",
+    "job",
+    "age",
+    "employment_since"
+  ],
+  "scores": {
+    "property": {
+      "connectivity": 0.21052631578947367,
+      "causal": 0.21052631578947367,
+      "r2": 0.21917356861812998,
+      "percentile_cost": 0.67751875,
+      "difficulty": 0.7403508771929824
+    },
+    "housing": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.3479193352643467,
+      "percentile_cost": 0.6711718750000002,
+      "difficulty": 0.7263157894736842
+    },
+    "credit_amount": {
+      "connectivity": 0.2631578947368421,
+      "causal": 0.2631578947368421,
+      "r2": 0.55639568928329,
+      "percentile_cost": 0.17506406249999998,
+      "difficulty": 0.7082706766917294
+    },
+    "job": {
+      "connectivity": 0.2631578947368421,
+      "causal": 0.2631578947368421,
+      "r2": 0.18692225381319916,
+      "percentile_cost": 0.6367750000000002,
+      "difficulty": 0.6731829573934837
+    },
+    "age": {
+      "connectivity": 0.3157894736842105,
+      "causal": 0.3157894736842105,
+      "r2": 0.24965740751341436,
+      "percentile_cost": 0.187515625,
+      "difficulty": 0.6666666666666666
+    },
+    "employment_since": {
+      "connectivity": 0.21052631578947367,
+      "causal": 0.21052631578947367,
+      "r2": 0.0978128722117817,
+      "percentile_cost": 0.6900375,
+      "difficulty": 0.6175438596491228
+    },
+    "credit_history": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.19373473228978821,
+      "percentile_cost": 0.598021875,
+      "difficulty": 0.5684210526315789
+    },
+    "purpose": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.06944798464286595,
+      "percentile_cost": 0.726953125,
+      "difficulty": 0.5333333333333333
+    },
+    "foreign_worker": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.18163857557241803,
+      "percentile_cost": 0.9465125000000001,
+      "difficulty": 0.5087719298245613
+    },
+    "duration": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.5142016786307222,
+      "percentile_cost": 0.13927187500000002,
+      "difficulty": 0.4571428571428571
+    },
+    "checking_status": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.06804691468325152,
+      "percentile_cost": 0.6535859375000002,
+      "difficulty": 0.4456140350877193
+    },
+    "residence_since": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.16976780457524765,
+      "percentile_cost": 0.14490625000000001,
+      "difficulty": 0.4105263157894737
+    },
+    "telephone": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.14543371092104196,
+      "percentile_cost": 0.517578125,
+      "difficulty": 0.3869674185463659
+    },
+    "existing_credits": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.3021692912466063,
+      "percentile_cost": 0.2204234375,
+      "difficulty": 0.3859649122807018
+    },
+    "other_debtors": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.08559165508194688,
+      "percentile_cost": 0.8674609375,
+      "difficulty": 0.3859649122807018
+    },
+    "other_installment_plans": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.03106841321445719,
+      "percentile_cost": 0.7310906249999999,
+      "difficulty": 0.3824561403508772
+    },
+    "personal_status_sex": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.11160224680156283,
+      "percentile_cost": 0.5798546875000001,
+      "difficulty": 0.36942355889724315
+    },
+    "installment_rate": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.2647991071857907,
+      "percentile_cost": 0.1436734375,
+      "difficulty": 0.36491228070175435
+    },
+    "savings": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.024968172686892665,
+      "percentile_cost": 0.65275,
+      "difficulty": 0.2596491228070175
+    },
+    "num_dependents": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.14444382290375402,
+      "percentile_cost": 0.12486093749999999,
+      "difficulty": 0.12280701754385966
+    }
+  },
+  "pc_stats": {
+    "skeleton": [
+      {
+        "depth": 0,
+        "max_degree": 19,
+        "edges_before": 190,
+        "edges_after": 84,
+        "tests_library": 380,
+        "tests_unique": 190,
+        "independent": 106,
+        "seconds": 0.03
+      },
+      {
+        "depth": 1,
+        "max_degree": 15,
+        "edges_before": 84,
+        "edges_after": 32,
+        "tests_library": 1534,
+        "tests_unique": 1081,
+        "independent": 245,
+        "seconds": 0.14
+      },
+      {
+        "depth": 2,
+        "max_degree": 7,
+        "edges_before": 32,
+        "edges_after": 24,
+        "tests_library": 444,
+        "tests_unique": 421,
+        "independent": 23,
+        "seconds": 0.07
+      },
+      {
+        "depth": 3,
+        "max_degree": 6,
+        "edges_before": 24,
+        "edges_after": 24,
+        "tests_library": 108,
+        "tests_unique": 107,
+        "independent": 0,
+        "seconds": 0.03
+      },
+      {
+        "depth": 4,
+        "max_degree": 6,
+        "edges_before": 24,
+        "edges_after": 24,
+        "tests_library": 40,
+        "tests_unique": 40,
+        "independent": 0,
+        "seconds": 0.01
+      },
+      {
+        "depth": 5,
+        "max_degree": 6,
+        "edges_before": 24,
+        "edges_after": 24,
+        "tests_library": 6,
+        "tests_unique": 6,
+        "independent": 0,
+        "seconds": 0.01
+      }
+    ]
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "grade": 0.1,
+  "n_pesos": 66,
+  "ordem_pesos": [
+    "w_grafo",
+    "w_r2",
+    "w_custo"
+  ],
+  "peso_escolhido_adult": [
+    0.7,
+    0.1,
+    0.2
+  ],
+  "linhas": [
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "principal": true,
+      "sementes": 5,
+      "aleatorio": 0.25,
+      "congelado": 0.733,
+      "so_grafo": 0.772,
+      "so_r2": 0.422,
+      "so_custo": 0.306,
+      "escolhido_adult": 0.947,
+      "deixa_uma_fora": 0.306,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.947,
+      "peso_oraculo": [
+        0.7,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "c_dice",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.25,
+      "congelado": 0.23,
+      "so_grafo": 0.292,
+      "so_r2": 0.302,
+      "so_custo": 0.268,
+      "escolhido_adult": 0.375,
+      "deixa_uma_fora": 0.268,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.386,
+      "peso_oraculo": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "carla",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.25,
+      "congelado": 0.733,
+      "so_grafo": 0.772,
+      "so_r2": 0.422,
+      "so_custo": 0.306,
+      "escolhido_adult": 0.947,
+      "deixa_uma_fora": 0.306,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.947,
+      "peso_oraculo": [
+        0.7,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "ensemble",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.25,
+      "congelado": 0.674,
+      "so_grafo": 0.578,
+      "so_r2": 0.307,
+      "so_custo": 0.681,
+      "escolhido_adult": 0.62,
+      "deixa_uma_fora": 0.514,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.751,
+      "peso_oraculo": [
+        0.6,
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "mcce",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.167,
+      "congelado": 0.673,
+      "so_grafo": 0.833,
+      "so_r2": 0.417,
+      "so_custo": 0.174,
+      "escolhido_adult": 1.0,
+      "deixa_uma_fora": 0.174,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.6,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "provisional",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.333,
+      "congelado": 0.664,
+      "so_grafo": 0.679,
+      "so_r2": 0.416,
+      "so_custo": 0.622,
+      "escolhido_adult": 0.81,
+      "deixa_uma_fora": 0.497,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.81,
+      "peso_oraculo": [
+        0.7,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "base": "adult",
+      "lista": "group",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.5,
+      "congelado": 0.728,
+      "so_grafo": 0.691,
+      "so_r2": 0.632,
+      "so_custo": 0.704,
+      "escolhido_adult": 0.777,
+      "deixa_uma_fora": 0.621,
+      "peso_deixa_uma_fora": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "oraculo": 0.802,
+      "peso_oraculo": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "principal": true,
+      "sementes": 5,
+      "aleatorio": 0.5,
+      "congelado": 0.679,
+      "so_grafo": 0.7,
+      "so_r2": 0.419,
+      "so_custo": 1.0,
+      "escolhido_adult": 0.679,
+      "deixa_uma_fora": 0.679,
+      "peso_deixa_uma_fora": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.1,
+        0.2,
+        0.7
+      ]
+    },
+    {
+      "base": "compas",
+      "lista": "carla",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.375,
+      "congelado": 0.478,
+      "so_grafo": 0.533,
+      "so_r2": 0.335,
+      "so_custo": 0.917,
+      "escolhido_adult": 0.478,
+      "deixa_uma_fora": 0.478,
+      "peso_deixa_uma_fora": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "oraculo": 0.917,
+      "peso_oraculo": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "base": "compas",
+      "lista": "ensemble",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.5,
+      "congelado": 0.679,
+      "so_grafo": 0.7,
+      "so_r2": 0.419,
+      "so_custo": 1.0,
+      "escolhido_adult": 0.679,
+      "deixa_uma_fora": 0.679,
+      "peso_deixa_uma_fora": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.1,
+        0.2,
+        0.7
+      ]
+    },
+    {
+      "base": "compas",
+      "lista": "group",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 1.0,
+      "congelado": 1.0,
+      "so_grafo": 1.0,
+      "so_r2": 1.0,
+      "so_custo": 1.0,
+      "escolhido_adult": 1.0,
+      "deixa_uma_fora": 1.0,
+      "peso_deixa_uma_fora": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.3,
+        0.4,
+        0.3
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "principal": true,
+      "sementes": 5,
+      "aleatorio": 0.15,
+      "congelado": 0.241,
+      "so_grafo": 0.415,
+      "so_r2": 0.183,
+      "so_custo": 0.456,
+      "escolhido_adult": 0.43,
+      "deixa_uma_fora": 0.358,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 0.465,
+      "peso_oraculo": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "c_dice",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.125,
+      "congelado": 0.767,
+      "so_grafo": 1.0,
+      "so_r2": 0.333,
+      "so_custo": 0.2,
+      "escolhido_adult": 1.0,
+      "deixa_uma_fora": 0.8,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.6,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "ce_ocl",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.25,
+      "congelado": 0.317,
+      "so_grafo": 0.441,
+      "so_r2": 0.248,
+      "so_custo": 0.475,
+      "escolhido_adult": 0.437,
+      "deixa_uma_fora": 0.398,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 0.509,
+      "peso_oraculo": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "ensemble",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.05,
+      "congelado": 0.091,
+      "so_grafo": 0.05,
+      "so_r2": 0.079,
+      "so_custo": 1.0,
+      "escolhido_adult": 0.058,
+      "deixa_uma_fora": 0.058,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 1.0,
+      "peso_oraculo": [
+        0.1,
+        0.2,
+        0.7
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "ellice",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.15,
+      "congelado": 0.241,
+      "so_grafo": 0.415,
+      "so_r2": 0.183,
+      "so_custo": 0.456,
+      "escolhido_adult": 0.43,
+      "deixa_uma_fora": 0.358,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 0.465,
+      "peso_oraculo": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "provisional",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.15,
+      "congelado": 0.241,
+      "so_grafo": 0.415,
+      "so_r2": 0.183,
+      "so_custo": 0.456,
+      "escolhido_adult": 0.43,
+      "deixa_uma_fora": 0.358,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 0.465,
+      "peso_oraculo": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "base": "german",
+      "lista": "group",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.2,
+      "congelado": 0.265,
+      "so_grafo": 0.409,
+      "so_r2": 0.219,
+      "so_custo": 0.418,
+      "escolhido_adult": 0.418,
+      "deixa_uma_fora": 0.362,
+      "peso_deixa_uma_fora": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "oraculo": 0.438,
+      "peso_oraculo": [
+        0.8,
+        0.2,
+        0.0
+      ]
+    }
+  ]
+}

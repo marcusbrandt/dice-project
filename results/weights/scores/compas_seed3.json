@@ -1,0 +1,116 @@
+{
+  "config": {
+    "dataset": "compas",
+    "seed": 3,
+    "mode": "skeleton",
+    "n_train": 4937
+  },
+  "seconds": 16.5,
+  "fixed": [
+    "priors_count",
+    "c_charge_degree",
+    "age"
+  ],
+  "scores": {
+    "priors_count": {
+      "connectivity": 0.5714285714285714,
+      "causal": 0.5714285714285714,
+      "r2": 0.2323047294697972,
+      "percentile_cost": 0.10047998337898927,
+      "difficulty": 0.8095238095238094
+    },
+    "c_charge_degree": {
+      "connectivity": 0.5714285714285714,
+      "causal": 0.5714285714285714,
+      "r2": 0.028488127318580525,
+      "percentile_cost": 0.5416556080792586,
+      "difficulty": 0.7142857142857143
+    },
+    "age": {
+      "connectivity": 0.42857142857142855,
+      "causal": 0.42857142857142855,
+      "r2": 0.1257804169437261,
+      "percentile_cost": 0.18305828648588174,
+      "difficulty": 0.6406926406926406
+    },
+    "sex": {
+      "connectivity": 0.2857142857142857,
+      "causal": 0.2857142857142857,
+      "r2": 0.009922538638472922,
+      "percentile_cost": 0.6872169649514202,
+      "difficulty": 0.5021645021645021
+    },
+    "race": {
+      "connectivity": 0.42857142857142855,
+      "causal": 0.42857142857142855,
+      "r2": 0.0,
+      "percentile_cost": 0.573615195785307,
+      "difficulty": 0.4978354978354978
+    },
+    "juv_misd_count": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.2193644538893551,
+      "percentile_cost": 0.03882744742967382,
+      "difficulty": 0.3333333333333333
+    },
+    "juv_other_count": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.052978013538385604,
+      "percentile_cost": 0.047735598580600544,
+      "difficulty": 0.2857142857142857
+    },
+    "juv_fel_count": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.013961883079735893,
+      "percentile_cost": 0.021491288513577757,
+      "difficulty": 0.09523809523809523
+    }
+  },
+  "pc_stats": {
+    "skeleton": [
+      {
+        "depth": 0,
+        "max_degree": 7,
+        "edges_before": 28,
+        "edges_after": 9,
+        "tests_library": 56,
+        "tests_unique": 28,
+        "independent": 19,
+        "seconds": 0.01
+      },
+      {
+        "depth": 1,
+        "max_degree": 4,
+        "edges_before": 9,
+        "edges_after": 9,
+        "tests_library": 48,
+        "tests_unique": 27,
+        "independent": 0,
+        "seconds": 0.01
+      },
+      {
+        "depth": 2,
+        "max_degree": 4,
+        "edges_before": 9,
+        "edges_after": 8,
+        "tests_library": 42,
+        "tests_unique": 27,
+        "independent": 1,
+        "seconds": 0.01
+      },
+      {
+        "depth": 3,
+        "max_degree": 4,
+        "edges_before": 8,
+        "edges_after": 8,
+        "tests_library": 8,
+        "tests_unique": 7,
+        "independent": 0,
+        "seconds": 0.01
+      }
+    ]
+  }
+}

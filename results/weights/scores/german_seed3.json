@@ -1,0 +1,213 @@
+{
+  "config": {
+    "dataset": "german",
+    "seed": 3,
+    "mode": "skeleton",
+    "n_train": 800
+  },
+  "seconds": 47.8,
+  "fixed": [
+    "housing",
+    "property",
+    "age",
+    "employment_since",
+    "credit_amount",
+    "job"
+  ],
+  "scores": {
+    "housing": {
+      "connectivity": 0.21052631578947367,
+      "causal": 0.21052631578947367,
+      "r2": 0.32667543617889794,
+      "percentile_cost": 0.6728437500000001,
+      "difficulty": 0.7944862155388471
+    },
+    "property": {
+      "connectivity": 0.2631578947368421,
+      "causal": 0.2631578947368421,
+      "r2": 0.1915210971504182,
+      "percentile_cost": 0.6828281249999999,
+      "difficulty": 0.7719298245614036
+    },
+    "age": {
+      "connectivity": 0.2631578947368421,
+      "causal": 0.2631578947368421,
+      "r2": 0.2760457486522452,
+      "percentile_cost": 0.18827031249999998,
+      "difficulty": 0.6842105263157895
+    },
+    "employment_since": {
+      "connectivity": 0.21052631578947367,
+      "causal": 0.21052631578947367,
+      "r2": 0.11118191294757429,
+      "percentile_cost": 0.686903125,
+      "difficulty": 0.6365914786967418
+    },
+    "credit_amount": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.546575090720005,
+      "percentile_cost": 0.177271875,
+      "difficulty": 0.6225563909774436
+    },
+    "job": {
+      "connectivity": 0.21052631578947367,
+      "causal": 0.21052631578947367,
+      "r2": 0.17414659049704628,
+      "percentile_cost": 0.6399046875000001,
+      "difficulty": 0.6190476190476191
+    },
+    "purpose": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.08473166609761806,
+      "percentile_cost": 0.7340968749999999,
+      "difficulty": 0.5699248120300752
+    },
+    "credit_history": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.20278117088435144,
+      "percentile_cost": 0.597284375,
+      "difficulty": 0.5112781954887219
+    },
+    "residence_since": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.20827577675534137,
+      "percentile_cost": 0.14815468750000002,
+      "difficulty": 0.499749373433584
+    },
+    "duration": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.5353201699596468,
+      "percentile_cost": 0.14416093749999997,
+      "difficulty": 0.49373433583959897
+    },
+    "foreign_worker": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.1601707841901846,
+      "percentile_cost": 0.9301281249999999,
+      "difficulty": 0.47368421052631576
+    },
+    "personal_status_sex": {
+      "connectivity": 0.15789473684210525,
+      "causal": 0.15789473684210525,
+      "r2": 0.11180871037878393,
+      "percentile_cost": 0.5821187499999999,
+      "difficulty": 0.4646616541353384
+    },
+    "other_debtors": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.05814737391322322,
+      "percentile_cost": 0.8591796875000002,
+      "difficulty": 0.4175438596491228
+    },
+    "installment_rate": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.26491752567249904,
+      "percentile_cost": 0.1406953125,
+      "difficulty": 0.4060150375939849
+    },
+    "existing_credits": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.3396470943606479,
+      "percentile_cost": 0.22004531250000003,
+      "difficulty": 0.40350877192982454
+    },
+    "checking_status": {
+      "connectivity": 0.10526315789473684,
+      "causal": 0.10526315789473684,
+      "r2": 0.05990259538232379,
+      "percentile_cost": 0.6474015624999998,
+      "difficulty": 0.38847117794486213
+    },
+    "other_installment_plans": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.014589728687582793,
+      "percentile_cost": 0.7431171874999998,
+      "difficulty": 0.3649122807017544
+    },
+    "telephone": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.1456475952836589,
+      "percentile_cost": 0.517578125,
+      "difficulty": 0.312280701754386
+    },
+    "savings": {
+      "connectivity": 0.05263157894736842,
+      "causal": 0.05263157894736842,
+      "r2": 0.036831708417247144,
+      "percentile_cost": 0.6474609375,
+      "difficulty": 0.29473684210526313
+    },
+    "num_dependents": {
+      "connectivity": 0.0,
+      "causal": 0.0,
+      "r2": 0.178000323100313,
+      "percentile_cost": 0.13097500000000004,
+      "difficulty": 0.17543859649122806
+    }
+  },
+  "pc_stats": {
+    "skeleton": [
+      {
+        "depth": 0,
+        "max_degree": 19,
+        "edges_before": 190,
+        "edges_after": 96,
+        "tests_library": 380,
+        "tests_unique": 190,
+        "independent": 94,
+        "seconds": 0.03
+      },
+      {
+        "depth": 1,
+        "max_degree": 15,
+        "edges_before": 96,
+        "edges_after": 33,
+        "tests_library": 1898,
+        "tests_unique": 1316,
+        "independent": 355,
+        "seconds": 0.18
+      },
+      {
+        "depth": 2,
+        "max_degree": 8,
+        "edges_before": 33,
+        "edges_after": 23,
+        "tests_library": 507,
+        "tests_unique": 464,
+        "independent": 36,
+        "seconds": 0.07
+      },
+      {
+        "depth": 3,
+        "max_degree": 5,
+        "edges_before": 23,
+        "edges_after": 23,
+        "tests_library": 52,
+        "tests_unique": 51,
+        "independent": 0,
+        "seconds": 0.01
+      },
+      {
+        "depth": 4,
+        "max_degree": 5,
+        "edges_before": 23,
+        "edges_after": 23,
+        "tests_library": 10,
+        "tests_unique": 10,
+        "independent": 0,
+        "seconds": 0.01
+      }
+    ]
+  }
+}
