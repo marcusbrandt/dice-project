@@ -7,8 +7,8 @@
     "w_custo"
   ],
   "peso_escolhido_adult": [
-    0.7,
-    0.1,
+    0.8,
+    0.0,
     0.2
   ],
   "linhas": [
@@ -31,8 +31,8 @@
       ],
       "oraculo": 0.947,
       "peso_oraculo": [
-        0.7,
-        0.1,
+        0.8,
+        0.0,
         0.2
       ]
     },
@@ -46,7 +46,7 @@
       "so_grafo": 0.292,
       "so_r2": 0.302,
       "so_custo": 0.268,
-      "escolhido_adult": 0.375,
+      "escolhido_adult": 0.379,
       "deixa_uma_fora": 0.268,
       "peso_deixa_uma_fora": [
         0.1,
@@ -79,8 +79,8 @@
       ],
       "oraculo": 0.947,
       "peso_oraculo": [
-        0.7,
-        0.1,
+        0.8,
+        0.0,
         0.2
       ]
     },
@@ -151,8 +151,8 @@
       ],
       "oraculo": 0.81,
       "peso_oraculo": [
-        0.7,
-        0.1,
+        0.8,
+        0.0,
         0.2
       ]
     },
@@ -166,7 +166,7 @@
       "so_grafo": 0.691,
       "so_r2": 0.632,
       "so_custo": 0.704,
-      "escolhido_adult": 0.777,
+      "escolhido_adult": 0.779,
       "deixa_uma_fora": 0.621,
       "peso_deixa_uma_fora": [
         0.1,
@@ -190,7 +190,7 @@
       "so_grafo": 0.7,
       "so_r2": 0.419,
       "so_custo": 1.0,
-      "escolhido_adult": 0.679,
+      "escolhido_adult": 0.804,
       "deixa_uma_fora": 0.679,
       "peso_deixa_uma_fora": [
         0.7,
@@ -238,7 +238,7 @@
       "so_grafo": 0.7,
       "so_r2": 0.419,
       "so_custo": 1.0,
-      "escolhido_adult": 0.679,
+      "escolhido_adult": 0.804,
       "deixa_uma_fora": 0.679,
       "peso_deixa_uma_fora": [
         0.7,
@@ -286,7 +286,7 @@
       "so_grafo": 0.415,
       "so_r2": 0.183,
       "so_custo": 0.456,
-      "escolhido_adult": 0.43,
+      "escolhido_adult": 0.358,
       "deixa_uma_fora": 0.358,
       "peso_deixa_uma_fora": [
         0.8,
@@ -310,7 +310,7 @@
       "so_grafo": 1.0,
       "so_r2": 0.333,
       "so_custo": 0.2,
-      "escolhido_adult": 1.0,
+      "escolhido_adult": 0.8,
       "deixa_uma_fora": 0.8,
       "peso_deixa_uma_fora": [
         0.8,
@@ -334,7 +334,7 @@
       "so_grafo": 0.441,
       "so_r2": 0.248,
       "so_custo": 0.475,
-      "escolhido_adult": 0.437,
+      "escolhido_adult": 0.398,
       "deixa_uma_fora": 0.398,
       "peso_deixa_uma_fora": [
         0.8,
@@ -382,7 +382,7 @@
       "so_grafo": 0.415,
       "so_r2": 0.183,
       "so_custo": 0.456,
-      "escolhido_adult": 0.43,
+      "escolhido_adult": 0.358,
       "deixa_uma_fora": 0.358,
       "peso_deixa_uma_fora": [
         0.8,
@@ -406,7 +406,7 @@
       "so_grafo": 0.415,
       "so_r2": 0.183,
       "so_custo": 0.456,
-      "escolhido_adult": 0.43,
+      "escolhido_adult": 0.358,
       "deixa_uma_fora": 0.358,
       "peso_deixa_uma_fora": [
         0.8,
@@ -430,7 +430,7 @@
       "so_grafo": 0.409,
       "so_r2": 0.219,
       "so_custo": 0.418,
-      "escolhido_adult": 0.418,
+      "escolhido_adult": 0.362,
       "deixa_uma_fora": 0.362,
       "peso_deixa_uma_fora": [
         0.8,

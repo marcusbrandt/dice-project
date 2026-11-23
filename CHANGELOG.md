@@ -13,6 +13,24 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-23: Vale testar o v3? Ablação e sensibilidade (D55)
+
+- `scripts/v3_sensitivity.py` (resultado em `results/v3/sensitivity.json`): As três
+  correções do v3 uma a uma e juntas, o fator de escala de 1 a 10 e a grade de pesos, nas 5
+  sementes de Adult, German e COMPAS. A Taiwan fica de fora para servir de teste limpo.
+- Adult: As três juntas fixam exatamente idade, raça e sexo nas 5 sementes; nenhuma
+  combinação parcial faz isso. Com fator de escala de 2,73 (o valor calculado,
+  0,5/0,183) em diante, o resultado se mantém; abaixo, não. 11 das 66 combinações de pesos
+  acertam os fixos nas 5 sementes.
+- German e COMPAS: Nenhuma configuração fixa exatamente o consenso em nenhuma semente.
+- Decisão do grupo: A ser tomada; recomendação em `docs/analise_sugestoes_ricardo.md`
+  (seção 9).
+- Também nesta data: Versão de revisão do artigo (`relatorio-revisao.pdf`, trechos para
+  reescrever em vermelho, numerados como em `docs/relatorio/revisao_texto.md`); as
+  referências da PNAD Contínua, do IPEA e da Home Credit saíram (o grupo decidiu não
+  citá-las; os nomes ficam no texto dos trabalhos futuros); `checking_status` do German
+  mantido como foi marcado (decisão do grupo com a informação disponível).
+
 ## 2026-11-23: Sugestões do Ricardo incorporadas como exploratórias (D54)
 
 - Merge dos commits do Ricardo (20/11). Arquivos movidos de `relatorio/` para
@@ -36,8 +54,13 @@ Categorias usadas em cada entrada:
 - Resultado (lista principal, AP do congelado / melhor pontuação sozinha / oráculo):
   Adult 0,73 / grafo 0,77 / 0,95; German 0,24 / custo 0,46 / 0,47; COMPAS 0,68 / custo
   1,00 / 1,00. O R² é a pontuação mais fraca nas três bases. O melhor peso muda de base
-  para base: Escolhido no Adult (0,7; 0,1; 0,2) melhora o German (0,43) e não muda o
-  COMPAS; escolhido nas outras bases (deixa uma fora) piora o Adult (0,31).
+  para base: Escolhido no Adult (0,8; 0; 0,2) melhora o German (0,36) e o COMPAS (0,80);
+  escolhido nas outras bases (deixa uma fora) piora o Adult (0,31). O 1,00 do custo no
+  COMPAS é artefato: O custo separa contínuos de categóricos, e os três categóricos do COMPAS
+  estão no consenso (ver D55).
+- Correção (23/11): Empates exatos viravam desempates ao acaso por ruído de 1e-16 (raça e
+  ocupação no Adult, semente 42). A AP agora arredonda a pontuação; o peso escolhido no
+  Adult passou de (0,7; 0,1; 0,2) para (0,8; 0; 0,2), e `WEIGHTS_ADULT` acompanhou.
 - Exploratório: Não altera o detector congelado (D26) nem os resultados do artigo.
 
 ## 2026-11-20: Detector na base de Taiwan, 5 sementes (D52)

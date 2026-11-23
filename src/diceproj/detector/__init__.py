@@ -269,7 +269,7 @@ FROZEN = {"causal_mode": "skeleton", "components": SCORES, "threshold": 0.6,
 # Análise exploratória (D53): Melhor peso na lista principal do Adult (base de
 # desenvolvimento), grade de 0,1, média de 5 sementes (`scripts/weights_analysis.py`).
 # Não substitui o congelado; entra só na condição `detector_pesos` de `run_baseline.py`.
-WEIGHTS_ADULT = {"causal": 0.7, "r2": 0.1, "percentile_cost": 0.2}
+WEIGHTS_ADULT = {"causal": 0.8, "r2": 0.0, "percentile_cost": 0.2}
 
 
 def to_constraints(scores: pd.DataFrame, threshold: float = 0.6,

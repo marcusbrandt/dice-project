@@ -70,7 +70,9 @@ def ap(difficulty: pd.Series, ref: dict) -> float | None:
     y = np.array([f in positives for f in universe], dtype=int)
     if not y.sum():
         return None
-    return float(average_precision_score(y, difficulty.loc[universe].to_numpy()))
+    # Arredonda para empates exatos continuarem empates: Somas em ordens diferentes geram
+    # ruído de 1e-16 que desempata ao acaso (ex.: raça e ocupação no Adult, semente 42).
+    return float(average_precision_score(y, difficulty.loc[universe].to_numpy().round(10)))
 
 
 def chance(features, ref: dict) -> float:
