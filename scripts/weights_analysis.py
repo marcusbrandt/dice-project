@@ -120,13 +120,15 @@ def main() -> None:
     p.add_argument("--bases", nargs="+", default=["adult", "german", "compas"], choices=BASES,
                    help="bases cujas pontuações podem ser calculadas agora (Taiwan: horas)")
     p.add_argument("--jobs", type=int, default=8)
+    p.add_argument("--seeds", nargs="+", type=int, default=SEEDS,
+                   help="sementes a calcular agora (as já salvas são sempre lidas)")
     args = p.parse_args()
 
     W = grid()
     rows, features = [], {}
     for base in BASES:
         for seed in SEEDS:
-            s = load_scores(base, seed, base in args.bases, args.jobs)
+            s = load_scores(base, seed, base in args.bases and seed in args.seeds, args.jobs)
             if s is None:
                 continue
             nr = norm_ranks(s)
