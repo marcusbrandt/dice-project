@@ -1,4 +1,7 @@
-"""Avaliação pós-diagnóstico do Detector v3 (ranking nas 3 bases e geração com DiCE).
+"""EXPLORATÓRIO (D54): Lê `results/detector/<base>/scores_skeleton.json`, cujo arquivo do Adult
+é de uma versão anterior ao congelamento; os números do artigo usam `results/weights/scores/`.
+
+Avaliação pós-diagnóstico do Detector v3 (ranking nas 3 bases e geração com DiCE).
 
 Compara o Detector v2 congelado (D26) com o Detector v3 (`src/diceproj/detector/v3.py`),
 que corrige o viés de cardinalidade categórica (K/2), o desalinhamento de escala contínua

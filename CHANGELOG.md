@@ -13,6 +13,18 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-23: Sugestões do Ricardo incorporadas como exploratórias (D54)
+
+- Merge dos commits do Ricardo (20/11). Arquivos movidos de `relatorio/` para
+  `docs/ricardo/` (`ricardo.tex` sem as marcas de conflito que vieram no commit;
+  `relatorio_base.pdf` é a versão do artigo que ele usou).
+- `src/diceproj/detector/v3.py` e `scripts/run_detector_v3.py` ficam como exploratórios: Não
+  substituem o detector congelado (D26) e não entram nos resultados do artigo, porque as
+  correções foram escolhidas olhando German e COMPAS.
+- Correção no v3: Sem os dados de treino, o custo da raça no COMPAS era fixado à mão (0,456).
+  Agora o v3 exige os dados. Com os dados reais, o v3 não fixa a raça no COMPAS.
+- Análise completa e decisões pendentes: `docs/analise_sugestoes_ricardo.md`.
+
 ## 2026-11-23: Pesos das três pontuações, análise exploratória (D53)
 
 - Motivo: Revisão prévia do professor; a média simples junta pontuações que medem coisas

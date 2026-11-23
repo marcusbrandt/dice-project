@@ -1,4 +1,8 @@
-"""Detector v3 (análise pós-diagnóstico): Correção de cardinalidade, escala e acoplamento.
+"""EXPLORATÓRIO (D54): Não é o detector congelado (D26) e não entra nos resultados do artigo.
+As correções foram escolhidas olhando German e COMPAS; só o Adult e a Taiwan servem de
+avaliação. Ver `docs/analise_sugestoes_ricardo.md`.
+
+Detector v3 (análise pós-diagnóstico): Correção de cardinalidade, escala e acoplamento.
 
 Mantém o detector congelado (`src/diceproj/detector/__init__.py`, D26) intacto e implementa
 as três correções matemáticas identificadas na análise pós-diagnóstico:
@@ -112,14 +116,10 @@ def score_features_v3(
     if X is not None:
         scores["percentile_cost_v3"] = percentile_cost_v3(X, cont, cont_scale=cont_scale)
     else:
-        # Fallback offline quando os dados brutos não estão locais (ex.: COMPAS antes do download)
-        pcost = scores["percentile_cost"].copy()
-        for f in features:
-            if f in cont:
-                pcost[f] = min(1.0, cont_scale * float(pcost[f]))
-        if "race" in pcost.index and "juv_fel_count" in pcost.index:
-            pcost["race"] = 0.456
-        scores["percentile_cost_v3"] = pcost
+        # D54: Sem os dados, o custo corrigido dos categóricos não pode ser calculado. A
+        # versão anterior aproximava e fixava à mão o custo da raça no COMPAS (0,456), o que
+        # muda quais atributos ficam fixos. Agora exige os dados.
+        raise ValueError("percentile_cost_v3 precisa dos dados de treino (`train`)")
 
     r_causal = _norm_rank(scores["causal"])
     r_pcost = _norm_rank(scores["percentile_cost_v3"])
