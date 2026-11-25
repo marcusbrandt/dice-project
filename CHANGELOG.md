@@ -13,6 +13,39 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-25: Resultado do teste do v3 na base de Taiwan (D57)
+
+**Resultados** (`results/v3/taiwan.json`, 5 sementes; AP média, acaso entre parênteses)
+
+| Ranking | Janela móvel (0,13) | StEP (0,17) | Ustun (0,39) | Grupo (0,91) |
+|---|---|---|---|---|
+| Congelado | 0,096 | 0,125 | 0,276 | 0,898 |
+| v3 (pesos iguais) | 0,167 | 0,178 | 0,287 | 0,864 |
+| v3 (0,4/0,4/0,2) | 0,133 | 0,151 | 0,278 | 0,867 |
+| Categórico primeiro | 0,488 | 0,793 | 0,452 | 0,890 |
+
+- Previsões: V1 confirmada (v3 vence o congelado na janela móvel em 5 de 5), V2 confirmada
+  (StEP, 5 de 5), V3 refutada (Ustun: previsto no máximo 2 de 5, veio 5 de 5, mas com margem
+  de 0,01 e os dois abaixo do acaso), V4 confirmada (diferença 0,034), V5 refutada (o v3 não
+  fixa SEX em nenhuma semente e fixa PAY_0 em 4 de 5), V6 confirmada.
+- Critério para rodar o DiCE: **Não passa** (média 0,167 na janela móvel, contra 0,49 da
+  regra "categórico primeiro"). O v3 fica só como ranking; o DiCE não roda com ele.
+- Leitura: As vitórias do v3 sobre o congelado são de poucos centésimos e perto do acaso; o
+  congelado fica abaixo do acaso nas três listas informativas. Com a correção da escala, o
+  custo deixa de empurrar os categóricos para cima, e o que sobra é o grafo, que põe no topo
+  os valores financeiros (LIMIT_BAL, PAY_AMT). SEX, EDUCATION e MARRIAGE têm pouca
+  conectividade no grafo e ficam no meio ou no fim. O ganho do v3 no Adult não se repete aqui.
+- Pesos (D53) com a base de Taiwan: Na janela móvel, "só custo" chega a 0,85 e na StEP a
+  0,94, mas é o defeito de escala (os 3 categóricos ficam no topo), igual à regra
+  "categórico primeiro". O peso escolhido no Adult e o "deixa uma fora" ficam no nível do
+  congelado (0,09 a 0,12), abaixo do acaso.
+
+**Alterado**
+- `scripts/run_taiwan_scores.sh`: Usa 8 núcleos sempre (`JOBS` para mudar). Em 24/11, a
+  semente 1 rodou em duplicata durante a noite e, ao encerrar a cópia, as duas pararam; ela
+  recomeçou às 8h19. Tempos por semente (8 núcleos): 3,9 a 7,5 horas; a 42, com 4 núcleos,
+  7,4 horas.
+
 ## 2026-11-23: Teste registrado do v3 na base de Taiwan (D56)
 
 - Protocolo em `docs/protocolo_v3_taiwan.md`, versionado (commit 4cfb8f2) antes de calcular

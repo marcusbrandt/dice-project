@@ -1,0 +1,385 @@
+{
+  "config": {
+    "dataset": "taiwan",
+    "seed": 3,
+    "mode": "skeleton",
+    "n_train": 24000
+  },
+  "seconds": 27008.8,
+  "fixed": [
+    "BILL_AMT4",
+    "LIMIT_BAL",
+    "BILL_AMT3",
+    "BILL_AMT5",
+    "PAY_AMT3",
+    "PAY_AMT2",
+    "BILL_AMT1"
+  ],
+  "scores": {
+    "BILL_AMT4": {
+      "connectivity": 0.6818181818181818,
+      "causal": 0.6818181818181818,
+      "r2": 0.9512555367525224,
+      "percentile_cost": 0.17678449479166666,
+      "difficulty": 0.7096546863988724
+    },
+    "LIMIT_BAL": {
+      "connectivity": 0.9090909090909091,
+      "causal": 0.9090909090909091,
+      "r2": 0.46799707135492274,
+      "percentile_cost": 0.19542778125000002,
+      "difficulty": 0.6969696969696969
+    },
+    "BILL_AMT3": {
+      "connectivity": 0.6363636363636364,
+      "causal": 0.6363636363636364,
+      "r2": 0.9633735717276429,
+      "percentile_cost": 0.17390519791666664,
+      "difficulty": 0.6553911205073996
+    },
+    "BILL_AMT5": {
+      "connectivity": 0.5909090909090909,
+      "causal": 0.5909090909090909,
+      "r2": 0.9559463289127728,
+      "percentile_cost": 0.17663011111111113,
+      "difficulty": 0.6395348837209301
+    },
+    "PAY_AMT3": {
+      "connectivity": 0.7727272727272727,
+      "causal": 0.7727272727272727,
+      "r2": 0.6285207350867172,
+      "percentile_cost": 0.1796554878472222,
+      "difficulty": 0.6353065539112049
+    },
+    "PAY_AMT2": {
+      "connectivity": 0.8181818181818182,
+      "causal": 0.8181818181818182,
+      "r2": 0.5041782916202892,
+      "percentile_cost": 0.1790133142361111,
+      "difficulty": 0.6282593375616631
+    },
+    "BILL_AMT1": {
+      "connectivity": 0.6818181818181818,
+      "causal": 0.6818181818181818,
+      "r2": 0.9214510567494822,
+      "percentile_cost": 0.17655558680555555,
+      "difficulty": 0.6035940803382663
+    },
+    "PAY_AMT1": {
+      "connectivity": 0.8181818181818182,
+      "causal": 0.8181818181818182,
+      "r2": 0.6584809407459292,
+      "percentile_cost": 0.17219735763888894,
+      "difficulty": 0.5828047921071177
+    },
+    "BILL_AMT2": {
+      "connectivity": 0.5454545454545454,
+      "causal": 0.5454545454545454,
+      "r2": 0.9559356847263962,
+      "percentile_cost": 0.17428024479166668,
+      "difficulty": 0.5630725863284003
+    },
+    "PAY_0": {
+      "connectivity": 0.5454545454545454,
+      "causal": 0.5454545454545454,
+      "r2": 0.6373991572409596,
+      "percentile_cost": 0.18259201562500002,
+      "difficulty": 0.5024665257223396
+    },
+    "PAY_5": {
+      "connectivity": 0.6818181818181818,
+      "causal": 0.6818181818181818,
+      "r2": 0.942578996858531,
+      "percentile_cost": 0.13286355034722222,
+      "difficulty": 0.49753347427766026
+    },
+    "PAY_AMT4": {
+      "connectivity": 0.6818181818181818,
+      "causal": 0.6818181818181818,
+      "r2": 0.6949355380759047,
+      "percentile_cost": 0.16714909374999998,
+      "difficulty": 0.4823819591261451
+    },
+    "PAY_AMT5": {
+      "connectivity": 0.6818181818181818,
+      "causal": 0.6818181818181818,
+      "r2": 0.7413185549767956,
+      "percentile_cost": 0.16426830729166667,
+      "difficulty": 0.4823819591261451
+    },
+    "PAY_2": {
+      "connectivity": 0.3181818181818182,
+      "causal": 0.3181818181818182,
+      "r2": 0.9591899878791855,
+      "percentile_cost": 0.13349941493055556,
+      "difficulty": 0.41789992952783656
+    },
+    "PAY_6": {
+      "connectivity": 0.6363636363636364,
+      "causal": 0.6363636363636364,
+      "r2": 0.9027000742029925,
+      "percentile_cost": 0.1353654826388889,
+      "difficulty": 0.4129668780831572
+    },
+    "PAY_3": {
+      "connectivity": 0.5909090909090909,
+      "causal": 0.5909090909090909,
+      "r2": 0.9461120570953301,
+      "percentile_cost": 0.13264704861111112,
+      "difficulty": 0.41226215644820297
+    },
+    "BILL_AMT6": {
+      "connectivity": 0.5,
+      "causal": 0.5,
+      "r2": 0.9342554349539778,
+      "percentile_cost": 0.1710772986111111,
+      "difficulty": 0.4108527131782946
+    },
+    "PAY_AMT6": {
+      "connectivity": 0.7272727272727273,
+      "causal": 0.7272727272727273,
+      "r2": 0.1358005824787596,
+      "percentile_cost": 0.16022690798611108,
+      "difficulty": 0.3773784355179704
+    },
+    "MARRIAGE": {
+      "connectivity": 0.18181818181818182,
+      "causal": 0.18181818181818182,
+      "r2": 0.19819073973220702,
+      "percentile_cost": 0.5086430625,
+      "difficulty": 0.37174066243833687
+    },
+    "AGE": {
+      "connectivity": 0.22727272727272727,
+      "causal": 0.22727272727272727,
+      "r2": 0.25080210345932674,
+      "percentile_cost": 0.18180708854166663,
+      "difficulty": 0.3569415081042988
+    },
+    "EDUCATION": {
+      "connectivity": 0.13636363636363635,
+      "causal": 0.13636363636363635,
+      "r2": 0.08718745342434919,
+      "percentile_cost": 0.5860108020833332,
+      "difficulty": 0.34848484848484845
+    },
+    "SEX": {
+      "connectivity": 0.13636363636363635,
+      "causal": 0.13636363636363635,
+      "r2": 0.04916790498272461,
+      "percentile_cost": 0.5223837534722223,
+      "difficulty": 0.3181818181818182
+    },
+    "PAY_4": {
+      "connectivity": 0.5,
+      "causal": 0.5,
+      "r2": 0.936766782119921,
+      "percentile_cost": 0.13214798090277777,
+      "difficulty": 0.3047921071176885
+    }
+  },
+  "pc_stats": {
+    "skeleton": [
+      {
+        "depth": 0,
+        "max_degree": 22,
+        "edges_before": 253,
+        "edges_after": 253,
+        "tests_library": 506,
+        "tests_unique": 253,
+        "independent": 0,
+        "seconds": 0.05
+      },
+      {
+        "depth": 1,
+        "max_degree": 22,
+        "edges_before": 253,
+        "edges_after": 231,
+        "tests_library": 10626,
+        "tests_unique": 5313,
+        "independent": 33,
+        "seconds": 0.53
+      },
+      {
+        "depth": 2,
+        "max_degree": 22,
+        "edges_before": 231,
+        "edges_after": 200,
+        "tests_library": 84105,
+        "tests_unique": 46216,
+        "independent": 268,
+        "seconds": 2.14
+      },
+      {
+        "depth": 3,
+        "max_degree": 22,
+        "edges_before": 200,
+        "edges_after": 180,
+        "tests_library": 324412,
+        "tests_unique": 190923,
+        "independent": 414,
+        "seconds": 9.89
+      },
+      {
+        "depth": 4,
+        "max_degree": 22,
+        "edges_before": 180,
+        "edges_after": 153,
+        "tests_library": 894295,
+        "tests_unique": 508054,
+        "independent": 493,
+        "seconds": 38.25
+      },
+      {
+        "depth": 5,
+        "max_degree": 22,
+        "edges_before": 153,
+        "edges_after": 150,
+        "tests_library": 1216116,
+        "tests_unique": 1008265,
+        "independent": 3,
+        "seconds": 145.99
+      },
+      {
+        "depth": 6,
+        "max_degree": 22,
+        "edges_before": 150,
+        "edges_after": 150,
+        "tests_library": 2436910,
+        "tests_unique": 2158531,
+        "independent": 0,
+        "seconds": 729.88
+      },
+      {
+        "depth": 7,
+        "max_degree": 22,
+        "edges_before": 150,
+        "edges_after": 150,
+        "tests_library": 4306640,
+        "tests_unique": 3959179,
+        "independent": 0,
+        "seconds": 1107.89
+      },
+      {
+        "depth": 8,
+        "max_degree": 22,
+        "edges_before": 150,
+        "edges_after": 150,
+        "tests_library": 6459444,
+        "tests_unique": 6105824,
+        "independent": 0,
+        "seconds": 2050.66
+      },
+      {
+        "depth": 9,
+        "max_degree": 22,
+        "edges_before": 150,
+        "edges_after": 150,
+        "tests_library": 8288290,
+        "tests_unique": 7993093,
+        "independent": 0,
+        "seconds": 3279.58
+      },
+      {
+        "depth": 10,
+        "max_degree": 22,
+        "edges_before": 150,
+        "edges_after": 149,
+        "tests_library": 9115381,
+        "tests_unique": 8913312,
+        "independent": 3,
+        "seconds": 4426.25
+      },
+      {
+        "depth": 11,
+        "max_degree": 22,
+        "edges_before": 149,
+        "edges_after": 149,
+        "tests_library": 8550540,
+        "tests_unique": 8443668,
+        "independent": 0,
+        "seconds": 4901.56
+      },
+      {
+        "depth": 12,
+        "max_degree": 22,
+        "edges_before": 149,
+        "edges_after": 149,
+        "tests_library": 6845033,
+        "tests_unique": 6796471,
+        "independent": 0,
+        "seconds": 4470.15
+      },
+      {
+        "depth": 13,
+        "max_degree": 22,
+        "edges_before": 149,
+        "edges_after": 147,
+        "tests_library": 4617396,
+        "tests_unique": 4600089,
+        "independent": 2,
+        "seconds": 3347.5
+      },
+      {
+        "depth": 14,
+        "max_degree": 22,
+        "edges_before": 147,
+        "edges_after": 144,
+        "tests_library": 2587020,
+        "tests_unique": 2584049,
+        "independent": 19,
+        "seconds": 2039.38
+      },
+      {
+        "depth": 15,
+        "max_degree": 21,
+        "edges_before": 144,
+        "edges_after": 143,
+        "tests_library": 330768,
+        "tests_unique": 330564,
+        "independent": 6,
+        "seconds": 282.64
+      },
+      {
+        "depth": 16,
+        "max_degree": 20,
+        "edges_before": 143,
+        "edges_after": 143,
+        "tests_library": 20009,
+        "tests_unique": 19990,
+        "independent": 0,
+        "seconds": 19.35
+      },
+      {
+        "depth": 17,
+        "max_degree": 20,
+        "edges_before": 143,
+        "edges_after": 143,
+        "tests_library": 3456,
+        "tests_unique": 3455,
+        "independent": 0,
+        "seconds": 4.88
+      },
+      {
+        "depth": 18,
+        "max_degree": 20,
+        "edges_before": 143,
+        "edges_after": 143,
+        "tests_library": 380,
+        "tests_unique": 380,
+        "independent": 0,
+        "seconds": 0.88
+      },
+      {
+        "depth": 19,
+        "max_degree": 20,
+        "edges_before": 143,
+        "edges_after": 143,
+        "tests_library": 20,
+        "tests_unique": 20,
+        "independent": 0,
+        "seconds": 0.05
+      }
+    ]
+  }
+}

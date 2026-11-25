@@ -1,0 +1,340 @@
+{
+  "sementes": 5,
+  "acaso": {
+    "group": 0.913,
+    "group_window": 0.13,
+    "ustun": 0.391,
+    "step": 0.174
+  },
+  "ap_media": {
+    "group": {
+      "categorico_primeiro": 0.89,
+      "congelado": 0.898,
+      "v3": 0.864,
+      "v3_0.4/0.4/0.2": 0.867
+    },
+    "group_window": {
+      "categorico_primeiro": 0.488,
+      "congelado": 0.096,
+      "v3": 0.167,
+      "v3_0.4/0.4/0.2": 0.133
+    },
+    "step": {
+      "categorico_primeiro": 0.793,
+      "congelado": 0.125,
+      "v3": 0.178,
+      "v3_0.4/0.4/0.2": 0.151
+    },
+    "ustun": {
+      "categorico_primeiro": 0.452,
+      "congelado": 0.276,
+      "v3": 0.287,
+      "v3_0.4/0.4/0.2": 0.278
+    }
+  },
+  "ap_por_semente": [
+    {
+      "lista": "group",
+      "semente": 1,
+      "categorico_primeiro": 0.88957902,
+      "congelado": 0.9038767514,
+      "v3": 0.8656741255,
+      "v3_0.4/0.4/0.2": 0.8656741255
+    },
+    {
+      "lista": "group",
+      "semente": 2,
+      "categorico_primeiro": 0.88957902,
+      "congelado": 0.915005788,
+      "v3": 0.8636452437,
+      "v3_0.4/0.4/0.2": 0.8678283205
+    },
+    {
+      "lista": "group",
+      "semente": 3,
+      "categorico_primeiro": 0.88957902,
+      "congelado": 0.8875332605,
+      "v3": 0.8639475869,
+      "v3_0.4/0.4/0.2": 0.8656741255
+    },
+    {
+      "lista": "group",
+      "semente": 4,
+      "categorico_primeiro": 0.88957902,
+      "congelado": 0.8934519033,
+      "v3": 0.8659793758,
+      "v3_0.4/0.4/0.2": 0.8681890708
+    },
+    {
+      "lista": "group",
+      "semente": 42,
+      "categorico_primeiro": 0.88957902,
+      "congelado": 0.8897452924,
+      "v3": 0.8588668232,
+      "v3_0.4/0.4/0.2": 0.8678283205
+    },
+    {
+      "lista": "group_window",
+      "semente": 1,
+      "categorico_primeiro": 0.4879227053,
+      "congelado": 0.1036231884,
+      "v3": 0.1669172932,
+      "v3_0.4/0.4/0.2": 0.1322751323
+    },
+    {
+      "lista": "group_window",
+      "semente": 2,
+      "categorico_primeiro": 0.4879227053,
+      "congelado": 0.0983957219,
+      "v3": 0.1698412698,
+      "v3_0.4/0.4/0.2": 0.1347402597
+    },
+    {
+      "lista": "group_window",
+      "semente": 3,
+      "categorico_primeiro": 0.4879227053,
+      "congelado": 0.0938672439,
+      "v3": 0.1582251082,
+      "v3_0.4/0.4/0.2": 0.1337736338
+    },
+    {
+      "lista": "group_window",
+      "semente": 4,
+      "categorico_primeiro": 0.4879227053,
+      "congelado": 0.0948321358,
+      "v3": 0.1670486376,
+      "v3_0.4/0.4/0.2": 0.1304093567
+    },
+    {
+      "lista": "group_window",
+      "semente": 42,
+      "categorico_primeiro": 0.4879227053,
+      "congelado": 0.0913251508,
+      "v3": 0.1717171717,
+      "v3_0.4/0.4/0.2": 0.1315656566
+    },
+    {
+      "lista": "step",
+      "semente": 1,
+      "categorico_primeiro": 0.7934782609,
+      "congelado": 0.1369565217,
+      "v3": 0.1751879699,
+      "v3_0.4/0.4/0.2": 0.1587301587
+    },
+    {
+      "lista": "step",
+      "semente": 2,
+      "categorico_primeiro": 0.7934782609,
+      "congelado": 0.1351604278,
+      "v3": 0.1800125313,
+      "v3_0.4/0.4/0.2": 0.1578733766
+    },
+    {
+      "lista": "step",
+      "semente": 3,
+      "categorico_primeiro": 0.7934782609,
+      "congelado": 0.1193267259,
+      "v3": 0.1706425154,
+      "v3_0.4/0.4/0.2": 0.1491938617
+    },
+    {
+      "lista": "step",
+      "semente": 4,
+      "categorico_primeiro": 0.7934782609,
+      "congelado": 0.1188984289,
+      "v3": 0.1752864782,
+      "v3_0.4/0.4/0.2": 0.1454260652
+    },
+    {
+      "lista": "step",
+      "semente": 42,
+      "categorico_primeiro": 0.7934782609,
+      "congelado": 0.1157270647,
+      "v3": 0.1867944147,
+      "v3_0.4/0.4/0.2": 0.1457521645
+    },
+    {
+      "lista": "ustun",
+      "semente": 1,
+      "categorico_primeiro": 0.4524959742,
+      "congelado": 0.2800608141,
+      "v3": 0.2889409719,
+      "v3_0.4/0.4/0.2": 0.2803964625
+    },
+    {
+      "lista": "ustun",
+      "semente": 2,
+      "categorico_primeiro": 0.4524959742,
+      "congelado": 0.2740312228,
+      "v3": 0.2841129296,
+      "v3_0.4/0.4/0.2": 0.2854900044
+    },
+    {
+      "lista": "ustun",
+      "semente": 3,
+      "categorico_primeiro": 0.4524959742,
+      "congelado": 0.2792574184,
+      "v3": 0.2890276433,
+      "v3_0.4/0.4/0.2": 0.2773831422
+    },
+    {
+      "lista": "ustun",
+      "semente": 4,
+      "categorico_primeiro": 0.4524959742,
+      "congelado": 0.2723795125,
+      "v3": 0.2821230011,
+      "v3_0.4/0.4/0.2": 0.2671123672
+    },
+    {
+      "lista": "ustun",
+      "semente": 42,
+      "categorico_primeiro": 0.4524959742,
+      "congelado": 0.2718536041,
+      "v3": 0.2924879658,
+      "v3_0.4/0.4/0.2": 0.278730533
+    }
+  ],
+  "v3_vence_congelado": {
+    "group": 0,
+    "group_window": 5,
+    "ustun": 5,
+    "step": 5
+  },
+  "v5_sex_sem_pay": 0,
+  "criterio_dice": false,
+  "fixos": {
+    "congelado": {
+      "42": [
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "LIMIT_BAL",
+        "PAY_AMT2",
+        "PAY_AMT3"
+      ],
+      "1": [
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "LIMIT_BAL",
+        "PAY_AMT2",
+        "PAY_AMT3"
+      ],
+      "2": [
+        "BILL_AMT2",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "LIMIT_BAL",
+        "PAY_AMT2",
+        "PAY_AMT3"
+      ],
+      "3": [
+        "BILL_AMT1",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "LIMIT_BAL",
+        "PAY_AMT2",
+        "PAY_AMT3"
+      ],
+      "4": [
+        "BILL_AMT2",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "LIMIT_BAL",
+        "PAY_AMT2",
+        "PAY_AMT3"
+      ]
+    },
+    "v3": {
+      "42": [
+        "AGE",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "1": [
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "2": [
+        "AGE",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "3": [
+        "AGE",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "4": [
+        "LIMIT_BAL",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ]
+    },
+    "v3_0.4/0.4/0.2": {
+      "42": [
+        "BILL_AMT3",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "1": [
+        "BILL_AMT4",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "2": [
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "3": [
+        "BILL_AMT1",
+        "BILL_AMT4",
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ],
+      "4": [
+        "BILL_AMT4",
+        "LIMIT_BAL",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT6"
+      ]
+    }
+  }
+}

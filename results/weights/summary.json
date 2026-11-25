@@ -25,9 +25,9 @@
       "escolhido_adult": 0.947,
       "deixa_uma_fora": 0.306,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.947,
       "peso_oraculo": [
@@ -49,9 +49,9 @@
       "escolhido_adult": 0.379,
       "deixa_uma_fora": 0.268,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.386,
       "peso_oraculo": [
@@ -73,9 +73,9 @@
       "escolhido_adult": 0.947,
       "deixa_uma_fora": 0.306,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.947,
       "peso_oraculo": [
@@ -95,11 +95,11 @@
       "so_r2": 0.307,
       "so_custo": 0.681,
       "escolhido_adult": 0.62,
-      "deixa_uma_fora": 0.514,
+      "deixa_uma_fora": 0.681,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.751,
       "peso_oraculo": [
@@ -121,9 +121,9 @@
       "escolhido_adult": 1.0,
       "deixa_uma_fora": 0.174,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 1.0,
       "peso_oraculo": [
@@ -143,11 +143,11 @@
       "so_r2": 0.416,
       "so_custo": 0.622,
       "escolhido_adult": 0.81,
-      "deixa_uma_fora": 0.497,
+      "deixa_uma_fora": 0.622,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.81,
       "peso_oraculo": [
@@ -167,11 +167,11 @@
       "so_r2": 0.632,
       "so_custo": 0.704,
       "escolhido_adult": 0.779,
-      "deixa_uma_fora": 0.621,
+      "deixa_uma_fora": 0.704,
       "peso_deixa_uma_fora": [
+        0.0,
         0.1,
-        0.1,
-        0.8
+        0.9
       ],
       "oraculo": 0.802,
       "peso_oraculo": [
@@ -442,6 +442,126 @@
         0.8,
         0.2,
         0.0
+      ]
+    },
+    {
+      "base": "taiwan",
+      "lista": "consensus",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.435,
+      "congelado": 0.293,
+      "so_grafo": 0.305,
+      "so_r2": 0.399,
+      "so_custo": 0.652,
+      "escolhido_adult": 0.291,
+      "deixa_uma_fora": 0.292,
+      "peso_deixa_uma_fora": [
+        0.9,
+        0.0,
+        0.1
+      ],
+      "oraculo": 0.655,
+      "peso_oraculo": [
+        0.0,
+        0.1,
+        0.9
+      ]
+    },
+    {
+      "base": "taiwan",
+      "lista": "ustun",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.391,
+      "congelado": 0.276,
+      "so_grafo": 0.281,
+      "so_r2": 0.395,
+      "so_custo": 0.509,
+      "escolhido_adult": 0.27,
+      "deixa_uma_fora": 0.274,
+      "peso_deixa_uma_fora": [
+        0.9,
+        0.0,
+        0.1
+      ],
+      "oraculo": 0.512,
+      "peso_oraculo": [
+        0.0,
+        0.1,
+        0.9
+      ]
+    },
+    {
+      "base": "taiwan",
+      "lista": "step",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.174,
+      "congelado": 0.125,
+      "so_grafo": 0.141,
+      "so_r2": 0.116,
+      "so_custo": 0.937,
+      "escolhido_adult": 0.123,
+      "deixa_uma_fora": 0.115,
+      "peso_deixa_uma_fora": [
+        0.9,
+        0.0,
+        0.1
+      ],
+      "oraculo": 0.937,
+      "peso_oraculo": [
+        0.0,
+        0.1,
+        0.9
+      ]
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "principal": true,
+      "sementes": 5,
+      "aleatorio": 0.913,
+      "congelado": 0.898,
+      "so_grafo": 0.883,
+      "so_r2": 0.983,
+      "so_custo": 0.843,
+      "escolhido_adult": 0.866,
+      "deixa_uma_fora": 0.869,
+      "peso_deixa_uma_fora": [
+        0.9,
+        0.0,
+        0.1
+      ],
+      "oraculo": 0.985,
+      "peso_oraculo": [
+        0.1,
+        0.9,
+        0.0
+      ]
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "principal": false,
+      "sementes": 5,
+      "aleatorio": 0.13,
+      "congelado": 0.096,
+      "so_grafo": 0.109,
+      "so_r2": 0.091,
+      "so_custo": 0.853,
+      "escolhido_adult": 0.1,
+      "deixa_uma_fora": 0.093,
+      "peso_deixa_uma_fora": [
+        0.9,
+        0.0,
+        0.1
+      ],
+      "oraculo": 0.853,
+      "peso_oraculo": [
+        0.0,
+        0.1,
+        0.9
       ]
     }
   ]

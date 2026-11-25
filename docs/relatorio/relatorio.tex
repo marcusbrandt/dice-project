@@ -214,8 +214,11 @@ com $\tilde r_s(j)\in[0,1]$. Atributos com $\delta_j\geq 0{,}6$ ficam fixos; os 
 contínuos são os do DiCE ($1/\MAD_j$). As três pontuações são calculadas de novo em cada
 base e em cada semente, só com os dados de treino daquela base. O que é igual em todas as
 bases é a regra que transforma as pontuações em restrições (a média simples e o limiar de
-0,6). Essa regra foi escolhida no Adult e não foi ajustada nas outras bases, porque o único
-gabarito disponível são as listas de referência, que usamos na avaliação. Uma variante (\emph{detector + fundo}) recebe como conhecimento de
+0,6). A média com pesos iguais foi definida antes dos experimentos, porque não havia motivo
+para preferir uma pontuação a outra. O limiar foi escolhido no Adult, no melhor ponto da
+curva de precisão e revocação contra a lista de consenso, e não foi ajustado nas outras
+bases, porque o único gabarito disponível são as listas de referência, que usamos na
+avaliação. Uma variante (\emph{detector + fundo}) recebe como conhecimento de
 fundo quais atributos são raízes do grafo; ela não é automática e serve apenas de
 comparação.
 
@@ -309,7 +312,7 @@ medidas independentes: A distância de Gower ao vizinho mais próximo no treino 
 maior que a de 95\% das pessoas reais do teste) e a exclusão dos contrafactuais que mudam
 atributos de MAD zero, em que o DiCE usa peso 1 em vez de $1/\MAD_j$.\revoff{}
 
-\textbf{Protocolo.} O Adult é a base de desenvolvimento, em que escolhemos a regra do
+\textbf{Protocolo.} O Adult é a base de desenvolvimento, em que escolhemos o limiar do
 detector. German Credit, COMPAS e Taiwan são bases de teste: Nelas, o detector é calculado com
 os dados de cada base, mas com a regra já fixada. A análise entre sementes é descritiva; dentro
 de cada semente, comparamos condições cliente a cliente com o teste de McNemar. Na base de
