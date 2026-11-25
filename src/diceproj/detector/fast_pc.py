@@ -110,12 +110,17 @@ def remaining_tests(degrees: list[int], depth: int) -> int:
 
 def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
                             skeleton_cache: dict | None = None, chunk_size: int = 2000,
-                            log_every: float = 300.0, sparse: bool = True):
+                            log_every: float = 300.0, sparse: bool = True,
+                            max_depth: int | None = None):
     """Substituto de `SkeletonDiscovery.skeleton_discovery` (mesma assinatura).
 
     Com `stats`, também escreve no log, a cada profundidade, os graus e quantos testes
     faltam se nenhuma aresta sair mais (limite superior, que vira exato quando o grafo
     para de mudar), e o ritmo dentro da profundidade a cada `log_every` segundos.
+
+    `max_depth` (D58): Para depois da profundidade `max_depth` (tamanho máximo do conjunto
+    condicionante). O esqueleto é uma aproximação, com arestas a mais que o completo; o
+    padrão (`None`) é o PC completo, igual ao da biblioteca.
     """
     from causallearn.graph.GraphClass import CausalGraph
     from causallearn.utils.PCUtils.Helper import append_value
@@ -132,7 +137,7 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
         key = None
         if skeleton_cache is not None and not any_ban:
             key = (hashlib.sha256(np.ascontiguousarray(data).tobytes()).hexdigest(), alpha,
-                   indep_test.method, tuple(node_names or []))
+                   indep_test.method, tuple(node_names or []), max_depth)
             if key in skeleton_cache:
                 cached = copy.deepcopy(skeleton_cache[key])
                 cached.set_ind_test(indep_test)
@@ -143,7 +148,7 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
             if n_jobs > 1 else None
         try:
             depth = -1
-            while cg.max_degree() - 1 > depth:
+            while cg.max_degree() - 1 > depth and (max_depth is None or depth < max_depth):
                 depth += 1
                 t0 = time.time()
                 adj = {x: cg.neighbors(x) for x in range(p)}
@@ -246,7 +251,7 @@ def make_skeleton_discovery(n_jobs: int, stats: list | None = None,
 
 @contextmanager
 def patched_skeleton(n_jobs: int, stats: list | None = None, skeleton_cache: dict | None = None,
-                     sparse: bool = True):
+                     sparse: bool = True, max_depth: int | None = None):
     """Usa o esqueleto paralelo dentro do `pc` da `causal-learn`.
 
     `sparse` (D49): G² esparso a partir de |S| = `SPARSE_FROM`."""
@@ -254,7 +259,8 @@ def patched_skeleton(n_jobs: int, stats: list | None = None, skeleton_cache: dic
 
     original = SkeletonDiscovery.skeleton_discovery
     SkeletonDiscovery.skeleton_discovery = make_skeleton_discovery(n_jobs, stats, skeleton_cache,
-                                                                   sparse=sparse)
+                                                                   sparse=sparse,
+                                                                   max_depth=max_depth)
     try:
         yield
     finally:

@@ -1,0 +1,352 @@
+{
+  "config": {
+    "dataset": "adult",
+    "seed": 42,
+    "max_depth": null,
+    "completo": true,
+    "n_train": 36177
+  },
+  "comparacao_com_completo": {
+    "base": "adult",
+    "semente": 42,
+    "profundidade_max": null,
+    "segundos": 10.3,
+    "arestas": 27,
+    "arestas_completo": 27,
+    "atributos_com_grau_diferente": 0,
+    "maior_diferenca_grau": 0,
+    "spearman_conectividade": 1.0,
+    "fixos_iguais": true,
+    "diferenca_grau": {},
+    "fixos_completo": [
+      "age",
+      "occupation",
+      "race",
+      "relationship",
+      "sex"
+    ],
+    "fixos_aproximado": [
+      "age",
+      "occupation",
+      "race",
+      "relationship",
+      "sex"
+    ]
+  },
+  "edges": {
+    "skeleton": [
+      [
+        "age",
+        "workclass"
+      ],
+      [
+        "age",
+        "education"
+      ],
+      [
+        "age",
+        "marital_status"
+      ],
+      [
+        "age",
+        "occupation"
+      ],
+      [
+        "age",
+        "relationship"
+      ],
+      [
+        "age",
+        "race"
+      ],
+      [
+        "age",
+        "sex"
+      ],
+      [
+        "age",
+        "hours_per_week"
+      ],
+      [
+        "workclass",
+        "occupation"
+      ],
+      [
+        "workclass",
+        "sex"
+      ],
+      [
+        "workclass",
+        "hours_per_week"
+      ],
+      [
+        "education",
+        "occupation"
+      ],
+      [
+        "education",
+        "sex"
+      ],
+      [
+        "education",
+        "hours_per_week"
+      ],
+      [
+        "marital_status",
+        "relationship"
+      ],
+      [
+        "marital_status",
+        "sex"
+      ],
+      [
+        "marital_status",
+        "hours_per_week"
+      ],
+      [
+        "occupation",
+        "sex"
+      ],
+      [
+        "occupation",
+        "hours_per_week"
+      ],
+      [
+        "relationship",
+        "race"
+      ],
+      [
+        "relationship",
+        "sex"
+      ],
+      [
+        "relationship",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "sex"
+      ],
+      [
+        "race",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "native_country"
+      ],
+      [
+        "sex",
+        "hours_per_week"
+      ],
+      [
+        "sex",
+        "native_country"
+      ]
+    ],
+    "directed": [
+      [
+        "age",
+        "education"
+      ],
+      [
+        "age",
+        "sex"
+      ],
+      [
+        "age",
+        "hours_per_week"
+      ],
+      [
+        "workclass",
+        "age"
+      ],
+      [
+        "workclass",
+        "sex"
+      ],
+      [
+        "workclass",
+        "hours_per_week"
+      ],
+      [
+        "education",
+        "sex"
+      ],
+      [
+        "education",
+        "hours_per_week"
+      ],
+      [
+        "marital_status",
+        "age"
+      ],
+      [
+        "marital_status",
+        "sex"
+      ],
+      [
+        "marital_status",
+        "hours_per_week"
+      ],
+      [
+        "occupation",
+        "age"
+      ],
+      [
+        "occupation",
+        "education"
+      ],
+      [
+        "occupation",
+        "sex"
+      ],
+      [
+        "occupation",
+        "hours_per_week"
+      ],
+      [
+        "relationship",
+        "age"
+      ],
+      [
+        "relationship",
+        "race"
+      ],
+      [
+        "relationship",
+        "sex"
+      ],
+      [
+        "relationship",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "age"
+      ],
+      [
+        "race",
+        "sex"
+      ],
+      [
+        "race",
+        "hours_per_week"
+      ],
+      [
+        "sex",
+        "hours_per_week"
+      ],
+      [
+        "native_country",
+        "race"
+      ],
+      [
+        "native_country",
+        "sex"
+      ]
+    ],
+    "undirected": [
+      [
+        "workclass",
+        "occupation"
+      ],
+      [
+        "marital_status",
+        "relationship"
+      ]
+    ]
+  },
+  "pc_stats": [
+    {
+      "depth": 0,
+      "max_degree": 11,
+      "edges_before": 66,
+      "edges_after": 45,
+      "tests_library": 132,
+      "tests_unique": 66,
+      "independent": 21,
+      "seconds": 0.02
+    },
+    {
+      "depth": 1,
+      "max_degree": 9,
+      "edges_before": 45,
+      "edges_after": 41,
+      "tests_library": 720,
+      "tests_unique": 360,
+      "independent": 9,
+      "seconds": 0.12
+    },
+    {
+      "depth": 2,
+      "max_degree": 9,
+      "edges_before": 41,
+      "edges_after": 33,
+      "tests_library": 1962,
+      "tests_unique": 1106,
+      "independent": 41,
+      "seconds": 0.7
+    },
+    {
+      "depth": 3,
+      "max_degree": 9,
+      "edges_before": 33,
+      "edges_after": 28,
+      "tests_library": 1724,
+      "tests_unique": 1254,
+      "independent": 26,
+      "seconds": 0.94
+    },
+    {
+      "depth": 4,
+      "max_degree": 9,
+      "edges_before": 28,
+      "edges_after": 27,
+      "tests_library": 1255,
+      "tests_unique": 1119,
+      "independent": 1,
+      "seconds": 2.07
+    },
+    {
+      "depth": 5,
+      "max_degree": 9,
+      "edges_before": 27,
+      "edges_after": 27,
+      "tests_library": 840,
+      "tests_unique": 777,
+      "independent": 0,
+      "seconds": 3.31
+    },
+    {
+      "depth": 6,
+      "max_degree": 9,
+      "edges_before": 27,
+      "edges_after": 27,
+      "tests_library": 364,
+      "tests_unique": 343,
+      "independent": 0,
+      "seconds": 2.5
+    },
+    {
+      "depth": 7,
+      "max_degree": 9,
+      "edges_before": 27,
+      "edges_after": 27,
+      "tests_library": 88,
+      "tests_unique": 85,
+      "independent": 0,
+      "seconds": 0.22
+    },
+    {
+      "depth": 8,
+      "max_degree": 9,
+      "edges_before": 27,
+      "edges_after": 27,
+      "tests_library": 9,
+      "tests_unique": 9,
+      "independent": 0,
+      "seconds": 0.03
+    }
+  ]
+}

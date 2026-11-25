@@ -1,0 +1,145 @@
+{
+  "config": {
+    "dataset": "compas",
+    "seed": 2,
+    "max_depth": null,
+    "completo": true,
+    "n_train": 4937
+  },
+  "comparacao_com_completo": {
+    "base": "compas",
+    "semente": 2,
+    "profundidade_max": null,
+    "segundos": 0.1,
+    "arestas": 8,
+    "arestas_completo": 8,
+    "atributos_com_grau_diferente": 0,
+    "maior_diferenca_grau": 0,
+    "spearman_conectividade": 1.0,
+    "fixos_iguais": true,
+    "diferenca_grau": {},
+    "fixos_completo": [
+      "age",
+      "c_charge_degree",
+      "priors_count"
+    ],
+    "fixos_aproximado": [
+      "age",
+      "c_charge_degree",
+      "priors_count"
+    ]
+  },
+  "edges": {
+    "skeleton": [
+      [
+        "age",
+        "race"
+      ],
+      [
+        "age",
+        "priors_count"
+      ],
+      [
+        "age",
+        "c_charge_degree"
+      ],
+      [
+        "sex",
+        "priors_count"
+      ],
+      [
+        "sex",
+        "c_charge_degree"
+      ],
+      [
+        "race",
+        "priors_count"
+      ],
+      [
+        "race",
+        "c_charge_degree"
+      ],
+      [
+        "priors_count",
+        "c_charge_degree"
+      ]
+    ],
+    "directed": [
+      [
+        "age",
+        "race"
+      ],
+      [
+        "age",
+        "priors_count"
+      ],
+      [
+        "age",
+        "c_charge_degree"
+      ],
+      [
+        "sex",
+        "priors_count"
+      ],
+      [
+        "sex",
+        "c_charge_degree"
+      ],
+      [
+        "race",
+        "c_charge_degree"
+      ],
+      [
+        "priors_count",
+        "race"
+      ],
+      [
+        "priors_count",
+        "c_charge_degree"
+      ]
+    ],
+    "undirected": []
+  },
+  "pc_stats": [
+    {
+      "depth": 0,
+      "max_degree": 7,
+      "edges_before": 28,
+      "edges_after": 9,
+      "tests_library": 56,
+      "tests_unique": 28,
+      "independent": 19,
+      "seconds": 0.01
+    },
+    {
+      "depth": 1,
+      "max_degree": 4,
+      "edges_before": 9,
+      "edges_after": 9,
+      "tests_library": 48,
+      "tests_unique": 27,
+      "independent": 0,
+      "seconds": 0.01
+    },
+    {
+      "depth": 2,
+      "max_degree": 4,
+      "edges_before": 9,
+      "edges_after": 8,
+      "tests_library": 42,
+      "tests_unique": 27,
+      "independent": 1,
+      "seconds": 0.01
+    },
+    {
+      "depth": 3,
+      "max_degree": 4,
+      "edges_before": 8,
+      "edges_after": 8,
+      "tests_library": 8,
+      "tests_unique": 7,
+      "independent": 0,
+      "seconds": 0.01
+    }
+  ]
+}

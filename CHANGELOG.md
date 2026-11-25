@@ -13,6 +13,26 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-25: Arestas do grafo gravadas (D58)
+
+**Adicionado**
+- `scripts/save_graphs.py`: Refaz o PC e grava as arestas (esqueleto e orientação) em
+  `results/graphs/<base>_seed<k>.json`, para testes que precisam saber quem liga a quem.
+  `scripts/weights_analysis.py` passa a gravar as arestas junto com as pontuações.
+- `max_depth` em `causal_graph` e no PC paralelo: Para o esqueleto numa profundidade. Padrão
+  `None` (PC completo); o detector congelado não muda.
+
+**Resultados**
+- Adult, German e COMPAS (5 sementes, PC completo, segundos): Conectividade idêntica à
+  gravada em todos os atributos; na semente 42, as arestas e a orientação são iguais às de
+  `results/detector/<base>/graph_skeleton.json`.
+- Taiwan (5 sementes, PC até a profundidade 5, cerca de 3 minutos cada): 5 a 8 arestas a
+  mais que o PC completo (145 a 155 contra 138 a 147); grau difere em 6 a 9 atributos, no
+  máximo 4; Spearman da conectividade entre 0,94 e 0,99. Com a conectividade aproximada, o
+  detector fixaria o mesmo conjunto em 2 de 5 sementes; nas outras, perde um atributo de
+  fronteira (BILL_AMT2, BILL_AMT5). Serve para testes exploratórios; resultados que dependam
+  das arestas da Taiwan devem dizer que são aproximados.
+
 ## 2026-11-25: Resultado do teste do v3 na base de Taiwan (D57)
 
 **Resultados** (`results/v3/taiwan.json`, 5 sementes; AP média, acaso entre parênteses)

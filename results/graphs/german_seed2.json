@@ -1,0 +1,299 @@
+{
+  "config": {
+    "dataset": "german",
+    "seed": 2,
+    "max_depth": null,
+    "completo": true,
+    "n_train": 800
+  },
+  "comparacao_com_completo": {
+    "base": "german",
+    "semente": 2,
+    "profundidade_max": null,
+    "segundos": 0.3,
+    "arestas": 24,
+    "arestas_completo": 24,
+    "atributos_com_grau_diferente": 0,
+    "maior_diferenca_grau": 0,
+    "spearman_conectividade": 1.0,
+    "fixos_iguais": true,
+    "diferenca_grau": {},
+    "fixos_completo": [
+      "age",
+      "credit_amount",
+      "employment_since",
+      "housing",
+      "job",
+      "property"
+    ],
+    "fixos_aproximado": [
+      "age",
+      "credit_amount",
+      "employment_since",
+      "housing",
+      "job",
+      "property"
+    ]
+  },
+  "edges": {
+    "skeleton": [
+      [
+        "checking_status",
+        "credit_history"
+      ],
+      [
+        "checking_status",
+        "purpose"
+      ],
+      [
+        "checking_status",
+        "savings"
+      ],
+      [
+        "duration",
+        "credit_amount"
+      ],
+      [
+        "duration",
+        "telephone"
+      ],
+      [
+        "credit_history",
+        "age"
+      ],
+      [
+        "credit_history",
+        "other_installment_plans"
+      ],
+      [
+        "purpose",
+        "credit_amount"
+      ],
+      [
+        "purpose",
+        "property"
+      ],
+      [
+        "credit_amount",
+        "installment_rate"
+      ],
+      [
+        "credit_amount",
+        "property"
+      ],
+      [
+        "credit_amount",
+        "job"
+      ],
+      [
+        "employment_since",
+        "personal_status_sex"
+      ],
+      [
+        "employment_since",
+        "residence_since"
+      ],
+      [
+        "employment_since",
+        "age"
+      ],
+      [
+        "employment_since",
+        "job"
+      ],
+      [
+        "personal_status_sex",
+        "age"
+      ],
+      [
+        "residence_since",
+        "age"
+      ],
+      [
+        "residence_since",
+        "housing"
+      ],
+      [
+        "property",
+        "housing"
+      ],
+      [
+        "property",
+        "job"
+      ],
+      [
+        "age",
+        "housing"
+      ],
+      [
+        "age",
+        "job"
+      ],
+      [
+        "job",
+        "telephone"
+      ]
+    ],
+    "directed": [
+      [
+        "duration",
+        "credit_amount"
+      ],
+      [
+        "duration",
+        "telephone"
+      ],
+      [
+        "credit_history",
+        "checking_status"
+      ],
+      [
+        "purpose",
+        "checking_status"
+      ],
+      [
+        "purpose",
+        "credit_amount"
+      ],
+      [
+        "purpose",
+        "property"
+      ],
+      [
+        "savings",
+        "checking_status"
+      ],
+      [
+        "installment_rate",
+        "credit_amount"
+      ],
+      [
+        "personal_status_sex",
+        "employment_since"
+      ],
+      [
+        "personal_status_sex",
+        "age"
+      ],
+      [
+        "residence_since",
+        "employment_since"
+      ],
+      [
+        "residence_since",
+        "age"
+      ],
+      [
+        "property",
+        "credit_amount"
+      ],
+      [
+        "property",
+        "housing"
+      ],
+      [
+        "age",
+        "credit_history"
+      ],
+      [
+        "age",
+        "employment_since"
+      ],
+      [
+        "other_installment_plans",
+        "credit_history"
+      ],
+      [
+        "housing",
+        "residence_since"
+      ],
+      [
+        "housing",
+        "age"
+      ],
+      [
+        "job",
+        "credit_amount"
+      ],
+      [
+        "job",
+        "employment_since"
+      ],
+      [
+        "job",
+        "property"
+      ],
+      [
+        "job",
+        "age"
+      ],
+      [
+        "job",
+        "telephone"
+      ]
+    ],
+    "undirected": []
+  },
+  "pc_stats": [
+    {
+      "depth": 0,
+      "max_degree": 19,
+      "edges_before": 190,
+      "edges_after": 84,
+      "tests_library": 380,
+      "tests_unique": 190,
+      "independent": 106,
+      "seconds": 0.03
+    },
+    {
+      "depth": 1,
+      "max_degree": 15,
+      "edges_before": 84,
+      "edges_after": 32,
+      "tests_library": 1534,
+      "tests_unique": 1081,
+      "independent": 245,
+      "seconds": 0.15
+    },
+    {
+      "depth": 2,
+      "max_degree": 7,
+      "edges_before": 32,
+      "edges_after": 24,
+      "tests_library": 444,
+      "tests_unique": 421,
+      "independent": 23,
+      "seconds": 0.07
+    },
+    {
+      "depth": 3,
+      "max_degree": 6,
+      "edges_before": 24,
+      "edges_after": 24,
+      "tests_library": 108,
+      "tests_unique": 107,
+      "independent": 0,
+      "seconds": 0.02
+    },
+    {
+      "depth": 4,
+      "max_degree": 6,
+      "edges_before": 24,
+      "edges_after": 24,
+      "tests_library": 40,
+      "tests_unique": 40,
+      "independent": 0,
+      "seconds": 0.02
+    },
+    {
+      "depth": 5,
+      "max_degree": 6,
+      "edges_before": 24,
+      "edges_after": 24,
+      "tests_library": 6,
+      "tests_unique": 6,
+      "independent": 0,
+      "seconds": 0.01
+    }
+  ]
+}

@@ -75,14 +75,17 @@ def _discretize(train: pd.DataFrame, continuous: list[str], bins: int) -> np.nda
 def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05,
                  bins: int = 5, roots: list[str] | None = None, fast: bool = True,
                  n_jobs: int = -1, stats: list | None = None,
-                 skeleton_cache: dict | None = None) -> np.ndarray:
+                 skeleton_cache: dict | None = None,
+                 max_depth: int | None = None) -> np.ndarray:
     """Roda o PC com teste G² (dados mistos discretizados).
 
     `roots`: Atributos que não podem ter pais (conhecimento de fundo).
     `fast` (D48): Esqueleto em paralelo (`fast_pc`), com o mesmo resultado da biblioteca
     (conferido em `scripts/check_fast_pc.py`). `n_jobs=-1` usa todos os núcleos.
     `stats` recebe testes e tempo por profundidade; `skeleton_cache` reaproveita o
-    esqueleto entre chamadas com os mesmos dados.
+    esqueleto entre chamadas com os mesmos dados. `max_depth` (D58, só com `fast`): Para o
+    esqueleto nessa profundidade; é uma aproximação, usada só para guardar o grafo da
+    Taiwan sem rodar o PC inteiro. O detector congelado usa o PC completo (`None`).
     Devolve a matriz do causal-learn: `G[i, j] == -1 and G[j, i] == 1` é i -> j;
     os dois -1 é aresta não orientada.
     """
@@ -99,6 +102,8 @@ def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05
                     bk.add_forbidden_by_pattern(f"^{other}$", f"^{r}$")
     data = _discretize(train, continuous, bins)
     if not fast:
+        if max_depth is not None:
+            raise ValueError("max_depth só existe no PC paralelo (fast=True)")
         cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
                 node_names=names, background_knowledge=bk)
         return cg.G.graph
@@ -106,7 +111,7 @@ def causal_graph(train: pd.DataFrame, continuous: list[str], alpha: float = 0.05
 
     from .fast_pc import patched_skeleton
     jobs = os.cpu_count() if n_jobs == -1 else n_jobs
-    with patched_skeleton(jobs, stats=stats, skeleton_cache=skeleton_cache):
+    with patched_skeleton(jobs, stats=stats, skeleton_cache=skeleton_cache, max_depth=max_depth):
         cg = pc(data, alpha=alpha, indep_test="gsq", stable=True, show_progress=False,
                 node_names=names, background_knowledge=bk)
     return cg.G.graph
@@ -238,6 +243,7 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
                          n_jobs=n_jobs)
     if pc_stats:  # testes e tempo por profundidade do PC (D48)
         cache.setdefault("pc_stats", {})[causal_mode] = pc_stats
+    cache.setdefault("graph", {})[causal_mode] = graph  # para guardar as arestas (D58)
     causal = causal_scores(graph)
     causal.index = features
     causal["causal"] = causal["connectivity"] if causal_mode == "skeleton" else causal["causal_directed"]

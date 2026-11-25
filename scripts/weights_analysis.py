@@ -81,6 +81,15 @@ def chance(features, ref: dict) -> float:
     return sum(f in positives for f in universe) / len(universe)
 
 
+def graph_edges(graph: np.ndarray, names: list[str]) -> dict:
+    """Arestas do grafo do PC: Esqueleto e, após a orientação, orientadas e não orientadas."""
+    d = (graph == -1) & (graph.T == 1)  # d[i, j]: i -> j
+    u = np.triu((graph == -1) & (graph.T == -1))
+    sk = np.triu((graph != 0) | (graph.T != 0), k=1)
+    pairs = lambda m: [[names[i], names[j]] for i, j in zip(*np.nonzero(m))]
+    return {"skeleton": pairs(sk), "directed": pairs(d), "undirected": pairs(u)}
+
+
 def compute_scores(base: str, seed: int, n_jobs: int) -> pd.DataFrame:
     """Pontuações do detector congelado (modo `skeleton`) no treino da base e semente."""
     ds = get_dataset(base)
@@ -97,6 +106,7 @@ def compute_scores(base: str, seed: int, n_jobs: int) -> pd.DataFrame:
         "fixed": list(scores.index[scores["difficulty"] >= 0.6]),
         "scores": scores[cols].to_dict("index"),
         "pc_stats": cache.get("pc_stats", {}),
+        "edges": graph_edges(cache["graph"]["skeleton"], ds.features),  # D58
     }, indent=2, ensure_ascii=False))
     print(f"{base} semente {seed}: {time.time() - t0:.0f} s", flush=True)
     return scores

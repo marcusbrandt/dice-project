@@ -1,0 +1,362 @@
+{
+  "config": {
+    "dataset": "adult",
+    "seed": 1,
+    "max_depth": null,
+    "completo": true,
+    "n_train": 36177
+  },
+  "comparacao_com_completo": {
+    "base": "adult",
+    "semente": 1,
+    "profundidade_max": null,
+    "segundos": 8.1,
+    "arestas": 28,
+    "arestas_completo": 28,
+    "atributos_com_grau_diferente": 0,
+    "maior_diferenca_grau": 0,
+    "spearman_conectividade": 1.0,
+    "fixos_iguais": true,
+    "diferenca_grau": {},
+    "fixos_completo": [
+      "age",
+      "marital_status",
+      "occupation",
+      "race",
+      "relationship",
+      "sex"
+    ],
+    "fixos_aproximado": [
+      "age",
+      "marital_status",
+      "occupation",
+      "race",
+      "relationship",
+      "sex"
+    ]
+  },
+  "edges": {
+    "skeleton": [
+      [
+        "age",
+        "workclass"
+      ],
+      [
+        "age",
+        "education"
+      ],
+      [
+        "age",
+        "marital_status"
+      ],
+      [
+        "age",
+        "occupation"
+      ],
+      [
+        "age",
+        "relationship"
+      ],
+      [
+        "age",
+        "race"
+      ],
+      [
+        "age",
+        "sex"
+      ],
+      [
+        "age",
+        "hours_per_week"
+      ],
+      [
+        "workclass",
+        "occupation"
+      ],
+      [
+        "workclass",
+        "sex"
+      ],
+      [
+        "workclass",
+        "hours_per_week"
+      ],
+      [
+        "education",
+        "occupation"
+      ],
+      [
+        "education",
+        "sex"
+      ],
+      [
+        "education",
+        "hours_per_week"
+      ],
+      [
+        "marital_status",
+        "relationship"
+      ],
+      [
+        "marital_status",
+        "race"
+      ],
+      [
+        "marital_status",
+        "sex"
+      ],
+      [
+        "marital_status",
+        "hours_per_week"
+      ],
+      [
+        "occupation",
+        "sex"
+      ],
+      [
+        "occupation",
+        "hours_per_week"
+      ],
+      [
+        "relationship",
+        "race"
+      ],
+      [
+        "relationship",
+        "sex"
+      ],
+      [
+        "relationship",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "sex"
+      ],
+      [
+        "race",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "native_country"
+      ],
+      [
+        "sex",
+        "hours_per_week"
+      ],
+      [
+        "sex",
+        "native_country"
+      ]
+    ],
+    "directed": [
+      [
+        "age",
+        "education"
+      ],
+      [
+        "age",
+        "sex"
+      ],
+      [
+        "age",
+        "hours_per_week"
+      ],
+      [
+        "workclass",
+        "age"
+      ],
+      [
+        "workclass",
+        "sex"
+      ],
+      [
+        "workclass",
+        "hours_per_week"
+      ],
+      [
+        "education",
+        "sex"
+      ],
+      [
+        "education",
+        "hours_per_week"
+      ],
+      [
+        "marital_status",
+        "age"
+      ],
+      [
+        "marital_status",
+        "race"
+      ],
+      [
+        "marital_status",
+        "sex"
+      ],
+      [
+        "marital_status",
+        "hours_per_week"
+      ],
+      [
+        "occupation",
+        "age"
+      ],
+      [
+        "occupation",
+        "education"
+      ],
+      [
+        "occupation",
+        "sex"
+      ],
+      [
+        "occupation",
+        "hours_per_week"
+      ],
+      [
+        "relationship",
+        "age"
+      ],
+      [
+        "relationship",
+        "race"
+      ],
+      [
+        "relationship",
+        "sex"
+      ],
+      [
+        "relationship",
+        "hours_per_week"
+      ],
+      [
+        "race",
+        "age"
+      ],
+      [
+        "race",
+        "sex"
+      ],
+      [
+        "race",
+        "hours_per_week"
+      ],
+      [
+        "hours_per_week",
+        "sex"
+      ],
+      [
+        "native_country",
+        "race"
+      ],
+      [
+        "native_country",
+        "sex"
+      ]
+    ],
+    "undirected": [
+      [
+        "workclass",
+        "occupation"
+      ],
+      [
+        "marital_status",
+        "relationship"
+      ]
+    ]
+  },
+  "pc_stats": [
+    {
+      "depth": 0,
+      "max_degree": 11,
+      "edges_before": 66,
+      "edges_after": 45,
+      "tests_library": 132,
+      "tests_unique": 66,
+      "independent": 21,
+      "seconds": 0.02
+    },
+    {
+      "depth": 1,
+      "max_degree": 9,
+      "edges_before": 45,
+      "edges_after": 41,
+      "tests_library": 720,
+      "tests_unique": 360,
+      "independent": 9,
+      "seconds": 0.12
+    },
+    {
+      "depth": 2,
+      "max_degree": 9,
+      "edges_before": 41,
+      "edges_after": 33,
+      "tests_library": 1962,
+      "tests_unique": 1106,
+      "independent": 44,
+      "seconds": 0.46
+    },
+    {
+      "depth": 3,
+      "max_degree": 9,
+      "edges_before": 33,
+      "edges_after": 29,
+      "tests_library": 1724,
+      "tests_unique": 1254,
+      "independent": 24,
+      "seconds": 0.8
+    },
+    {
+      "depth": 4,
+      "max_degree": 9,
+      "edges_before": 29,
+      "edges_after": 28,
+      "tests_library": 1285,
+      "tests_unique": 1137,
+      "independent": 1,
+      "seconds": 1.81
+    },
+    {
+      "depth": 5,
+      "max_degree": 9,
+      "edges_before": 28,
+      "edges_after": 28,
+      "tests_library": 846,
+      "tests_unique": 782,
+      "independent": 0,
+      "seconds": 2.69
+    },
+    {
+      "depth": 6,
+      "max_degree": 9,
+      "edges_before": 28,
+      "edges_after": 28,
+      "tests_library": 364,
+      "tests_unique": 343,
+      "independent": 0,
+      "seconds": 1.94
+    },
+    {
+      "depth": 7,
+      "max_degree": 9,
+      "edges_before": 28,
+      "edges_after": 28,
+      "tests_library": 88,
+      "tests_unique": 85,
+      "independent": 0,
+      "seconds": 0.2
+    },
+    {
+      "depth": 8,
+      "max_degree": 9,
+      "edges_before": 28,
+      "edges_after": 28,
+      "tests_library": 9,
+      "tests_unique": 9,
+      "independent": 0,
+      "seconds": 0.03
+    }
+  ]
+}
