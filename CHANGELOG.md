@@ -13,6 +13,29 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-27: Versão longa do artigo (D61)
+
+**Decisões**
+- **D61. Versão longa antes do corte:** O Marcus pediu tudo o que cabe no artigo, para revisar
+  e depois cortar até 9 páginas. A versão de 9 páginas está na tag `artigo-9-paginas`.
+
+**Adicionado**
+- `scripts/article_extra_tables.py`: Tabelas extras a partir de resultados já gravados
+  (`results/article/extra.json`). `scripts/article_figures.py`: Figuras em
+  `docs/relatorio/figuras/` (esqueleto do PC na semente 42; custo por tipo).
+- Artigo (12 páginas): Desvios nas tabelas de plausibilidade, Taiwan e *ranking*; *ranking*
+  com cada pontuação sozinha e o peso escolhido no Adult; listas das três primeiras bases;
+  exemplos de contrafactuais (German e Adult, semente 42); explicação da diferença entre
+  `genetic` (inicialização por vizinhos do treino, `kdtree`) e `gradient` (inicialização
+  sorteada na faixa), conferida no código do DiCE; figuras; versão corrigida nas quatro
+  listas; atributos fixados e taxas por subgrupo (novo apêndice); testes do PC por
+  profundidade; limitações reorganizadas em validade interna, de construção e externa. Volta
+  o que tinha sido cortado para caber (tabela do Apêndice C, G², P2 no texto, futuros).
+
+**Pendências**
+- Exigem rodar: Controle sorteado (`random_k`) nas cinco sementes; análise com o DiCE da
+  condição `detector_pesos`.
+
 ## 2026-11-27: Segunda revisão externa aplicada ao artigo
 
 **Corrigido**

@@ -342,6 +342,26 @@ StEP~\cite{hamer2024} & Estado civil, idade, sexo & Escolaridade \\
 últimos seis meses, que mudam se o cliente pagar em dia (Seção~\ref{sec:taiwan}).}
 \end{table}
 
+\begin{table}[t]
+\centering
+\caption{Listas de referência das três primeiras bases: Consenso das publicações
+(principal) e lista do grupo.}
+\label{tab:lists3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+Lista & Imutáveis & Só aumenta \\
+\midrule
+Adult, consenso & Idade, raça, sexo & -- \\
+Adult, grupo & Raça, sexo, relação familiar, país de origem & Idade, escolaridade \\
+German, consenso & Sexo com estado civil, trabalhador estrangeiro & Idade \\
+German, grupo & Conta corrente, trabalhador estrangeiro & Idade, tempo de residência \\
+COMPAS, consenso & Idade, sexo, raça, grau da acusação & -- \\
+COMPAS, grupo & Sexo, raça, grau da acusação, três contagens juvenis & Idade, antecedentes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ------------------------------------------------------------------------------------
 \section{Configuração experimental}
 \label{sec:config}
@@ -442,6 +462,38 @@ Detector + fundo & 88,6 (5,0) & 74,2 (10,9) & 67,0 (17,4) \\
 \end{table}
 
 \subsection{De onde vêm os ganhos aparentes}
+A Tabela~\ref{tab:examples} mostra, para dois clientes da semente 42, um contrafactual de
+cada condição. No German Credit, o original propõe a um homem divorciado de 55 anos que tenha
+22 anos e seja mulher. O detector, que não fixa o atributo de sexo e estado civil, continua
+mudando esse atributo. No Adult, o detector pede US\$~24.929 de ganho de capital a quem não
+tem nenhum, enquanto o \texttt{age\_only} propõe só trocar de ocupação.
+
+\begin{table}[t]
+\centering
+\caption{Um contrafactual por condição para dois clientes da semente 42 (só os atributos que
+mudam).}
+\label{tab:examples}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+Condição & Mudanças propostas \\
+\midrule
+\multicolumn{2}{l}{\emph{German Credit: homem divorciado, 55 anos, conta corrente negativa}} \\
+Original & Idade 55 $\to$ 22; sexo e estado civil para mulher; conta corrente para 0 a 200;
+histórico de crédito; crédito de 6.872 para 250; tempo de emprego; outros planos; telefone \\
+Detector & Sexo e estado civil para mulher; conta corrente para 0 a 200; duração de 24 para 4
+meses; finalidade; telefone \\
+\texttt{age\_only} & Conta corrente para 0 a 200; duração de 24 para 4 meses; finalidade;
+crédito de 6.872 para 250; outros planos; moradia; ocupação; telefone \\
+\midrule
+\multicolumn{2}{l}{\emph{Adult: homem casado, 53 anos, serviços gerais, sem ganho de capital}} \\
+Original & Idade 53 $\to$ 50; ocupação para gerente \\
+Detector & Ganho de capital de 0 para US\$~24.929; horas semanais de 35 para 75 \\
+\texttt{age\_only} & Ocupação para vendas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Quando trocamos a regra de plausibilidade pelas medidas independentes
 (Tabela~\ref{tab:posthoc}), o original e o \texttt{age\_only} quase não mudam, mas o detector
 cai. O motivo é diferente em cada base.
@@ -460,38 +512,41 @@ cai. O motivo é diferente em cada base.
   principal aceita esses contrafactuais. Sem eles, o detector chega a 0\%.
 \end{itemize}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Clientes com saída (\%), média de 5 sementes, sob três critérios de plausibilidade.}
+\caption{Clientes com saída (\%), média (desvio) de 5 sementes, sob três critérios de
+plausibilidade, pela lista de consenso.}
 \label{tab:posthoc}
-\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccc}
 \toprule
-Base & Condição & Principal & Vizinho & Sem MAD \\
- & & & mais próximo & zero \\
+Base & Condição & Principal & Vizinho mais próximo & Sem MAD zero \\
 \midrule
-German & Original & 62,2 & 61,1 & 59,2 \\
- & Detector & 88,0 & 86,4 & 83,6 \\
-  & \texttt{age\_only} & 87,6 & 85,1 & 83,9 \\
- & Detector + fundo & 88,6 & 86,1 & 86,1 \\
+German & Original & 62{,}2 (5{,}2) & 61{,}1 (5{,}1) & 59{,}2 (5{,}0) \\
+ & Detector & 88{,}0 (6{,}4) & 86{,}4 (5{,}6) & 83{,}6 (6{,}0) \\
+ & \texttt{age\_only} & 87{,}6 (2{,}8) & 85{,}1 (3{,}1) & 83{,}9 (5{,}0) \\
+ & Detector + fundo & 88{,}6 (5{,}0) & 86{,}1 (6{,}7) & 86{,}1 (3{,}8) \\
 \midrule
-Adult & Original & 62,6 & 62,6 & 61,2 \\
- & Detector & 71,2 & 59,6 & 26,6 \\
-  & \texttt{age\_only} & 89,2 & 89,0 & 84,8 \\
- & Detector + fundo & 74,2 & 65,4 & 39,6 \\
+Adult & Original & 62{,}6 (6{,}2) & 62{,}6 (6{,}2) & 61{,}2 (7{,}2) \\
+ & Detector & 71{,}2 (12{,}9) & 59{,}6 (15{,}1) & 26{,}6 (4{,}8) \\
+ & \texttt{age\_only} & 89{,}2 (2{,}8) & 89{,}0 (2{,}5) & 84{,}8 (4{,}3) \\
+ & Detector + fundo & 74{,}2 (10{,}9) & 65{,}4 (15{,}1) & 39{,}6 (25{,}8) \\
 \midrule
-COMPAS & Original & 74,4 & 74,4 & 54,8 \\
- & Detector & 46,6 & 3,4 & 0,0 \\
-  & \texttt{age\_only} & 70,8 & 67,4 & 56,0 \\
- & Detector + fundo & 67,0 & 65,0 & 58,0 \\
+COMPAS & Original & 74{,}4 (2{,}4) & 74{,}4 (2{,}4) & 54{,}8 (3{,}3) \\
+ & Detector & 46{,}6 (17{,}4) & 3{,}4 (0{,}5) & 0{,}0 (0{,}0) \\
+ & \texttt{age\_only} & 70{,}8 (13{,}4) & 67{,}4 (12{,}9) & 56{,}0 (8{,}2) \\
+ & Detector + fundo & 67{,}0 (17{,}4) & 65{,}0 (16{,}9) & 58{,}0 (14{,}2) \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Robustez ao método de busca e ao teto}
 Com o \texttt{gradient}, o detector supera o \texttt{age\_only} no Adult por 23 pontos, mas
 o ganho é artefato. De 98\% a 100\% dos contrafactuais de todas as condições pedem ganho de
-capital, e, sem eles, todas as condições ficam entre 0\% e 2\%. Nas bases de teste, o
+capital, e, sem eles, todas as condições ficam entre 0\% e 2\%. A diferença vem da
+inicialização. O \texttt{genetic} parte, por padrão, de pessoas reais do treino próximas do
+cliente, em que o ganho de capital é quase sempre zero. O \texttt{gradient} parte de valores
+sorteados em toda a faixa de cada atributo, e o ganho de capital já começa longe de zero, com
+custo baixo para ficar lá, porque o atributo tem MAD zero. Nas bases de teste, o
 detector perde também com o \texttt{gradient}\apx{ (Apêndice~\ref{apx:busca})}{}. Portanto, o resultado não parece depender do método de busca.
 
 No COMPAS, o teto pesa sobre a condição manual. Na rede do scikit-learn, de 13 a 65 clientes por semente (173 no total) atingem o limite de
@@ -504,7 +559,8 @@ o teto esconde saídas da condição manual, mas não explica por que o detector
 \subsection{Subgrupos}
 Comparamos homens e mulheres, clientes com 25 anos ou mais e com menos de 25, e brancos e
 não brancos. A Tabela~\ref{tab:subgroups} mostra a diferença na fração de clientes com saída
-entre esses grupos, com os clientes das cinco sementes somados. No Adult, são 88 clientes
+entre esses grupos, com os clientes das cinco sementes somados\apx{, e a
+Tabela~\ref{tab:subrates}, no Apêndice~\ref{apx:fixos}, mostra as taxas de cada grupo}{}. No Adult, são 88 clientes
 negados com menos de 25 anos e 76 não brancos, de 500. No COMPAS, são 45 mulheres, e no
 German Credit, 55 clientes com menos de 25 anos, de 246. No Adult, o DiCE original quase não oferece saída aos jovens e aos não brancos. Só
 15,9\% dos jovens e 21,1\% dos não brancos têm saída, contra 72,6\% e 70,0\% dos outros, e o
@@ -562,32 +618,30 @@ leituras e nas listas publicadas. A concordância entre os autores foi de 0,51 n
 contra 0,82 no Adult, 0,57 no German Credit e 0,16 no COMPAS. No COMPAS e na base de Taiwan,
 as divergências se concentram no histórico.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Clientes com saída acionável e plausível na base de Taiwan (\%), média de 5
+\caption{Clientes com saída acionável e plausível na base de Taiwan (\%), média (desvio) de 5
 sementes, conforme a lista usada na avaliação.}
 \label{tab:taiwan}
-\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
-Condição & Grupo & Janela & Publicadas & StEP \\
- & (principal) & móvel & (consenso) & \\
+Condição & Grupo (principal) & Janela móvel & Publicadas (consenso) & StEP \\
 \midrule
-Original & 0,0 & 64,0 & 0,0 & 21,8 \\
-Manual (grupo) & 87,2 & 87,2 & 50,8 & 50,8 \\
-Manual (janela móvel) & 0,0 & 100,0 & 0,0 & 88,8 \\
-\texttt{age\_only} & 0,0 & 91,8 & 0,0 & 83,4 \\
-Detector temporal & 0,0 & 100,0 & 0,0 & 100,0 \\
-Temporal, variante & 0,0 & 64,0 & 0,0 & 21,8 \\
-Detector & 0,0 & 62,2 & 0,0 & 24,2 \\
-Detector + fundo & 0,0 & 70,4 & 0,4 & 45,2 \\
+Original & 0{,}0 (0{,}0) & 64{,}0 (3{,}2) & 0{,}0 (0{,}0) & 21{,}8 (4{,}3) \\
+Manual (grupo) & 87{,}2 (3{,}9) & 87{,}2 (3{,}9) & 50{,}8 (10{,}3) & 50{,}8 (10{,}3) \\
+Manual (janela móvel) & 0{,}0 (0{,}0) & 100{,}0 (0{,}0) & 0{,}0 (0{,}0) & 88{,}8 (3{,}3) \\
+\texttt{age\_only} & 0{,}0 (0{,}0) & 91{,}8 (3{,}0) & 0{,}0 (0{,}0) & 83{,}4 (2{,}9) \\
+Detector temporal & 0{,}0 (0{,}0) & 100{,}0 (0{,}0) & 0{,}0 (0{,}0) & 100{,}0 (0{,}0) \\
+Temporal, variante & 0{,}0 (0{,}0) & 64{,}0 (3{,}2) & 0{,}0 (0{,}0) & 21{,}8 (4{,}3) \\
+Detector & 0{,}0 (0{,}0) & 62{,}2 (2{,}9) & 0{,}0 (0{,}0) & 24{,}2 (5{,}4) \\
+Detector + fundo & 0{,}0 (0{,}0) & 70{,}4 (24{,}1) & 0{,}4 (0{,}5) & 45{,}2 (35{,}5) \\
 \bottomrule
 \end{tabular}
 \\[2pt]
-\parbox{\columnwidth}{\footnotesize A coluna Publicadas usa o consenso de Ustun et al. e do
+\parbox{0.8\textwidth}{\footnotesize A coluna Publicadas usa o consenso de Ustun et al. e do
 StEP, que, com duas listas, é a união das duas. Com a lista de Ustun sozinha, os números são
 os mesmos.}
-\end{table}
+\end{table*}
 
 Pela lista do grupo, nenhum cliente tem saída no original. Todos os contrafactuais mudam
 algum atributo mensal. Em todos os clientes há contrafactuais que mudam a fatura mais
@@ -613,7 +667,10 @@ situação do pagamento. O detector + fundo varia muito entre sementes, de 36\% 
 Pela janela móvel, o DiCE original dá menos saída aos homens (56,0\% contra 71,8\%) e aos
 clientes de 25 anos ou mais (60,1\% contra 91,8\%). Com os mais velhos, acontece o mesmo que
 no German Credit, porque o DiCE diminui a idade deles. Das oito previsões registradas antes de rodar, duas se confirmaram e seis
-não\apx{ (Apêndice~\ref{apx:previsoes})}{}.
+não\apx{ (Apêndice~\ref{apx:previsoes})}{}. Uma delas dizia que o detector ficaria abaixo do
+\texttt{age\_only}. Pela lista do grupo, os dois ficam em 0\%, porque nenhuma condição
+automática oferece saída a qualquer cliente, e a previsão não se confirma. Pela janela
+móvel, ela se cumpriria.
 
 \subsection{O que o \emph{ranking} aprende}
 \label{sec:ranking}
@@ -621,9 +678,17 @@ Depois de fixar o detector e rodar as bases de teste, um dos autores (R.~Gorayeb
 achou um problema de escala no custo por percentil. Num atributo contínuo com distribuição
 normal, andar um MAD leva o cliente a passar, em média, 18\% da população. Nos categóricos,
 a definição que usamos produz valores muito maiores. Nos nossos dados, todo atributo categórico
-ficou com custo acima de 0,5 e todo contínuo abaixo de 0,23. Como os dois tipos são
+ficou com custo acima de 0,5 e todo contínuo abaixo de 0,23 (Figura~\ref{fig:cost}). Como os dois tipos são
 ordenados juntos, todos os categóricos ficam no topo do posto de custo, que passa a ordenar
 os atributos pelo tipo, e não pela dificuldade de mudá-los.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/custo.pdf}
+\caption{Custo por percentil de cada atributo, nas 5 sementes. Todo categórico fica acima de
+0,5 (tracejado), e todo contínuo, abaixo de 0,23.}
+\label{fig:cost}
+\end{figure}
 
 Para medir o peso disso, comparamos o detector com uma regra trivial, que põe os categóricos
 no topo (Tabela~\ref{tab:ranking}). Como os atributos de cada tipo ficam empatados, a
@@ -637,29 +702,35 @@ detector nessa base não vem de medir dificuldade. No Adult e no German Credit, 
 2 de 13) é a mesma do total, e a regra fica no nível do acaso. Isso não muda a
 conclusão principal, que se apoia na geração de contrafactuais e no controle que fixa apenas a idade.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Precisão média do \emph{ranking}, média de 5 sementes.}
+\caption{Precisão média do \emph{ranking}, média (desvio) de 5 sementes.}
 \label{tab:ranking}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lcccccccccc}
 \toprule
-Base & Acaso & Detector & Categ. & Uma por & Todas & Oráculo \\
- & & & primeiro & base & & \\
+Base & Acaso & Detector & Só grafo & Só $R^2$ & Só custo & Categ. & Escolhido & Uma por & Todas & Oráculo \\
+ & & & & & & primeiro & no Adult & base & & \\
 \midrule
-Adult & 0,25 & 0,73 & 0,25 & 0,73 & 0,31 & 0,95 \\
-German & 0,15 & 0,24 & 0,15 & 0,13 & 0,36 & 0,47 \\
-COMPAS & 0,50 & 0,68 & 0,88 & 0,68 & 0,68 & 1,00 \\
-Taiwan & 0,13 & 0,10 & 0,49 & 0,80 & 0,09 & 0,85 \\
+Adult & 0{,}25 & 0{,}73 (0{,}09) & 0{,}77 (0{,}05) & 0{,}42 (0{,}01) & 0{,}31 (0{,}00) & 0{,}25 & 0{,}95 (0{,}07) & 0{,}73 (0{,}10) & 0{,}31 (0{,}00) & 0{,}95 (0{,}07) \\
+German & 0{,}15 & 0{,}24 (0{,}03) & 0{,}42 (0{,}07) & 0{,}18 (0{,}01) & 0{,}46 (0{,}00) & 0{,}15 & 0{,}36 (0{,}11) & 0{,}13 (0{,}02) & 0{,}36 (0{,}11) & 0{,}47 (0{,}01) \\
+COMPAS & 0{,}50 & 0{,}68 (0{,}00) & 0{,}70 (0{,}00) & 0{,}42 (0{,}01) & 1{,}00 (0{,}00) & 0{,}88 & 0{,}80 (0{,}00) & 0{,}68 (0{,}00) & 0{,}68 (0{,}00) & 1{,}00 (0{,}00) \\
+Taiwan & 0{,}13 & 0{,}10 (0{,}00) & 0{,}11 (0{,}01) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) & 0{,}49 & 0{,}10 (0{,}00) & 0{,}80 (0{,}02) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) \\
 \bottomrule
 \end{tabular}
 \\[2pt]
-\parbox{\columnwidth}{\footnotesize Lista de consenso; na base de Taiwan, a janela móvel
-(na lista do grupo, 21 de 23 atributos são da lista). Em Uma por base, os pesos são escolhidos na própria base, sem o atributo avaliado. No empate, vale o peso mais perto de pesos iguais pela distância euclidiana. Em Todas,
-são os de maior média nas listas principais das outras bases e, em Oráculo, olhando a própria lista.}
-\end{table}
+\parbox{0.95\textwidth}{\footnotesize Lista de consenso; na base de Taiwan, a janela móvel
+(na lista do grupo, 21 de 23 atributos são da lista). Só grafo, só $R^2$ e só custo usam uma pontuação sozinha. Escolhido no Adult é o melhor peso
+na lista de consenso do Adult (0,8 no grafo e 0,2 no custo), aplicado a todas as bases. Em Uma por base, os pesos são escolhidos na
+própria base, sem o atributo avaliado. No empate, vale o peso mais perto de pesos iguais pela
+distância euclidiana. Em Todas, são os de maior média nas listas principais das outras bases
+e, em Oráculo, os melhores de cada semente olhando a própria lista.}
+\end{table*}
 
 Também testamos se outros pesos para as três pontuações dariam um \emph{ranking} melhor.
+Sozinho, o grafo é a melhor pontuação no Adult, e o custo, nas outras três bases, em que ele
+separa os tipos. O peso que melhor ordena o Adult (0,8 no grafo e 0,2 no custo) chega a 0,95
+nessa base, mas fica em 0,36 no German Credit, 0,80 no COMPAS e 0,10 na base de Taiwan.
 Com os pesos escolhidos olhando a própria lista, a precisão média chega a 0,95 no Adult e a
 1,00 no COMPAS, mas esse valor usa a resposta para escolher. Para saber quanto sobra sem
 ver a resposta, treinamos um detector em cada base, como numa validação cruzada. Cada
@@ -691,8 +762,18 @@ ou no fim.
 % ------------------------------------------------------------------------------------
 \section{Discussão}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/grafos.pdf}
+\caption{Esqueleto do PC na semente 42. Os quadrados são atributos categóricos e os círculos,
+contínuos. Os preenchidos estão na lista principal (na base de Taiwan, a janela móvel), e o
+tamanho cresce com o número de ligações. Na base de Taiwan, o grafo é uma aproximação até a profundidade 5, com 7 ligações a
+mais que o completo.}
+\label{fig:graphs}
+\end{figure*}
+
 \textbf{O que o detector mede.} As três pontuações medem o quanto um atributo está ligado
-aos outros, como estado civil e relação familiar no Adult ou antecedentes e acusação no
+aos outros (Figura~\ref{fig:graphs}), como estado civil e relação familiar no Adult ou antecedentes e acusação no
 COMPAS, e quanto custa mudá-lo. Nenhuma delas mede se o atributo pode mudar. Os imutáveis das
 listas publicadas são, na maioria, atributos demográficos, e saber que o sexo não muda é
 conhecimento sobre o significado da coluna, que não aparece numa tabela de um único
@@ -734,32 +815,32 @@ semente\apx{ (Apêndice~\ref{apx:pc})}{}. Um detector baseado em grafo causal pr
 considerar esse custo antes de ser usado em bases com muitos atributos correlacionados.
 
 % ------------------------------------------------------------------------------------
-\section{Limitações}
-\begin{itemize}
-  \item O problema de escala do custo (Seção~\ref{sec:ranking}) foi percebido depois de
-  rodar as bases de teste.
-  \item Em bases com poucos atributos, como o COMPAS (8), as restrições deixam pouco espaço
-  de busca. Nelas, o teto de consultas não distingue um cliente sem saída de um cliente com
-  saída difícil de achar.
-  \item O German Credit e o COMPAS já tinham sido avaliados uma vez, na semente 42, antes das
-  outras quatro sementes. Por isso, a comparação entre sementes é descritiva.
-  \item O detector temporal fixa os atributos que não se repetem com base em como a base foi
-  montada, e o valor da fatura ficou muito próximo do limiar.
-  \item A lista do grupo foi feita por três pessoas, que divergiram no histórico. É uma
-  referência, não um padrão-ouro. Os autores da lista são os mesmos do detector. Ela foi
-  preenchida sem saber o que o detector fixava, mas o conhecimento do problema pode ter
-  influenciado as escolhas.
-  \item A métrica depende da lista usada como referência, como mostra a variação entre as
-  listas no German Credit, descrita no método.
-  \item Usamos um único tipo de modelo, uma rede com uma camada, e um método de busca
-  principal. O \texttt{gradient} serviu apenas para verificar a robustez nas três primeiras
-  bases.
-  \item Cada semente do German Credit tem de 44 a 59 clientes negados, e o teste de McNemar
-  tem pouco poder para detectar diferenças pequenas.
-  \item Fizemos várias análises exploratórias, como as 66 combinações de pesos e as
-  variantes do detector. Com tantas tentativas, algum resultado bom pode surgir por acaso,
-  e por isso elas não mudam o detector avaliado.
-\end{itemize}
+\section{Limitações e ameaças à validade}
+\textbf{Validade interna.} O German Credit e o COMPAS já tinham sido avaliados uma vez, na
+semente 42, antes das outras quatro sementes, e por isso a comparação entre sementes é
+descritiva. O problema de escala do custo (Seção~\ref{sec:ranking}) foi percebido depois de
+rodar as bases de teste. Fizemos várias análises exploratórias, como as 66 combinações de
+pesos e as variantes do detector. Com tantas tentativas, algum resultado bom pode surgir por
+acaso, e por isso elas não mudam o detector avaliado. Cada semente do German Credit tem de 44
+a 59 clientes negados, e o teste de McNemar tem pouco poder para detectar diferenças
+pequenas. Em bases com poucos atributos, como o COMPAS, as restrições deixam pouco espaço de
+busca, e o teto de consultas não distingue um cliente sem saída de um cliente com saída
+difícil de achar.
+
+\textbf{Validade de construção.} Com dados de um único momento, não é possível saber se um
+atributo pode mudar, e o detector gera candidatos, não uma lista confiável. A métrica
+depende da lista usada como referência, como mostra a variação entre as listas no German
+Credit. A lista do grupo foi feita por três pessoas, que divergiram no histórico, e é uma
+referência, não um padrão-ouro. Os autores da lista são os mesmos do detector. Ela foi
+preenchida sem saber o que o detector fixava, mas o conhecimento do problema pode ter
+influenciado as escolhas. O detector temporal fixa os atributos que não se repetem com base
+em como a base foi montada, e o valor da fatura ficou muito próximo do limiar.
+
+\textbf{Validade externa.} Usamos um único tipo de modelo, uma rede com uma camada, e um
+método de busca principal. O \texttt{gradient} serviu apenas para verificar a robustez nas
+três primeiras bases. As quatro bases são de crédito e justiça criminal, com 8 a 23
+atributos, e o comportamento do detector em bases com muitos atributos ou de outros domínios
+não foi testado.
 
 % ------------------------------------------------------------------------------------
 \section{Conclusão}
@@ -782,7 +863,8 @@ observada várias vezes, permitem medir quanto cada atributo muda de fato, em qu
 quanto tempo. Com eles, é possível validar a parte ``difícil de mudar'' de qualquer detector, como a
 Eq.~\eqref{eq:within} faz na base de Taiwan. Como essa camada não diz se é aceitável pedir a
 mudança, propomos uma segunda camada, normativa e explícita, que separe erros de medida de
-erros de julgamento.
+erros de julgamento. Servem para isso pesquisas domiciliares em painel, que entrevistam o
+mesmo domicílio várias vezes, e bases de crédito com o histórico mensal de cada cliente.
 
 \textbf{Outras fontes de informação.} Uma fonte semântica pode dizer o que os dados não
 dizem. Pode ser uma lista legal de atributos protegidos ou um modelo de linguagem que julgue
@@ -829,6 +911,28 @@ uniforme a 0,5. Na previsibilidade, troca o posto $\tilde r_{R^2}(j)$ por
 $1-\tilde r_{R^2}(j)$, supondo que os atributos difíceis de mudar sejam os menos previsíveis.
 O grafo, os postos e o limiar de 0,6 não mudam.
 
+\begin{table}[h]
+\centering
+\caption{Precisão média na base de Taiwan, média de 5 sementes, por lista.}
+\label{tab:v3ap}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+\emph{Ranking} & Janela móvel & StEP & Ustun & Grupo \\
+\midrule
+Acaso & 0{,}13 & 0{,}17 & 0{,}39 & 0{,}91 \\
+Detector & 0{,}10 & 0{,}12 & 0{,}28 & 0{,}90 \\
+Versão corrigida & 0{,}17 & 0{,}18 & 0{,}29 & 0{,}86 \\
+Corrigida, 0,4/0,4/0,2 & 0{,}13 & 0{,}15 & 0{,}28 & 0{,}87 \\
+Categórico primeiro & 0{,}49 & 0{,}79 & 0{,}45 & 0{,}89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Na Tabela~\ref{tab:v3ap}, a versão corrigida supera o detector nas três listas informativas,
+mas por poucos centésimos e perto do acaso, e fica longe da regra ``categórico primeiro''. Com
+o limiar de 0,6, ela nunca fixa o sexo e fixa a situação do último pagamento em 4 de 5
+sementes.
+
 As previsões foram escritas antes de rodar a versão corrigida na base de Taiwan. ``Melhor'' quer
 dizer maior precisão média que o detector avaliado no artigo, na mesma semente.
 
@@ -851,12 +955,77 @@ V6 & Não supera a regra ``categórico primeiro'' na lista do StEP & Sim (0,18 c
 \end{tabular}
 \end{table}
 
+\section{Atributos fixados e subgrupos}
+\label{apx:fixos}
+\begin{table}[h]
+\centering
+\caption{Atributos fixados pelo detector (em quantas das 5 sementes).}
+\footnotesize
+\label{tab:fixed}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+Base & Atributos \\
+\midrule
+Adult & \texttt{age} (5), \texttt{occupation} (5), \texttt{relationship} (5), \texttt{race} (5), \texttt{sex} (5), \texttt{marital\_status} (4) \\
+German & \texttt{credit\_amount} (5), \texttt{employment\_since} (5), \texttt{property} (5), \texttt{age} (5), \texttt{housing} (5), \texttt{job} (5), \texttt{credit\_history} (1) \\
+COMPAS & \texttt{age} (5), \texttt{priors\_count} (5), \texttt{c\_charge\_degree} (5) \\
+Taiwan & \texttt{LIMIT\_BAL} (5), \texttt{BILL\_AMT4} (5), \texttt{BILL\_AMT5} (5), \texttt{PAY\_AMT2} (5), \texttt{PAY\_AMT3} (5), \texttt{BILL\_AMT3} (3), \texttt{BILL\_AMT2} (2), \texttt{BILL\_AMT1} (1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Clientes com saída (\%) por subgrupo, 5 sementes somadas, pela lista de consenso.
+No German Credit, o sexo vem do atributo que combina sexo e estado civil.}
+\footnotesize
+\label{tab:subrates}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{llrcccc}
+\toprule
+Base & Subgrupo & $N$ & Orig. & Manual & Detector & \texttt{age\_only} \\
+\midrule
+German & Sexo, mulheres & 91 & 59{,}3 & 100{,}0 & 87{,}9 & 86{,}8 \\
+ & Sexo, homens & 155 & 63{,}9 & 100{,}0 & 88{,}4 & 88{,}4 \\
+ & Idade, menos de 25 & 55 & 85{,}5 & 100{,}0 & 90{,}9 & 83{,}6 \\
+ & Idade, 25 ou mais & 191 & 55{,}5 & 100{,}0 & 87{,}4 & 89{,}0 \\
+\midrule
+Adult & Sexo, mulheres & 192 & 53{,}1 & 97{,}4 & 70{,}3 & 84{,}9 \\
+ & Sexo, homens & 308 & 68{,}5 & 93{,}2 & 71{,}8 & 91{,}9 \\
+ & Idade, menos de 25 & 88 & 15{,}9 & 81{,}8 & 69{,}3 & 85{,}2 \\
+ & Idade, 25 ou mais & 412 & 72{,}6 & 97{,}6 & 71{,}6 & 90{,}0 \\
+ & Raça, não brancos & 76 & 21{,}1 & 84{,}2 & 57{,}9 & 42{,}1 \\
+ & Raça, brancos & 424 & 70{,}0 & 96{,}7 & 73{,}6 & 97{,}6 \\
+\midrule
+COMPAS & Sexo, mulheres & 45 & 91{,}1 & 88{,}9 & 73{,}3 & 82{,}2 \\
+ & Sexo, homens & 455 & 72{,}8 & 63{,}1 & 44{,}0 & 69{,}7 \\
+ & Idade, menos de 25 & 163 & 52{,}1 & 27{,}0 & 35{,}6 & 39{,}9 \\
+ & Idade, 25 ou mais & 337 & 85{,}2 & 84{,}0 & 51{,}9 & 85{,}8 \\
+ & Raça, não brancos & 393 & 72{,}8 & 61{,}6 & 44{,}0 & 71{,}2 \\
+ & Raça, brancos & 107 & 80{,}4 & 79{,}4 & 56{,}1 & 69{,}2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Método de busca}
 \label{apx:busca}
-Na rede PyTorch, pela lista de consenso e na média de 5 sementes, o detector menos o
-\texttt{age\_only} dá $+23{,}0$, $-17{,}3$ e $-6{,}4$ pontos com o \texttt{gradient} e
-$-18{,}4$, $+1{,}8$ e $-65{,}2$ com o \texttt{genetic}, no Adult, no German Credit e no
-COMPAS. Rodar o \texttt{genetic} na mesma rede PyTorch reproduz os resultados da rede do
+\begin{table}[h]
+\centering
+\caption{Detector $-$ \texttt{age\_only} (pontos), média de 5 sementes, rede PyTorch, pela
+lista de consenso.}
+\label{tab:gradient}
+\begin{tabular}{lcc}
+\toprule
+Base & \texttt{gradient} & \texttt{genetic} \\
+\midrule
+Adult (desenvolvimento) & $+23{,}0$ & $-18{,}4$ \\
+German (teste) & $-17{,}3$ & $+1{,}8$ \\
+COMPAS (teste) & $-6{,}4$ & $-65{,}2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Rodar o \texttt{genetic} na mesma rede PyTorch reproduz os resultados da rede do
 scikit-learn no Adult e no German Credit, então a diferença vem do método de busca. No
 COMPAS, a diferença entre as duas redes vem do teto. Na rede PyTorch, 220 clientes do
 detector atingem o limite de consultas, contra 115 na do scikit-learn, e o detector fica entre 2\% e 5\% por semente, enquanto o \texttt{age\_only} fica entre
@@ -884,6 +1053,12 @@ No pior caso, com o grafo completo do início ao fim, a Eq.~\eqref{eq:tests} dá
 $p(p-1)\,2^{p-2}$ testes. São $1{,}4\times10^5$ com os 12 atributos do Adult e
 $1{,}06\times10^9$ com os 23 da base de Taiwan. A Tabela~\ref{tab:pccost} mostra o custo em
 amostras do treino.
+
+A independência é testada com
+$G^2=2\sum_{s}\sum_{a,b}O_{abs}\ln(O_{abs}/E_{abs})$, com $O_{abs}$ a contagem de linhas em
+que $x=a$, $y=b$ e o conjunto $S$ assume a configuração $s$, e
+$E_{abs}=O_{a\cdot s}O_{\cdot bs}/O_{\cdot\cdot s}$, em que o ponto indica soma sobre aquele
+índice.
 
 A implementação paralela muda só a etapa do esqueleto. Ela pula o teste $(x,y\mid S)$ quando
 $x>y$ e $S$ também está entre os vizinhos de $y$, porque o mesmo teste já é feito como
@@ -915,6 +1090,41 @@ Linhas & Maior & Testes & Paralelo$^*$ & Biblioteca \\
 \\[2pt]
 \parbox{\columnwidth}{\footnotesize $^*$No treino completo, as cinco sementes rodaram com 8 núcleos e com o teste $G^2$ calculado
 só nas células não vazias da tabela de contagens, o que dá o mesmo grafo da biblioteca.}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{PC na semente 42 da base de Taiwan, treino completo, por profundidade $\ell$.}
+\footnotesize
+\label{tab:pcdepth}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+$\ell$ & Maior & Arestas & Arestas & Testes & Testes & Minutos \\
+ & grau & antes & depois & (biblioteca) & (únicos) & \\
+\midrule
+0 & 22 & 253 & 253 & 506 & 253 & 0{,}0 \\
+1 & 22 & 253 & 233 & 10.626 & 5.313 & 0{,}0 \\
+2 & 22 & 233 & 201 & 85.725 & 47.048 & 0{,}1 \\
+3 & 22 & 201 & 180 & 331.300 & 191.745 & 0{,}3 \\
+4 & 22 & 180 & 149 & 894.295 & 508.054 & 1{,}0 \\
+5 & 22 & 149 & 145 & 1.136.868 & 976.810 & 3{,}6 \\
+6 & 22 & 145 & 144 & 2.283.568 & 2.091.238 & 15{,}7 \\
+7 & 22 & 144 & 144 & 4.076.000 & 3.857.784 & 24{,}2 \\
+8 & 22 & 144 & 144 & 6.279.561 & 6.058.641 & 41{,}7 \\
+9 & 22 & 144 & 144 & 8.232.080 & 8.044.502 & 60{,}6 \\
+10 & 22 & 144 & 144 & 9.185.198 & 9.051.458 & 73{,}4 \\
+11 & 22 & 144 & 144 & 8.703.408 & 8.623.794 & 75{,}8 \\
+12 & 22 & 144 & 142 & 6.973.460 & 6.934.384 & 65{,}4 \\
+13 & 22 & 142 & 140 & 4.694.074 & 4.678.624 & 46{,}8 \\
+14 & 22 & 140 & 139 & 2.583.150 & 2.581.589 & 27{,}5 \\
+15 & 21 & 139 & 138 & 330.512 & 330.461 & 3{,}8 \\
+16 & 20 & 138 & 138 & 19.992 & 19.990 & 0{,}3 \\
+17 & 20 & 138 & 138 & 3.456 & 3.456 & 0{,}1 \\
+18 & 20 & 138 & 138 & 380 & 380 & 0{,}0 \\
+19 & 20 & 138 & 138 & 20 & 20 & 0{,}0 \\
+\bottomrule
+\end{tabular}
 \end{table}
 }{}
 
