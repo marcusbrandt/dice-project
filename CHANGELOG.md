@@ -13,6 +13,62 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-27: Segunda revisão externa aplicada ao artigo
+
+**Corrigido**
+- Medidas por contrafactual: 58% (Adult) e 60% (COMPAS) são contrafactuais retidos que *mudam*
+  ganho ou perda de capital e as contagens juvenis (D41), não que "pedem ganho" ou "aumentam".
+  No COMPAS, os outros 40% mudam sexo ou raça (conferido nos contrafactuais gravados).
+- Taiwan: 55% são clientes com algum contrafactual que muda o estado civil (por
+  contrafactual, 24%).
+- Introdução: Protocolo registrado antes só na base de Taiwan; a regra foi fixada no Adult.
+- Le et al.: vol. 16, n. 5, pp. 1483–1495, 2019 (Crossref).
+
+**Adicionado**
+- Tabela das bases com contínuos e categóricos; consenso de cada base; raízes do detector +
+  fundo e fórmula da pontuação orientada; `features_to_vary` e `permitted_range`;
+  escolaridade como categórico ordenado; λ no padrão; codificação da rede; atributos de MAD
+  zero do German Credit; regra de blocos empatados na precisão média; por que a variante
+  temporal repete o original; regra de empate (distância euclidiana) e critério do "Todas".
+
+**Alterado (para caber em 9 páginas)**
+- Tabela do Apêndice C virou uma frase com os mesmos números; fórmula do G² saiu do Apêndice
+  D; trabalhos futuros mais curtos; nota de rodapé do repositório saiu; limitação que repetia
+  a tese e ressalva repetida das análises exploratórias saíram; P2 fica só no Apêndice A.
+
+## 2026-11-27: Revisão externa (relatório automático) aplicada ao artigo
+
+**Corrigido**
+- Frase cortada na base de Taiwan: `64\\%` (introduzido na troca de expressões coloquiais)
+  virava quebra de linha e comentário.
+- Teto no COMPAS: 301 e 220 são da rede PyTorch com o `genetic` (48 a 68 e 38 a 52 clientes por
+  semente); 13 a 65 é a rede do scikit-learn. O texto misturava as duas.
+- Apêndice do PC: Os 84% são da profundidade 10 da semente 42 (22·C(21,10) de 9,2 milhões),
+  não "dos testes restantes"; a contagem é de pares ordenados, como a coluna "Testes".
+- Detector temporal: $w_g$ usa variâncias populacionais e é a fração da soma de quadrados
+  dentro da pessoa, não exatamente "um menos a correlação intraclasse".
+- Lista do grupo no German Credit: 70,9% e 71,4% são sem MAD zero; COMPAS com números.
+- Referências: H. Afrabandpey, I. Stępka, autores do CARLA; versões publicadas do CARLA,
+  Stępka et al., ElliCE e Le et al. conferidas no arXiv. FRPD e MCCE ficam como preprint
+  (sem versão publicada no arXiv).
+
+**Adicionado**
+- Referências dos métodos (PC original, floresta aleatória, McFadden, Gower, McNemar) e de
+  posicionamento (Barocas et al. 2020; Karimi et al. 2020 e 2021). Bibliografia na ordem de
+  citação. Sai a seção "O que falta".
+- Método: Direção das pontuações, parâmetros da floresta, fórmula do custo categórico, passo
+  de 1 com MAD zero, postos (média nos empates, mínimo e máximo), graus de liberdade do G²,
+  detector + fundo (grafo orientado), P(c, x_n), kappa sobre todas as colunas, ordem de
+  truncamento, Gower sobre todos os atributos, McNemar exato, escopo (só fixo ou livre).
+- Resultados: Detector + fundo na tabela de plausibilidade; explicação dos 0% do detector
+  no COMPAS sem MAD zero; rodada à parte com capital fixo distinguida do filtro; tamanhos
+  dos subgrupos; empates na precisão média; regra de empate e junção do "uma por base";
+  fórmulas da versão corrigida (Apêndice B); diferença entre as redes no COMPAS (Apêndice C).
+
+**Não feito (registrado)**
+- Desvios-padrão nas tabelas IV, VI e VII e taxas por subgrupo em todas as condições: Ficam
+  no repositório; o artigo está no limite de 9 páginas.
+
 ## 2026-11-27: Revisão científica do artigo
 
 **Alterado** (`docs/relatorio/relatorio.tex`, sem novas referências e sem mudar resultados)
