@@ -1,0 +1,2689 @@
+{
+  "descricao": "AP média de 5 sementes; por_base_deixa_um_atributo: pesos escolhidos na própria base sem o atributo avaliado (D59)",
+  "media": [
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "acaso": 0.25,
+      "congelado": 0.733,
+      "todas_deixa_uma_base": 0.306,
+      "por_base_deixa_um_atributo": 0.726,
+      "oraculo": 0.947,
+      "vence_congelado": 1,
+      "pesos_distintos": 3.0
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "acaso": 0.15,
+      "congelado": 0.241,
+      "todas_deixa_uma_base": 0.358,
+      "por_base_deixa_um_atributo": 0.131,
+      "oraculo": 0.472,
+      "vence_congelado": 0,
+      "pesos_distintos": 4.4
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "acaso": 0.5,
+      "congelado": 0.679,
+      "todas_deixa_uma_base": 0.679,
+      "por_base_deixa_um_atributo": 0.679,
+      "oraculo": 1.0,
+      "vence_congelado": 0,
+      "pesos_distintos": 3.0
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "acaso": 0.913,
+      "congelado": 0.898,
+      "todas_deixa_uma_base": 0.869,
+      "por_base_deixa_um_atributo": 0.883,
+      "oraculo": 0.985,
+      "vence_congelado": 1,
+      "pesos_distintos": 3.6
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "acaso": 0.13,
+      "congelado": 0.096,
+      "todas_deixa_uma_base": 0.093,
+      "por_base_deixa_um_atributo": 0.804,
+      "oraculo": 0.853,
+      "vence_congelado": 5,
+      "pesos_distintos": 2.0
+    }
+  ],
+  "por_semente": [
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "semente": 42,
+      "acaso": 0.25,
+      "congelado": 0.7,
+      "por_base_deixa_um_atributo": 0.6333333333,
+      "oraculo": 0.8666666667,
+      "pesos_distintos": 5
+    },
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "semente": 1,
+      "acaso": 0.25,
+      "congelado": 0.6333333333,
+      "por_base_deixa_um_atributo": 0.6984126984,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "semente": 2,
+      "acaso": 0.25,
+      "congelado": 0.8333333333,
+      "por_base_deixa_um_atributo": 0.8333333333,
+      "oraculo": 1.0,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "semente": 3,
+      "acaso": 0.25,
+      "congelado": 0.6666666667,
+      "por_base_deixa_um_atributo": 0.6333333333,
+      "oraculo": 0.8666666667,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "adult",
+      "lista": "consensus",
+      "semente": 4,
+      "acaso": 0.25,
+      "congelado": 0.8333333333,
+      "por_base_deixa_um_atributo": 0.8333333333,
+      "oraculo": 1.0,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "semente": 42,
+      "acaso": 0.15,
+      "congelado": 0.2333333333,
+      "por_base_deixa_um_atributo": 0.1173076923,
+      "oraculo": 0.4666666667,
+      "pesos_distintos": 4
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "semente": 1,
+      "acaso": 0.15,
+      "congelado": 0.2566137566,
+      "por_base_deixa_um_atributo": 0.1592592593,
+      "oraculo": 0.4841269841,
+      "pesos_distintos": 5
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "semente": 2,
+      "acaso": 0.15,
+      "congelado": 0.1995642702,
+      "por_base_deixa_um_atributo": 0.1320836027,
+      "oraculo": 0.4658119658,
+      "pesos_distintos": 4
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "semente": 3,
+      "acaso": 0.15,
+      "congelado": 0.2550505051,
+      "por_base_deixa_um_atributo": 0.1138888889,
+      "oraculo": 0.4666666667,
+      "pesos_distintos": 6
+    },
+    {
+      "base": "german",
+      "lista": "consensus",
+      "semente": 4,
+      "acaso": 0.15,
+      "congelado": 0.2611111111,
+      "por_base_deixa_um_atributo": 0.1346153846,
+      "oraculo": 0.4754901961,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "semente": 42,
+      "acaso": 0.5,
+      "congelado": 0.6791666667,
+      "por_base_deixa_um_atributo": 0.6791666667,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "semente": 1,
+      "acaso": 0.5,
+      "congelado": 0.6791666667,
+      "por_base_deixa_um_atributo": 0.6791666667,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "semente": 2,
+      "acaso": 0.5,
+      "congelado": 0.6791666667,
+      "por_base_deixa_um_atributo": 0.6791666667,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "semente": 3,
+      "acaso": 0.5,
+      "congelado": 0.6791666667,
+      "por_base_deixa_um_atributo": 0.6791666667,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "compas",
+      "lista": "consensus",
+      "semente": 4,
+      "acaso": 0.5,
+      "congelado": 0.6791666667,
+      "por_base_deixa_um_atributo": 0.6791666667,
+      "oraculo": 1.0,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "semente": 42,
+      "acaso": 0.9130434783,
+      "congelado": 0.8897452924,
+      "por_base_deixa_um_atributo": 0.8678283205,
+      "oraculo": 0.9839974882,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "semente": 42,
+      "acaso": 0.1304347826,
+      "congelado": 0.0913251508,
+      "por_base_deixa_um_atributo": 0.8095238095,
+      "oraculo": 0.8666666667,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "semente": 1,
+      "acaso": 0.9130434783,
+      "congelado": 0.9038767514,
+      "por_base_deixa_um_atributo": 0.8634184864,
+      "oraculo": 0.9866429909,
+      "pesos_distintos": 4
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "semente": 1,
+      "acaso": 0.1304347826,
+      "congelado": 0.1036231884,
+      "por_base_deixa_um_atributo": 0.7916666667,
+      "oraculo": 0.8333333333,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "semente": 2,
+      "acaso": 0.9130434783,
+      "congelado": 0.915005788,
+      "por_base_deixa_um_atributo": 0.8656741255,
+      "oraculo": 0.9844887959,
+      "pesos_distintos": 3
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "semente": 2,
+      "acaso": 0.1304347826,
+      "congelado": 0.0983957219,
+      "por_base_deixa_um_atributo": 0.7916666667,
+      "oraculo": 0.8666666667,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "semente": 3,
+      "acaso": 0.9130434783,
+      "congelado": 0.8875332605,
+      "por_base_deixa_um_atributo": 0.8634184864,
+      "oraculo": 0.9866429909,
+      "pesos_distintos": 4
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "semente": 3,
+      "acaso": 0.1304347826,
+      "congelado": 0.0938672439,
+      "por_base_deixa_um_atributo": 0.7916666667,
+      "oraculo": 0.8333333333,
+      "pesos_distintos": 2
+    },
+    {
+      "base": "taiwan",
+      "lista": "group",
+      "semente": 4,
+      "acaso": 0.9130434783,
+      "congelado": 0.8934519033,
+      "por_base_deixa_um_atributo": 0.9552741175,
+      "oraculo": 0.9839974882,
+      "pesos_distintos": 4
+    },
+    {
+      "base": "taiwan",
+      "lista": "group_window",
+      "semente": 4,
+      "acaso": 0.1304347826,
+      "congelado": 0.0948321358,
+      "por_base_deixa_um_atributo": 0.8333333333,
+      "oraculo": 0.8666666667,
+      "pesos_distintos": 2
+    }
+  ],
+  "pesos": {
+    "adult/consensus/42": {
+      "peso_com_todos": [
+        0.6,
+        0.3,
+        0.1
+      ],
+      "sem_cada_atributo": {
+        "sex": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "relationship": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "race": [
+          0.6,
+          0.2,
+          0.2
+        ],
+        "occupation": [
+          0.6,
+          0.1,
+          0.3
+        ],
+        "age": [
+          0.4,
+          0.2,
+          0.4
+        ],
+        "marital_status": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "hours_per_week": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "workclass": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "education": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "native_country": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "capital_loss": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "capital_gain": [
+          0.6,
+          0.3,
+          0.1
+        ]
+      }
+    },
+    "adult/consensus/1": {
+      "peso_com_todos": [
+        0.5,
+        0.2,
+        0.3
+      ],
+      "sem_cada_atributo": {
+        "sex": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "marital_status": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "occupation": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "relationship": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "race": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "age": [
+          0.4,
+          0.2,
+          0.4
+        ],
+        "hours_per_week": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "workclass": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "native_country": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "education": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "capital_loss": [
+          0.5,
+          0.2,
+          0.3
+        ],
+        "capital_gain": [
+          0.5,
+          0.2,
+          0.3
+        ]
+      }
+    },
+    "adult/consensus/2": {
+      "peso_com_todos": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "sem_cada_atributo": {
+        "sex": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "race": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "marital_status": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "relationship": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "occupation": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "age": [
+          0.4,
+          0.3,
+          0.3
+        ],
+        "hours_per_week": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "workclass": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "native_country": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "education": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "capital_loss": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "capital_gain": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      }
+    },
+    "adult/consensus/3": {
+      "peso_com_todos": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "sem_cada_atributo": {
+        "sex": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "occupation": [
+          0.6,
+          0.1,
+          0.3
+        ],
+        "relationship": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "race": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "marital_status": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "age": [
+          0.6,
+          0.1,
+          0.3
+        ],
+        "hours_per_week": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "native_country": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "workclass": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "education": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "capital_loss": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "capital_gain": [
+          0.7,
+          0.1,
+          0.2
+        ]
+      }
+    },
+    "adult/consensus/4": {
+      "peso_com_todos": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "sem_cada_atributo": {
+        "sex": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "race": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "marital_status": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "relationship": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "occupation": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "age": [
+          0.4,
+          0.3,
+          0.3
+        ],
+        "hours_per_week": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "native_country": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "workclass": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "education": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "capital_loss": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "capital_gain": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      }
+    },
+    "german/consensus/42": {
+      "peso_com_todos": [
+        0.0,
+        0.3,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "housing": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "property": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "age": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "employment_since": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "job": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "credit_amount": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "credit_history": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "duration": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "purpose": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "telephone": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "residence_since": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "foreign_worker": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "other_debtors": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "existing_credits": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "personal_status_sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "checking_status": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "other_installment_plans": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "installment_rate": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "savings": [
+          0.0,
+          0.3,
+          0.7
+        ],
+        "num_dependents": [
+          0.0,
+          0.3,
+          0.7
+        ]
+      }
+    },
+    "german/consensus/1": {
+      "peso_com_todos": [
+        0.7,
+        0.1,
+        0.2
+      ],
+      "sem_cada_atributo": {
+        "housing": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "credit_amount": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "age": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "employment_since": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "job": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "property": [
+          0.6,
+          0.2,
+          0.2
+        ],
+        "credit_history": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "residence_since": [
+          0.8,
+          0.1,
+          0.1
+        ],
+        "personal_status_sex": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "other_debtors": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "checking_status": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "duration": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "purpose": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "foreign_worker": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "existing_credits": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "other_installment_plans": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "installment_rate": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "telephone": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "savings": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "num_dependents": [
+          0.7,
+          0.1,
+          0.2
+        ]
+      }
+    },
+    "german/consensus/2": {
+      "peso_com_todos": [
+        0.1,
+        0.1,
+        0.8
+      ],
+      "sem_cada_atributo": {
+        "property": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "housing": [
+          0.0,
+          0.6,
+          0.4
+        ],
+        "credit_amount": [
+          0.1,
+          0.3,
+          0.6
+        ],
+        "job": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "age": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "employment_since": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "credit_history": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "purpose": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "foreign_worker": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "duration": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "checking_status": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "residence_since": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "telephone": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "existing_credits": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "other_debtors": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "other_installment_plans": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "personal_status_sex": [
+          0.1,
+          0.3,
+          0.6
+        ],
+        "installment_rate": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "savings": [
+          0.1,
+          0.1,
+          0.8
+        ],
+        "num_dependents": [
+          0.1,
+          0.1,
+          0.8
+        ]
+      }
+    },
+    "german/consensus/3": {
+      "peso_com_todos": [
+        0.8,
+        0.2,
+        0.0
+      ],
+      "sem_cada_atributo": {
+        "housing": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "property": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "age": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "employment_since": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "credit_amount": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "job": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "purpose": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "credit_history": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "residence_since": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "duration": [
+          0.6,
+          0.3,
+          0.1
+        ],
+        "foreign_worker": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "personal_status_sex": [
+          0.0,
+          0.4,
+          0.6
+        ],
+        "other_debtors": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "installment_rate": [
+          0.6,
+          0.4,
+          0.0
+        ],
+        "existing_credits": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "checking_status": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "other_installment_plans": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "telephone": [
+          0.8,
+          0.2,
+          0.0
+        ],
+        "savings": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "num_dependents": [
+          0.8,
+          0.2,
+          0.0
+        ]
+      }
+    },
+    "german/consensus/4": {
+      "peso_com_todos": [
+        0.8,
+        0.0,
+        0.2
+      ],
+      "sem_cada_atributo": {
+        "housing": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "property": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "age": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "employment_since": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "job": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "credit_amount": [
+          0.7,
+          0.1,
+          0.2
+        ],
+        "credit_history": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "purpose": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "duration": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "foreign_worker": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "residence_since": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "personal_status_sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "installment_rate": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "existing_credits": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "other_debtors": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "checking_status": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "other_installment_plans": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "telephone": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "savings": [
+          0.8,
+          0.0,
+          0.2
+        ],
+        "num_dependents": [
+          0.8,
+          0.0,
+          0.2
+        ]
+      }
+    },
+    "compas/consensus/42": {
+      "peso_com_todos": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "priors_count": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "c_charge_degree": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "age": [
+          0.3,
+          0.1,
+          0.6
+        ],
+        "sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "race": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_misd_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_other_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_fel_count": [
+          0.1,
+          0.2,
+          0.7
+        ]
+      }
+    },
+    "compas/consensus/1": {
+      "peso_com_todos": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "priors_count": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "c_charge_degree": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "age": [
+          0.3,
+          0.1,
+          0.6
+        ],
+        "sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "race": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_misd_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_other_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_fel_count": [
+          0.1,
+          0.2,
+          0.7
+        ]
+      }
+    },
+    "compas/consensus/2": {
+      "peso_com_todos": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "priors_count": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "c_charge_degree": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "age": [
+          0.3,
+          0.1,
+          0.6
+        ],
+        "sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "race": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_misd_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_other_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_fel_count": [
+          0.1,
+          0.2,
+          0.7
+        ]
+      }
+    },
+    "compas/consensus/3": {
+      "peso_com_todos": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "priors_count": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "c_charge_degree": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "age": [
+          0.3,
+          0.1,
+          0.6
+        ],
+        "sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "race": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_misd_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_other_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_fel_count": [
+          0.1,
+          0.2,
+          0.7
+        ]
+      }
+    },
+    "compas/consensus/4": {
+      "peso_com_todos": [
+        0.1,
+        0.2,
+        0.7
+      ],
+      "sem_cada_atributo": {
+        "priors_count": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "c_charge_degree": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "age": [
+          0.3,
+          0.1,
+          0.6
+        ],
+        "sex": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "race": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_misd_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_other_count": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "juv_fel_count": [
+          0.1,
+          0.2,
+          0.7
+        ]
+      }
+    },
+    "taiwan/group/42": {
+      "peso_com_todos": [
+        0.1,
+        0.9,
+        0.0
+      ],
+      "sem_cada_atributo": {
+        "PAY_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "LIMIT_BAL": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "BILL_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_0": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "PAY_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "AGE": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "MARRIAGE": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "EDUCATION": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "SEX": [
+          0.1,
+          0.9,
+          0.0
+        ]
+      }
+    },
+    "taiwan/group_window/42": {
+      "peso_com_todos": [
+        0.0,
+        0.1,
+        0.9
+      ],
+      "sem_cada_atributo": {
+        "PAY_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "LIMIT_BAL": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_0": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "AGE": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "EDUCATION": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "SEX": [
+          0.0,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    "taiwan/group/1": {
+      "peso_com_todos": [
+        0.1,
+        0.9,
+        0.0
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "LIMIT_BAL": [
+          0.9,
+          0.0,
+          0.1
+        ],
+        "PAY_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_0": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "PAY_5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT6": [
+          0.1,
+          0.8,
+          0.1
+        ],
+        "PAY_2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "MARRIAGE": [
+          0.1,
+          0.8,
+          0.1
+        ],
+        "EDUCATION": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "AGE": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "SEX": [
+          0.1,
+          0.9,
+          0.0
+        ]
+      }
+    },
+    "taiwan/group_window/1": {
+      "peso_com_todos": [
+        0.0,
+        0.1,
+        0.9
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "LIMIT_BAL": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_0": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "EDUCATION": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "AGE": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "SEX": [
+          0.0,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    "taiwan/group/2": {
+      "peso_com_todos": [
+        0.0,
+        0.9,
+        0.1
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "LIMIT_BAL": [
+          0.9,
+          0.0,
+          0.1
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT3": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_5": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_0": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_6": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "AGE": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_2": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "EDUCATION": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_3": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "SEX": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_4": [
+          0.0,
+          0.9,
+          0.1
+        ]
+      }
+    },
+    "taiwan/group_window/2": {
+      "peso_com_todos": [
+        0.0,
+        0.1,
+        0.9
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "LIMIT_BAL": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_0": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "AGE": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "PAY_2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "EDUCATION": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "SEX": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_4": [
+          0.0,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    "taiwan/group/3": {
+      "peso_com_todos": [
+        0.1,
+        0.9,
+        0.0
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "LIMIT_BAL": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "BILL_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_0": [
+          0.3,
+          0.7,
+          0.0
+        ],
+        "PAY_5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT6": [
+          0.1,
+          0.8,
+          0.1
+        ],
+        "MARRIAGE": [
+          0.1,
+          0.8,
+          0.1
+        ],
+        "AGE": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "EDUCATION": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "SEX": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_4": [
+          0.1,
+          0.9,
+          0.0
+        ]
+      }
+    },
+    "taiwan/group_window/3": {
+      "peso_com_todos": [
+        0.0,
+        0.1,
+        0.9
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "LIMIT_BAL": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_0": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "AGE": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "EDUCATION": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "SEX": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_4": [
+          0.0,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    "taiwan/group/4": {
+      "peso_com_todos": [
+        0.1,
+        0.9,
+        0.0
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "LIMIT_BAL": [
+          0.3,
+          0.5,
+          0.2
+        ],
+        "BILL_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT1": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "BILL_AMT6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_0": [
+          0.2,
+          0.8,
+          0.0
+        ],
+        "PAY_6": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT5": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_2": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "EDUCATION": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "PAY_3": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.9,
+          0.1
+        ],
+        "AGE": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "PAY_4": [
+          0.1,
+          0.9,
+          0.0
+        ],
+        "SEX": [
+          0.1,
+          0.9,
+          0.0
+        ]
+      }
+    },
+    "taiwan/group_window/4": {
+      "peso_com_todos": [
+        0.0,
+        0.1,
+        0.9
+      ],
+      "sem_cada_atributo": {
+        "BILL_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "LIMIT_BAL": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT1": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "BILL_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_0": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT5": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_2": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "EDUCATION": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_AMT6": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "PAY_3": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "MARRIAGE": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "AGE": [
+          0.0,
+          0.2,
+          0.8
+        ],
+        "PAY_4": [
+          0.0,
+          0.1,
+          0.9
+        ],
+        "SEX": [
+          0.0,
+          0.1,
+          0.9
+        ]
+      }
+    }
+  }
+}

@@ -13,6 +13,76 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-11-27: Revisão científica do artigo
+
+**Alterado** (`docs/relatorio/relatorio.tex`, sem novas referências e sem mudar resultados)
+- Método: Hipótese do detector explícita como hipótese; nível de significância (0,05) e
+  quintis do PC; $p$ definido; sorteio de 100 clientes negados por semente; limiar do
+  detector temporal declarado como fixado no protocolo, sem calibração; raízes do detector +
+  fundo; positivos da precisão média (imutáveis e só aumenta).
+- Controle sorteado (`random_k`): Só existe na análise da semente 42 (D29). O texto deixa de
+  apresentá-lo como condição das tabelas e das contribuições.
+- Resultados: McNemar reportado (detector contra `age_only`: `age_only` melhor com p < 0,05
+  em 3 de 5 sementes do Adult e em 5 de 5 do COMPAS; nenhuma diferença no German Credit);
+  subgrupos definidos; Adult identificado como base de desenvolvimento na Tabela.
+- Interpretações marcadas como tal (subgrupos, mecanismo da discussão, recomendação da
+  conclusão). Limitações novas: Autoria da lista do grupo, dependência da lista, um único
+  modelo, poucos clientes no German Credit, análises exploratórias múltiplas.
+- Estilo acadêmico: Expressões coloquiais trocadas; frases longas divididas.
+
+## 2026-11-27: Revisão do texto do artigo (humanização)
+
+**Alterado**
+- `docs/relatorio/relatorio.tex`: Trechos R3 a R22 reescritos seção por seção (R1 e R2 pelo
+  Marcus), com duas releituras completas e checagem automática (sem ponto e vírgula, sem
+  dois-pontos encadeados, termos explicados antes do primeiro uso). Fórmula do custo do PC
+  passa para o apêndice. Nenhum número mudou (comparado com a versão anterior).
+- `docs/relatorio/revisao_texto.md`: Passa a listar o que conferir na revisão humana.
+
+**Corrigido**
+- Subgrupos no Adult: O texto dizia que o detector não reduz a diferença de raça; pela
+  tabela, ela cai de 49,0 para 15,7 pontos.
+- Ranking: "Acima do acaso nas três bases" não dizia que, na base de Taiwan, o detector fica
+  abaixo do acaso.
+- Pergunta da introdução (R2): "sem fixar" dizia o contrário do que o artigo faz.
+
+## 2026-11-25: Detector treinado em cada base; P2; texto do Ricardo no artigo (D59, D60)
+
+**Adicionado**
+- `scripts/per_base_detector.py` (D59): Sugestão do professor, "treinar um detector para
+  cada base". O único rótulo é a lista de referência, então cada atributo é pontuado com o
+  peso escolhido (grade de 66) nos outros atributos da mesma base e semente. Saída em
+  `results/weights/per_base.json`. Exploratório: Usa as listas para escolher pesos.
+
+**Resultados** (AP média de 5 sementes, lista principal; na Taiwan, também a janela móvel)
+
+| Base | Acaso | Congelado | Um para todas (deixa a base de fora) | Um por base (deixa o atributo de fora) | Oráculo |
+|---|---|---|---|---|---|
+| Adult | 0,25 | 0,73 | 0,31 | 0,73 | 0,95 |
+| German | 0,15 | 0,24 | 0,36 | 0,13 | 0,47 |
+| COMPAS | 0,50 | 0,68 | 0,68 | 0,68 | 1,00 |
+| Taiwan, grupo | 0,91 | 0,90 | 0,87 | 0,88 | 0,99 |
+| Taiwan, janela móvel | 0,13 | 0,10 | 0,09 | 0,80 | 0,85 |
+
+- Treinar na própria base não generaliza para o atributo que ficou de fora no Adult, no
+  German e no COMPAS: Empata com o congelado ou piora (German abaixo do acaso). A distância
+  até o oráculo é o quanto ele depende de ver a resposta.
+- A exceção é a janela móvel da Taiwan (0,80, melhor que o congelado em 5 de 5): O peso
+  escolhido é quase todo no custo (0,8 a 0,9), e o custo põe no topo os três categóricos
+  (EDUCATION 0,59, SEX 0,52, MARRIAGE 0,51; os contínuos ficam em 0,20 ou menos). O que o
+  treino aprende é o tipo do atributo, o mesmo defeito de escala de D55.
+
+**Decisões**
+- **D60. P2 marcada como "não confirmada":** O critério registrado era "abaixo do
+  `age_only` na média e em pelo menos 4 de 5 sementes". Pela lista principal os dois ficam
+  em 0%, então o critério não se cumpre. O artigo diz que o empate é efeito de piso (nenhuma
+  condição automática tem saída) e que, pela janela móvel, a previsão se cumpriria. Não usar
+  "inconclusiva": O protocolo pede só confirmada ou não.
+- Texto do Ricardo no artigo (decidido pelo Marcus): Limitação de escala do custo com a
+  linha de base "categórico primeiro", argumento de não identificabilidade, análise dos
+  pesos e o teste do v3 na base de Taiwan, com crédito ao Ricardo. Os trechos novos passaram
+  pela mesma revisão de humanização (R19 em diante em `revisao_texto.md`).
+
 ## 2026-11-25: Arestas do grafo gravadas (D58)
 
 **Adicionado**
