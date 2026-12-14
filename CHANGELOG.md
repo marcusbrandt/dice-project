@@ -13,6 +13,29 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-12-14: Artigo de volta a 9 páginas
+
+A versão longa (13 páginas, com a terceira revisão) fica na tag `artigo-versao-longa`
+(7bcc1e2). As correções da D62 ficam na versão curta.
+
+- **Saíram (estão no repositório ou na tag):**
+  - as duas figuras;
+  - a tabela de exemplos (fica o do Adult no texto) e a das listas das três primeiras bases;
+  - os apêndices de fixos e subgrupos, do método de busca (os números do `gradient` vão para
+    a Seção V-C), da versão corrigida (o acaso de 0,24 vai para o texto) e o PC por
+    profundidade;
+  - a fórmula do G², a do kappa, a do detector + fundo e a Eq. (1) do DiCE (vira texto);
+  - os números do arXiv das referências já publicadas;
+  - a referência do MACE, que deixou de ser citada.
+- **Voltaram ao formato curto:** As tabelas de plausibilidade, da base de Taiwan e do ranking,
+  com médias sem desvio e as colunas de antes (com o acaso exato).
+- **Condensados:**
+  - o resumo, a primeira contribuição e os trabalhos futuros;
+  - a inicialização do `gradient` e os pesos do ranking;
+  - os trechos da base de Taiwan, os subgrupos, a P2 e o PC paralelo;
+  - as ameaças à validade, sem o teto e o valor da fatura, que já estão nos resultados.
+- Nenhum número mudou. Os que saíram do texto estão na tag da versão longa.
+
 ## 2026-12-14: Terceira revisão externa aplicada ao artigo (D62)
 
 Cada ponto foi conferido no código, nos resultados ou na fonte antes de mudar o texto.
