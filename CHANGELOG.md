@@ -13,6 +13,64 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-12-14: Quarta revisão externa (D63)
+
+Revisão da versão de 9 páginas. Cada ponto foi conferido no código ou nos dados antes de
+mudar o texto. O artigo continua com 9 páginas, sem overfull nem referência indefinida.
+
+- **Corrigido (texto contra dados):**
+  - Tabela IV: Sem MAD zero, o original e o `age_only` também caem no COMPAS (54,8% e
+    56,0%). O texto dizia que "quase não mudam" nas duas medidas.
+  - Subgrupos do Adult: Todos os não brancos já recebem contrafactual que muda a raça no
+    original e no `age_only`. A diferença de raça sobe com o `age_only` porque os brancos
+    ganham mais (70,0% → 97,6%) que os não brancos (21,1% → 42,1%). Saiu "o DiCE passa a
+    sugerir mudar a raça" (`*_per_person.csv`, `changed_features`).
+  - Taiwan no ranking: Só sexo e escolaridade, dois dos três categóricos, estão na janela
+    móvel. O estado civil não está.
+  - P7 passa a "Em parte": A segunda parte não se aplica, porque não sobram saídas. A conta
+    das previsões fica uma confirmada, uma em parte e seis não.
+  - Raízes da Taiwan: São exatamente sexo e idade (`background_roots`), sem "como".
+  - A busca `genetic` usa também a esparsidade. A frase da discussão citava só a perda e a
+    distância.
+- **Adicionado:**
+  - Atributos que o detector fixa no German Credit e no Adult (summary.json das 5
+    sementes) e o que sobra livre no Adult com o capital fixo.
+  - Teto no COMPAS por condição: 173 (manual), 115 (detector), 48 (`age_only`, 45 na
+    semente 4).
+  - Uma frase sobre o detector + fundo na Tabela IV e o motivo da inversão do R² na versão
+    corrigida (docstring de `detector/v3.py`).
+  - Chamada à Tabela I na Seção III-D e símbolo $s^{\mathrm{r}}_j$ para o R².
+- **Alterado (precisão):**
+  - Bases "de crédito, renda e justiça".
+  - "Ganhos aparentes sobre o original" na contribuição.
+  - Outros pesos e a versão corrigida "não mudaram o quadro na ordenação".
+  - Lista do grupo "sem consultar o detector" (em vez de "sem saber"), "referência adicional".
+  - Também: "retêm até k = 4", "a instituição" em vez de "um banco", "sobretudo por separar
+    os tipos", "igual ou quase igual", "podem pesar", "atributo restrito" e "semente 42".
+- **Cortes para caber:** Trabalhos futuros, custo do grafo na discussão e o P2 repetido na
+  Seção V-F, além de frases condensadas na validade interna e no Apêndice B. Nenhum número
+  foi removido. Os que saíram do texto (o limiar de 0,10 e o grau 22) continuam em outras
+  partes do artigo.
+- **Revisão de estilo dos trechos novos (skill `revisao-artigo`):**
+  - Frases longas divididas.
+  - Sai "alavancas".
+  - Concordância corrigida ("o limiar foi escolhido").
+  - Voz ativa na lista do grupo ("preenchemos").
+  - Raízes do detector + fundo reescritas por base.
+  - O grau 9 e o grau 22 saem do Apêndice B porque estão na Tabela IX.
+  - O artigo continua com 9 páginas.
+- **Revisão de estilo do artigo inteiro (mesma skill):**
+  - Passivas analíticas viram voz ativa em primeira pessoa: Definimos, escolhemos,
+    recalculamos, avaliamos, percebemos, preenchemos.
+  - Frases acima de 35 palavras divididas. Fica só a definição matemática do detector temporal.
+  - Referências ambíguas corrigidas:
+    - "Ele" virou "o consenso".
+    - O teto de 115 e 48 clientes ficou separado dos 34,6%.
+    - As raízes do German Credit não incluem mais a raça por engano de leitura.
+  - Repetições cortadas: "nas três primeiras bases" três vezes seguidas, e "ganho" com
+    "ganhos de capital".
+  - Nenhum número mudou. O artigo continua com 9 páginas, sem overfull.
+
 ## 2026-12-14: Artigo de volta a 9 páginas
 
 A versão longa (13 páginas, com a terceira revisão) fica na tag `artigo-versao-longa`
