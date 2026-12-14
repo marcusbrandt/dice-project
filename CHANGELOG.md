@@ -13,6 +13,13 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-12-14: Fonte das figuras do artigo
+
+- `scripts/article_figures.py`: As figuras usavam DejaVu (parecia fonte de máquina de
+  escrever ao lado do Times do artigo). Agora usam Liberation Serif, com as medidas do Times,
+  inclusive nos rótulos do grafo. O eixo da Figura 1 usa vírgula decimal, e as duas figuras
+  são salvas sem margem extra. Nenhum dado mudou; o artigo continua com 12 páginas.
+
 ## 2026-11-27: Versão longa do artigo (D61)
 
 **Decisões**

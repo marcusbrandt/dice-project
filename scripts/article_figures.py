@@ -17,6 +17,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 import networkx as nx  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,15 @@ OUT = ROOT / "docs" / "relatorio" / "figuras"
 BASES = {"adult": ("Adult", "consensus"), "german": ("German Credit", "consensus"),
          "compas": ("COMPAS", "consensus"), "taiwan": ("Taiwan (aprox.)", "group_window")}
 SEEDS = [42, 1, 2, 3, 4]
-plt.rcParams.update({"font.size": 7, "font.family": "serif"})
+for _d in ("/usr/share/texmf/fonts/opentype/public/tex-gyre", "/usr/share/fonts/truetype/liberation"):
+    for _f in Path(_d).glob("*.[ot]tf") if Path(_d).is_dir() else []:
+        font_manager.fontManager.addfont(str(_f))
+# Fonte do texto do artigo (Times): Liberation Serif, com as mesmas medidas.
+plt.rcParams.update({"font.size": 7, "font.family": "serif",
+                     "font.serif": ["Liberation Serif", "Nimbus Roman", "TeX Gyre Termes",
+                                    "Times New Roman", "DejaVu Serif"],
+                     "mathtext.fontset": "stix", "pdf.fonttype": 42,
+                     "axes.unicode_minus": False, "axes.formatter.use_locale": False})
 
 
 def positives(base: str, lst: str) -> set[str]:
@@ -62,12 +71,12 @@ def graphs() -> None:
                 edgecolors="0.15", linewidths=0.6)
         labels = {f: f.replace("_count", "").replace("_", " ") for f in g}
         nx.draw_networkx_labels(g, {k: (x, y + 0.11) for k, (x, y) in pos.items()}, labels,
-                                ax=ax, font_size=4.5)
+                                ax=ax, font_size=4.5, font_family="serif")
         ax.set_ylim(-1.55, 1.3)
         ax.set_title(f"{title}: {g.number_of_edges()} ligações", fontsize=7)
         ax.axis("off")
     fig.tight_layout()
-    fig.savefig(OUT / "grafos.pdf")
+    fig.savefig(OUT / "grafos.pdf", bbox_inches="tight", pad_inches=0.02)
 
 
 def cost() -> None:
@@ -84,12 +93,13 @@ def cost() -> None:
                            edgecolors="0.15", linewidths=0.5)
     ax.axhline(0.5, color="0.6", lw=0.6, ls="--")
     ax.set_xticks(range(len(BASES)), [t.replace(" (aprox.)", "") for t, _ in BASES.values()])
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.1f}".replace(".", ","))  # vírgula decimal
     ax.set_ylabel("Custo por percentil")
     ax.scatter([], [], marker="o", facecolors="none", edgecolors="0.15", s=6, label="Contínuo")
     ax.scatter([], [], marker="s", color="0.15", s=6, label="Categórico")
     ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=6)
     fig.tight_layout()
-    fig.savefig(OUT / "custo.pdf")
+    fig.savefig(OUT / "custo.pdf", bbox_inches="tight", pad_inches=0.02)
 
 
 if __name__ == "__main__":
