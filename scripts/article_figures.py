@@ -69,7 +69,7 @@ def graphs() -> None:
                 node_size=[25 + 9 * g.degree(f) for f in nodes],
                 node_color=["0.15" if f in pos_set else "white" for f in nodes],
                 edgecolors="0.15", linewidths=0.6)
-        labels = {f: f.replace("_count", "").replace("_", " ") for f in g}
+        labels = {f: f.removesuffix("_count").replace("_", " ") for f in g}
         nx.draw_networkx_labels(g, {k: (x, y + 0.11) for k, (x, y) in pos.items()}, labels,
                                 ax=ax, font_size=4.5, font_family="serif")
         ax.set_ylim(-1.55, 1.3)

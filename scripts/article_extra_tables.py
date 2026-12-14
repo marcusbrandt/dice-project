@@ -5,7 +5,7 @@ Não roda o DiCE nem o PC: Lê `results/seeds/`, `results/weights/`, `results/v3
 tabelas impressas na tela.
 
 - Plausibilidade (Tabela IV) e base de Taiwan (Tabela VI) com média e desvio de 5 sementes.
-- Ranking completo: Acaso, detector, cada pontuação sozinha, regra "categórico primeiro",
+- Ranking completo: Acaso (precisão média esperada de uma ordem sorteada), detector, cada pontuação sozinha, regra "categórico primeiro",
   peso escolhido no Adult, uma por base, todas (deixa a base de fora) e oráculo.
 - Subgrupos: Número de clientes e taxa por condição.
 - Atributos fixados pelo detector em cada base, com o número de sementes.
@@ -34,6 +34,20 @@ from weights_analysis import (MAIN, SEEDS, SINGLES, ap, best, chance, grid,  # n
 
 SEEDS_DIR = ROOT / "results" / "seeds"
 OUT = ROOT / "results" / "article"
+
+
+def chance_random(features, ref: dict) -> float:
+    """Precisão média esperada de uma ordem sorteada, sem empates (valor exato).
+
+    Com p atributos, m deles na lista e H_p o p-ésimo número harmônico:
+    E[AP] = (m − 1)/(p − 1) + (p − m)/(p(p − 1))·H_p. É maior que a prevalência m/p
+    (`weights_analysis.chance`), que é a precisão média de uma ordem toda empatada.
+    """
+    universe = [f for f in features if f in ref.get("judged", features)]
+    positives = set(ref["immutable"]) | set(ref.get("increase_only", []))
+    p, m = len(universe), sum(f in positives for f in universe)
+    harmonic = sum(1 / k for k in range(1, p + 1))
+    return (m - 1) / (p - 1) + (p - m) / (p * (p - 1)) * harmonic
 
 
 def fmt(x: float, nd: int = 1) -> str:
@@ -105,7 +119,8 @@ def table_ranking() -> tuple[list[str], dict]:
         feats = list(nr[b][SEEDS[0]].index)
         cat = pd.Series({f: float(f in ds.categorical) for f in feats})
         cols = {
-            "acaso": [chance(feats, ref)] * len(SEEDS),
+            "acaso": [chance_random(feats, ref)] * len(SEEDS),
+            "prevalencia": [chance(feats, ref)] * len(SEEDS),
             "detector": [ap(nr[b][s].mean(axis=1), ref) for s in SEEDS],
             **{k: [ap_w(b, s, w, lst) for s in SEEDS] for k, w in SINGLES.items()},
             "categorico": [ap(cat, ref)] * len(SEEDS),
@@ -116,7 +131,8 @@ def table_ranking() -> tuple[list[str], dict]:
         }
         out[b] = {k: {"media": st.mean(v), "desvio": st.stdev(v)} for k, v in cols.items()}
         cells = [fmt(st.mean(v), 2) if k in ("acaso", "categorico")
-                 else f"{fmt(st.mean(v), 2)} ({fmt(st.stdev(v), 2)})" for k, v in cols.items()]
+                 else f"{fmt(st.mean(v), 2)} ({fmt(st.stdev(v), 2)})" for k, v in cols.items()
+                 if k != "prevalencia"]
         rows.append({"adult": "Adult", "german": "German", "compas": "COMPAS",
                      "taiwan": "Taiwan"}[b] + " & " + " & ".join(cells) + r" \\")
     out["peso_adult"] = list(w_adult)
@@ -158,7 +174,12 @@ def table_fixed() -> list[str]:
 
 def table_v3() -> list[str]:
     d = json.loads((ROOT / "results" / "v3" / "taiwan.json").read_text())
-    m, acaso = d["ap_media"], d["acaso"]
+    feats = get_dataset("taiwan").features
+    # Médias das sementes sem arredondar (`ap_media` do JSON tem 3 casas: 0,1252 virava 0,12)
+    per = pd.DataFrame(d["ap_por_semente"])
+    m = {l: per[per.lista == l].drop(columns=["lista", "semente"]).mean().to_dict()
+         for l in d["ap_media"]}
+    acaso = {l: chance_random(feats, REFERENCES["taiwan"][l]) for l in m}
     names = [("congelado", "Detector"), ("v3", "Versão corrigida"),
              ("v3_0.4/0.4/0.2", "Corrigida, 0,4/0,4/0,2"),
              ("categorico_primeiro", "Categórico primeiro")]

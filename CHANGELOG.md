@@ -13,6 +13,50 @@ Categorias usadas em cada entrada:
 - **Decisões:** Escolhas de método ou de protocolo, com o motivo.
 - **Pendências:** O que ficou em aberto.
 
+## 2026-12-14: Terceira revisão externa aplicada ao artigo (D62)
+
+Cada ponto foi conferido no código, nos resultados ou na fonte antes de mudar o texto.
+
+- **D62. Acaso da precisão média:** O "acaso" era a fração de atributos da lista (m/p), que é a
+  precisão média de uma ordem toda empatada. A de uma ordem sorteada é maior:
+  (m−1)/(p−1) + (p−m)/(p(p−1))·H_p (conferida por simulação). Fica 0,39 no Adult, 0,27 no
+  German Credit, 0,62 no COMPAS e 0,24 na base de Taiwan (janela móvel). O detector fica
+  abaixo do acaso também no German Credit (0,24); o sinal como ranking passa a ser "bem acima
+  no Adult (desenvolvimento), pouco acima no COMPAS, abaixo no German Credit e na Taiwan".
+  As seções antigas do README que dizem "aleatório" usam m/p. `article_extra_tables.py`
+  ganhou `chance_random`; a tabela da versão corrigida usa as médias sem arredondar
+  (detector na lista do StEP: 0,13, não 0,12).
+- **Discretização do PC:** `pd.qcut(..., duplicates="drop")` funde faixas repetidas. Os
+  atributos de MAD zero do Adult e do COMPAS e `num_dependents` do German Credit viram uma
+  única faixa e ficam sem ligações por construção (`existing_credits`, duas faixas). Entrou no
+  método e no mecanismo da discussão.
+- **Subgrupos:** `scripts/subgroups.py` calculava a diferença com as taxas já arredondadas
+  (4 casas). Agora usa as taxas sem arredondar: German idade original −30,0 (era −29,9),
+  Adult idade manual +15,8 (+15,7), COMPAS raça detector +12,1 (+12,0), German trabalhador
+  estrangeiro original −62,4 (−62,5, fora do artigo). Ressalvas de MAD zero e do teto no texto.
+- **Taiwan:** Vizinho mais próximo e "sem MAD zero" pela janela móvel (já gravados no
+  `posthoc.json`); os atributos de MAD zero são PAY_2 a PAY_6. McNemar do detector contra o
+  `age_only` pela janela móvel: p < 0,001 nas 5 sementes. Kappa com cada grupo mensal como
+  um item: 0,74 (era 0,51 com as 23 colunas).
+- **Apêndice D:** O teto explica 21 dos 43 pontos da queda do detector no COMPAS entre as
+  redes (115 → 220 clientes no teto; 46,6% → 3,2%), não toda a diferença.
+- **Texto:** Resumo e contribuições ("de forma consistente"; COMPAS separado do Adult); limiar
+  de maior F1 na semente 42; Eq. (1) é a do `gradient` (o `genetic` usa validade, distância e
+  esparsidade, conferido em `dice_genetic.compute_loss`); filtro de 0,1% mais rígido nas
+  bases grandes; escala do R² e do McFadden por tipo; fontes do consenso por base e regra de
+  empate; cegamento qualificado; legenda da lista do grupo do German (2 de 3 votos); pesos
+  0,4/0,4/0,2 definidos; Eq. (5) é exata na versão estável (a causal-learn não interrompe os
+  testes); validade externa separa ranking e geração; pré-processamento das bases; desvio
+  do Adult na Tabela IV (12,9); figura com "native country".
+- **Referências novas, conferidas no Crossref ou no DOI:** Wachter et al. (2018), Karimi et
+  al. (2023, survey), Venkatasubramanian e Alfano (2020), Kasirzadeh e Smart (2021) e as
+  fontes de Adult, German Credit e COMPAS. Bibliografia reordenada pela citação (39 itens).
+- **Não aplicado:** arXiv de [6], [7] e [23] (conferidos: setembro e outubro de 2026, e a
+  ElliCE está na NeurIPS 2025 pelo próprio arXiv); "Stępka" (renderiza certo, o defeito era
+  da extração de texto); cortes para 9 páginas (ficam para a etapa de cortes). Subgrupos sem
+  MAD zero exigem refazer a pós-geração com saída por cliente.
+- O artigo passou de 12 para 13 páginas.
+
 ## 2026-12-14: Fonte das figuras do artigo
 
 - `scripts/article_figures.py`: As figuras usavam DejaVu (parecia fonte de máquina de

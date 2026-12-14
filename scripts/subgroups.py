@@ -80,9 +80,11 @@ def analyse(root: Path, metric: str = METRIC, bases: list[str] | None = None) ->
                     other = others[0]
                     seed_gap = (df[df[g] == ref].groupby("seed")[METRIC].mean()
                                 - df[df[g] == other].groupby("seed")[METRIC].mean()).dropna()
-                    gap = levels[ref]["taxa"] - levels[other]["taxa"]
+                    # Diferença com as taxas sem arredondar (a taxa gravada tem 4 casas).
+                    gap = (df.loc[df[g] == ref, METRIC].mean()
+                           - df.loc[df[g] == other, METRIC].mean())
                     entry["diferença"] = {
-                        "entre": f"{ref} − {other}", "pontos": round(100 * gap, 1),
+                        "entre": f"{ref} − {other}", "pontos": round(float(100 * gap), 1),
                         "mesmo_sinal": int((np.sign(seed_gap) == np.sign(gap)).sum()),
                         "sementes": int(len(seed_gap)),
                     }

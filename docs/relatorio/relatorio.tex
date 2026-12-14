@@ -81,8 +81,10 @@ automaticamente, a partir dos dados apenas, e passados ao DiCE como restrições
 detector com três pontuações (grafo causal, previsibilidade condicional e custo por
 percentil). Comparamos as restrições que ele gera com o DiCE original, com listas
 publicadas de restrições e com um controle que só fixa a idade, em quatro bases de crédito e justiça, uma de
-desenvolvimento e três de teste. O detector não supera esse controle em nenhuma base de
-teste, e, no Adult e no COMPAS, os ganhos aparentes vinham de contrafactuais implausíveis. Outros pesos para as pontuações, um
+desenvolvimento e três de teste. O detector não supera esse controle de forma consistente em
+nenhuma base de teste. No Adult, os ganhos aparentes sobre o DiCE original vinham de
+contrafactuais implausíveis, e, no COMPAS, quase todas as saídas que o detector oferece também
+são implausíveis. Outros pesos para as pontuações, um
 detector treinado em cada base e uma versão com a escala do custo corrigida também não
 resolveram. Em dados transversais, em que cada pessoa aparece uma única vez, o detector mede
 o quanto os atributos estão ligados entre si e quanto custa mudá-los, mas não se eles podem
@@ -111,7 +113,8 @@ A literatura trata esse problema com restrições definidas por pessoas~\cite{ma
 cdice2022} ou aprendidas de trajetórias ao longo do tempo~\cite{asemota2024}. Nossa pergunta
 central é se conseguimos descobrir automaticamente quais atributos fixar. A proposta é
 estimar, para cada atributo, uma pontuação de dificuldade de mudança com base apenas nos dados de treino, e passar os mais difíceis ao DiCE pelos parâmetros públicos da biblioteca, sem
-modificá-la. O detector decide apenas se um atributo fica fixo ou livre. Restrições de
+modificá-la. Só o limiar que separa fixos de livres usa uma lista de referência. Ele foi
+escolhido uma única vez, no Adult, e mantido nas outras bases. O detector decide apenas se um atributo fica fixo ou livre. Restrições de
 direção, como ``só aumenta'', ficam fora do seu alcance.
 
 As contribuições são três:
@@ -120,9 +123,9 @@ As contribuições são três:
   fixa só a idade. A regra foi fixada no Adult antes das bases de teste, com
   protocolo e previsões registrados antes de carregar a base de Taiwan, e cada base roda com
   cinco sementes.
-  \item Um resultado negativo, com a explicação. O detector não supera o controle que fixa
-  só a idade, e, no Adult e no COMPAS, os ganhos aparentes vêm de contrafactuais
-  implausíveis. Ele capta o grau de ligação entre os atributos e o custo de mudá-los, não a possibilidade
+  \item Um resultado negativo, com a explicação. O detector não supera de forma consistente o
+  controle que fixa só a idade. No Adult, os ganhos aparentes vêm de contrafactuais
+  implausíveis, e, no COMPAS, quase todas as saídas que ele oferece também são. Ele capta o grau de ligação entre os atributos e o custo de mudá-los, não a possibilidade
   de mudança.
   \item Um estudo numa base com histórico mensal de pagamento, com um detector que observa
   a mudança ao longo dos meses e uma lista de restrições feita por cada autor em separado.
@@ -157,10 +160,12 @@ al.~\cite{kothari2024} vão além e mostram que o próprio classificador pode n�
 recurso algum dentro do que a pessoa consegue alcançar.
 Nguyen et al.~\cite{frpd2023} lembram que as restrições ainda dependem de um especialista. O
 DiCE-Extended~\cite{diceext2025} deixa a busca do DiCE mais robusta, mas também recebe os
-imutáveis definidos à mão.
+imutáveis definidos à mão. Métodos que buscam contrafactuais perto dos dados reais, como o
+MCCE~\cite{mcce2021}, evitam parte dos contrafactuais implausíveis, mas também recebem a lista
+de atributos fixos.
 
 \textbf{A base de Taiwan.} A base de inadimplência de Yeh e Lien~\cite{yeh2009} aparece em
-trabalhos de recurso, isto é, sobre o que o cliente pode fazer para mudar a decisão, com
+trabalhos de recurso~\cite{karimi2023survey}, isto é, sobre o que o cliente pode fazer para mudar a decisão, com
 listas escritas à mão. Ustun et al.~\cite{ustun2019} fixam estado
 civil, idade e histórico de atraso, e o StEP~\cite{hamer2024} fixa estado civil, idade e sexo. Os dois tratam a escolaridade
 como atributo que só aumenta. O MACE~\cite{karimi2020} usa a base sem lista própria. Nenhum deles usa os seis meses
@@ -173,7 +178,7 @@ de histórico para decidir o que pode mudar.
 
 \subsection{Formulação}
 Seja $f:\mathcal{X}\to\{0,1\}$ o classificador, com 1 como classe desejada (crédito
-aprovado), e $x$ um cliente com $f(x)=0$. O DiCE~\cite{mothilal2020} busca $k$
+aprovado, renda acima de US\$~50 mil no Adult ou não reincidência no COMPAS), e $x$ um cliente com $f(x)=0$. O DiCE~\cite{mothilal2020} busca $k$
 contrafactuais $c_1,\dots,c_k$ minimizando
 \begin{equation}
 \frac{1}{k}\sum_{i=1}^{k}\ell\big(f(c_i),1\big)
@@ -188,12 +193,15 @@ d(c,x)=\frac{1}{|C|}\sum_{j\in C}\frac{|c_j-x_j|}{\MAD_j}
 \label{eq:dist}
 \end{equation}
 com $C$ e $D$ os atributos contínuos e categóricos e $\MAD_j$ o desvio absoluto mediano no
-treino. Quando $\MAD_j=0$, o DiCE usa peso 1 no lugar de $1/\MAD_j$ (Seção~\ref{sec:config}). Um atributo fixo fica fora da busca (parâmetro \texttt{features\_to\_vary}). Já um atributo
+treino. A ponderação pelo inverso do MAD vem de Wachter et al.~\cite{wachter2018}. Quando $\MAD_j=0$, o DiCE usa peso 1 no lugar de $1/\MAD_j$ (Seção~\ref{sec:config}). Um atributo fixo fica fora da busca (parâmetro \texttt{features\_to\_vary}). Já um atributo
 que ``só aumenta'', como a idade, pode subir mas não descer, e a busca aceita para ele, em
 cada cliente, valores entre o atual, $x_j$, e o maior do treino, $\max_j$ (parâmetro
 \texttt{permitted\_range}). Num categórico com ordem, como a escolaridade, a faixa são as
 categorias iguais ou acima da atual. Os pesos $\lambda_1$ e $\lambda_2$ ficam no padrão da
-biblioteca.
+biblioteca. A Eq.~\eqref{eq:dice} é a formulação do artigo do DiCE, usada pelo método
+\texttt{gradient}. O método \texttt{genetic}, o principal aqui (Seção~\ref{sec:config}),
+minimiza a perda de validade, a mesma distância e um termo de esparsidade, sem o termo de
+diversidade.
 
 Dada uma lista de referência com imutáveis $I$ e ``só aumenta'' $U$, um contrafactual é
 \emph{acionável}, $A(c,x)$, se $c_j=x_j$ para $j\in I$ e $c_j\geq x_j$ para $j\in U$. A métrica
@@ -206,7 +214,9 @@ A(c,x_n),\ P(c,x_n)\big],
 com $\mathcal{C}_n$ os contrafactuais do cliente $n$ e $P(c,x_n)$ verdadeiro quando o
 contrafactual é plausível para esse cliente. Descartamos o contrafactual que cria, entre dois
 atributos categóricos, uma combinação de valores que quase não existe no treino (menos de 0,1\% das pessoas) e que o cliente não
-tinha, como sexo masculino com ``esposa'' na relação familiar.
+tinha, como sexo masculino com ``esposa'' na relação familiar. Como o corte é uma fração, ele
+é mais rígido nas bases grandes. No German Credit, com 800 pessoas no treino, só são
+descartadas as combinações que nunca aparecem.
 
 \subsection{Detector}
 Para cada atributo $j$, calculamos três pontuações. Todas são calculadas nos dados de treino, sem a variável de saída e sem as listas de
@@ -218,7 +228,10 @@ cliente ultrapasse uma parte grande da população para mudá-lo. A hipótese n�
   \item \textbf{Grafo causal.} Mede quantos outros atributos estão ligados a $j$. O algoritmo PC~\cite{spirtes1991}, na versão
   estável~\cite{colombo2014}, mantém ligados dois atributos que continuam dependentes mesmo
   quando se controla por outros atributos. Usamos o teste $G^2$, com nível de significância
-  de 0,05 e os atributos contínuos divididos em quintis. Nos estratos com linhas ou colunas
+  de 0,05 e os atributos contínuos divididos em quintis. Quando muitas pessoas têm o mesmo
+valor, as bordas dos quintis se repetem e as faixas se fundem. Nos atributos de MAD zero do
+Adult e do COMPAS e no número de dependentes do German Credit, sobra uma única faixa, e o
+atributo fica sem ligações por construção. Nos estratos com linhas ou colunas
   vazias, os graus de liberdade descontam essas linhas e colunas. A pontuação considera
   apenas o esqueleto, isto é, as ligações sem a direção, e é a fração dos outros
   atributos ligados a $j$, $s^{\mathrm{c}}_j=\deg(j)/(p-1)$, com $p$ o número de atributos.
@@ -228,6 +241,9 @@ cliente ultrapasse uma parte grande da população para mudá-lo. A hipótese n�
   usamos o pseudo-$R^2$ de McFadden~\cite{mcfadden1974},
   $1-\mathcal{L}_{\mathrm{modelo}}/\mathcal{L}_{\mathrm{marginal}}$, com $\mathcal{L}$ a
   log-perda e as probabilidades limitadas a no mínimo $10^{-6}$. Os valores são limitados ao intervalo de 0 a 1.
+  As duas medidas não têm a mesma escala. Na mediana, os categóricos ficam abaixo dos
+  contínuos no German Credit, no COMPAS e na base de Taiwan, e acima no Adult, e não
+  separamos quanto disso vem da medida.
   \item \textbf{Custo por percentil}~\cite{ustun2019}\textbf{.} Mede que parte da população o
   cliente ultrapassa ao mudar o atributo em um MAD,
   $s^{\mathrm{p}}_j=\mathbb{E}\big[F_j(x_j+\MAD_j)-F_j(x_j)\big]$, com $F_j$ a distribuição
@@ -247,8 +263,8 @@ As pontuações são recalculadas em cada base e em cada semente, sempre com os 
 correspondentes. O que é igual em todas as bases é a regra que transforma as pontuações
 em restrições, ou seja, a média simples e o limiar de 0,6. A média com pesos iguais foi
 definida antes dos experimentos, porque não havia motivo para preferir uma pontuação a
-outra. O limiar foi escolhido no Adult, no melhor ponto da curva de precisão e revocação
-contra o consenso das listas publicadas, descrito mais adiante. Não o ajustamos nas outras bases, porque o único gabarito
+outra. O limiar foi escolhido no Adult, na semente 42, como o de maior F1 contra o consenso das
+listas publicadas, descrito mais adiante. Não o ajustamos nas outras bases, porque o único gabarito
 disponível são as listas de referência, que usamos na avaliação.
 
 Uma variante, o \emph{detector + fundo}, recebe também quais atributos são raízes do grafo,
@@ -297,9 +313,12 @@ contrafactuais por cliente. São elas:
   \item Na base de Taiwan, o \textbf{detector temporal} e sua variante.
 \end{itemize}
 
-\textbf{Listas publicadas.} Usamos um conjunto de listas de trabalhos anteriores, cada uma
-conferida no artigo de origem~\cite{cdice2022,carla2021,ceocl2022,ensemble2024,ellice2026,
-mcce2021}. O \emph{consenso} reúne os atributos marcados por pelo menos metade delas. Ele
+\textbf{Listas publicadas.} Usamos listas de trabalhos anteriores, cada uma conferida no
+artigo de origem. O \emph{consenso} de cada base reúne os atributos marcados por pelo menos
+metade das listas daquela base. São quatro no Adult~\cite{cdice2022,carla2021,ensemble2024,mcce2021},
+quatro no German Credit~\cite{cdice2022,ceocl2022,ensemble2024,ellice2026} e duas no
+COMPAS~\cite{carla2021,ensemble2024}. Quando as listas divergem entre imutável e só aumenta,
+vale o tipo da maioria e, no empate, só aumenta. Ele
 fixa idade, raça e sexo no Adult, idade, sexo, raça e grau da acusação no COMPAS, e sexo com
 estado civil e trabalhador estrangeiro no German Credit, em que a idade só aumenta. As
 listas divergem muito. No German Credit, conforme a lista usada, a fração de contrafactuais
@@ -315,8 +334,10 @@ Fleiss~\cite{fleiss1971},
 $\kappa=(\bar P-\bar P_e)/(1-\bar P_e)$, com $\bar P$ a concordância média observada e
 $\bar P_e=\sum_m \pi_m^2$ a esperada ao acaso, em que $\pi_m$ é a proporção das marcações na
 categoria $m$. O kappa é calculado sobre todas as colunas da base, inclusive as 18 mensais da
-base de Taiwan. Os autores preencheram as listas sem saber
-quais atributos o detector fixava. Nas três primeiras bases, a referência principal continua
+base de Taiwan, em que a decisão sobre o histórico conta 18 vezes. Os autores preencheram as
+listas sem consultar quais atributos o detector fixava. Na base de Taiwan, isso aconteceu
+antes de qualquer rodada. Nas três primeiras bases, depois do desenvolvimento no Adult e das
+primeiras rodadas no German Credit e no COMPAS. Nas três primeiras bases, a referência principal continua
 sendo o consenso publicado, definido antes, e a lista do grupo é uma avaliação adicional. Na
 base de Taiwan, a lista do grupo é a referência principal.
 
@@ -345,7 +366,8 @@ StEP~\cite{hamer2024} & Estado civil, idade, sexo & Escolaridade \\
 \begin{table}[t]
 \centering
 \caption{Listas de referência das três primeiras bases: Consenso das publicações
-(principal) e lista do grupo.}
+(principal) e lista do grupo. No German Credit, o atributo que combina sexo e estado civil
+ficou mutável na lista do grupo porque dois dos três autores o marcaram assim.}
 \label{tab:lists3}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}}
@@ -375,15 +397,17 @@ COMPAS, grupo & Sexo, raça, grau da acusação, três contagens juvenis & Idade
 \toprule
 Base & Linhas & Atrib. (cont./cat.) & Papel & Negados \\
 \midrule
-Adult & 45.222 & 12 (4/8) & Desenvolvimento & 100 \\
-German & 1.000 & 20 (7/13) & Teste & 44--59 \\
-COMPAS & 6.172 & 8 (5/3) & Teste & 100 \\
+Adult~\cite{adult1996} & 45.222 & 12 (4/8) & Desenvolvimento & 100 \\
+German~\cite{german1994} & 1.000 & 20 (7/13) & Teste & 44--59 \\
+COMPAS~\cite{compas2016} & 6.172 & 8 (5/3) & Teste & 100 \\
 Taiwan~\cite{yeh2009} & 30.000 & 23 (20/3) & Teste & 100 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:bases} resume as bases. O modelo é uma rede MLP do scikit-learn com uma camada de 20 neurônios, como no artigo do
+A Tabela~\ref{tab:bases} resume as bases. No Adult, removemos as linhas com valor faltante, o
+peso amostral do censo e a escolaridade numérica, que repete a categórica. No COMPAS,
+aplicamos os filtros da análise original da ProPublica. O modelo é uma rede MLP do scikit-learn com uma camada de 20 neurônios, como no artigo do
 DiCE, com os contínuos padronizados e os categóricos em codificação one-hot. Na semente 42, a AUC é 0,90 no Adult, 0,75
 no German Credit, 0,73 no COMPAS e 0,78 na base de Taiwan. Cada base roda com cinco sementes
 (42, 1, 2, 3 e 4), que mudam a divisão dos dados, o modelo e os clientes. Em cada semente,
@@ -414,8 +438,10 @@ que o detector dá aos atributos, do mais difícil para o mais fácil de mudar. 
 precisão média contra a lista de referência, em que contam como atributos da lista os
 imutáveis e os que só aumentam. Ela vale 1 quando todos eles aparecem antes dos outros.
 Atributos empatados formam um bloco, e cada atributo da lista no bloco recebe a precisão do
-fim do bloco. Uma ordem sorteada fica, em média, na fração de atributos da
-lista, que chamamos de acaso.
+fim do bloco. Chamamos de \emph{acaso} a precisão média esperada de uma ordem
+sorteada. Com $p$ atributos, $m$ deles na lista, ela vale
+$\frac{m-1}{p-1}+\frac{p-m}{p(p-1)}\sum_{i=1}^{p}\frac{1}{i}$, acima da fração $m/p$ de
+atributos da lista, que é a precisão média de uma ordem toda empatada.
 
 \textbf{Protocolo.} O Adult é a base de desenvolvimento, em que escolhemos o limiar do
 detector. Os resultados do Adult, portanto, não são de teste. German Credit, COMPAS e Taiwan são bases de teste. Nelas, o detector é calculado
@@ -439,9 +465,10 @@ em todas as sementes, por 18 e 24 pontos. Na comparação cliente a cliente, o
 \texttt{age\_only} é melhor com $p<0{,}05$ em 3 de 5 sementes do Adult e em todas as do
 COMPAS. Nenhuma diferença é significativa no German Credit.
 
-Como \emph{ranking}, o detector tem algum sinal. A precisão média contra o consenso fica acima do
-acaso nas três primeiras bases (Tabela~\ref{tab:ranking}). No COMPAS, porém, parte desse sinal vem apenas do tipo do atributo, e, na base de Taiwan, o detector fica abaixo do acaso
-(Seção~\ref{sec:ranking}).
+Como \emph{ranking}, o sinal do detector é fraco. A precisão média contra o consenso fica bem
+acima do acaso no Adult, a base de desenvolvimento, e pouco acima no COMPAS, em que parte do
+sinal vem apenas do tipo do atributo. No German Credit e na base de Taiwan, ela fica abaixo
+do acaso (Tabela~\ref{tab:ranking} e Seção~\ref{sec:ranking}).
 
 \begin{table}[t]
 \centering
@@ -454,7 +481,7 @@ Condição & German & Adult & COMPAS \\
 \midrule
 Original & 62,2 (5,2) & 62,6 (6,2) & 74,4 (2,4) \\
 Manual & 100,0 (0,0) & 94,8 (0,8) & 65,4 (20,5) \\
-Detector & 88,0 (6,4) & 71,2 (13,0) & 46,6 (17,4) \\
+Detector & 88,0 (6,4) & 71,2 (12,9) & 46,6 (17,4) \\
 Detector + fundo & 88,6 (5,0) & 74,2 (10,9) & 67,0 (17,4) \\
 \texttt{age\_only} & 87,6 (2,8) & 89,2 (2,8) & 70,8 (13,4) \\
 \bottomrule
@@ -550,7 +577,7 @@ custo baixo para ficar lá, porque o atributo tem MAD zero. Nas bases de teste, 
 detector perde também com o \texttt{gradient}\apx{ (Apêndice~\ref{apx:busca})}{}. Portanto, o resultado não parece depender do método de busca.
 
 No COMPAS, o teto pesa sobre a condição manual. Na rede do scikit-learn, de 13 a 65 clientes por semente (173 no total) atingem o limite de
-consultas nessa condição. Na rede PyTorch, com o
+consultas nessa condição. São exatamente os clientes que ficam sem saída nela (34,6\%). Na rede PyTorch, com o
 \texttt{genetic}, são de 48 a 68 por semente (301 no total) na condição manual e de 38 a 52
 (220) na do detector. Nessa mesma rede, o \texttt{gradient}, que não tem teto, acha saída
 para 219 desses 301 clientes da condição manual, mas para nenhum dos 220 do detector. Assim,
@@ -568,7 +595,10 @@ sinal se repete nas cinco sementes. Uma explicação compatível com a tabela é
 clientes, a saída sugerida muda justamente o atributo protegido. Fixar só a idade fecha a
 diferença de idade, mas a de raça sobe para 55,5 pontos, o que indica que o DiCE passa a
 sugerir mudar a raça. A lista manual reduz as três diferenças.
-O detector também, mas a de raça continua em 15,7 pontos.
+O detector também, mas a de raça continua em 15,7 pontos. Duas ressalvas valem para a tabela.
+As taxas do detector no Adult e no COMPAS incluem os contrafactuais de MAD zero vistos acima.
+No COMPAS, as diferenças da condição manual vêm de clientes que atingiram o teto, e não de
+clientes que comprovadamente não têm saída.
 
 A diferença de idade vai no sentido contrário no German Credit, onde os mais velhos têm menos
 saída no original (55,5\% contra 85,5\%) porque o DiCE diminui a idade em 56\% dos
@@ -586,15 +616,15 @@ mais saída. A diferença é calculada antes de arredondar as taxas.}
 Base & Subgrupo & Original & Manual & Detector & \texttt{age\_only} \\
 \midrule
 German & Sexo & $+4{,}5$ & $0{,}0$ & $+0{,}5$ & $+1{,}6$ \\
- & Idade & $-29{,}9$ & $0{,}0$ & $-3{,}5$ & $+5{,}4$ \\
+ & Idade & $-30{,}0$ & $0{,}0$ & $-3{,}5$ & $+5{,}4$ \\
 \midrule
 Adult & Sexo & $+15{,}4$ & $-4{,}2$ & $+1{,}4$ & $+7{,}0$ \\
- & Idade & $+56{,}7$ & $+15{,}7$ & $+2{,}3$ & $+4{,}8$ \\
+ & Idade & $+56{,}7$ & $+15{,}8$ & $+2{,}3$ & $+4{,}8$ \\
  & Raça & $+49{,}0$ & $+12{,}5$ & $+15{,}7$ & $+55{,}5$ \\
 \midrule
 COMPAS & Sexo & $-18{,}4$ & $-25{,}8$ & $-29{,}4$ & $-12{,}6$ \\
  & Idade & $+33{,}0$ & $+57{,}0$ & $+16{,}3$ & $+45{,}9$ \\
- & Raça & $+7{,}6$ & $+17{,}9$ & $+12{,}0$ & $-2{,}1$ \\
+ & Raça & $+7{,}6$ & $+17{,}9$ & $+12{,}1$ & $-2{,}1$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -615,8 +645,9 @@ principal. Como a leitura contrária também é razoável, reportamos ainda a \e
 móvel}, em que essas colunas são os últimos seis meses e podem mudar
 (Tabela~\ref{tab:twlists}). A Tabela~\ref{tab:taiwan} mostra as oito condições nas duas
 leituras e nas listas publicadas. A concordância entre os autores foi de 0,51 nessa base,
-contra 0,82 no Adult, 0,57 no German Credit e 0,16 no COMPAS. No COMPAS e na base de Taiwan,
-as divergências se concentram no histórico.
+contra 0,82 no Adult, 0,57 no German Credit e 0,16 no COMPAS. Contando cada grupo de seis
+colunas mensais como um único item, ela sobe para 0,74 na base de Taiwan. No COMPAS e na base
+de Taiwan, as divergências se concentram no histórico.
 
 \begin{table*}[t]
 \centering
@@ -660,7 +691,12 @@ foi de 0,29 na situação do pagamento e de 0,67 a 0,70 no
 valor pago. No valor da fatura, ficou entre 0,103 e 0,106, muito próxima do limiar de 0,10.
 
 O detector não supera o controle. Pela janela móvel, ele fica em 62,2\%, no nível do
-original e 29,6 pontos abaixo do \texttt{age\_only}, pior em todas as sementes. Ele fixa
+original e 29,6 pontos abaixo do \texttt{age\_only}, pior em todas as sementes, com
+$p<0{,}001$ no teste de McNemar em cada uma. Pelo vizinho mais próximo, as frações da janela
+móvel quase não mudam. Os atributos de MAD zero dessa base são a situação do pagamento nos
+cinco meses mais antigos, justamente o que a janela móvel permite mudar. Sem os
+contrafactuais que a mudam, todas as condições caem para 18\% a 40\%, e o detector continua
+abaixo do \texttt{age\_only} (18,6\% contra 29,4\%). Ele fixa
 sempre o limite de crédito, dois valores pagos e de duas a quatro faturas, mas nunca a
 situação do pagamento. O detector + fundo varia muito entre sementes, de 36\% a 94\%.
 
@@ -699,7 +735,8 @@ Taiwan (sexo, escolaridade e estado civil, já que a situação do pagamento ent
 No COMPAS, essa regra fica acima do detector, e
 o custo sozinho recupera a ordem correta apenas por separar os tipos. Portanto, parte do sinal do
 detector nessa base não vem de medir dificuldade. No Adult e no German Credit, a fração de atributos da lista entre os categóricos (2 de 8 e
-2 de 13) é a mesma do total, e a regra fica no nível do acaso. Isso não muda a
+2 de 13) é a mesma do total. A regra não separa nada e fica na precisão média de uma ordem
+toda empatada, abaixo do acaso. Isso não muda a
 conclusão principal, que se apoia na geração de contrafactuais e no controle que fixa apenas a idade.
 
 \begin{table*}[t]
@@ -712,15 +749,17 @@ conclusão principal, que se apoia na geração de contrafactuais e no controle 
 Base & Acaso & Detector & Só grafo & Só $R^2$ & Só custo & Categ. & Escolhido & Uma por & Todas & Oráculo \\
  & & & & & & primeiro & no Adult & base & & \\
 \midrule
-Adult & 0{,}25 & 0{,}73 (0{,}09) & 0{,}77 (0{,}05) & 0{,}42 (0{,}01) & 0{,}31 (0{,}00) & 0{,}25 & 0{,}95 (0{,}07) & 0{,}73 (0{,}10) & 0{,}31 (0{,}00) & 0{,}95 (0{,}07) \\
-German & 0{,}15 & 0{,}24 (0{,}03) & 0{,}42 (0{,}07) & 0{,}18 (0{,}01) & 0{,}46 (0{,}00) & 0{,}15 & 0{,}36 (0{,}11) & 0{,}13 (0{,}02) & 0{,}36 (0{,}11) & 0{,}47 (0{,}01) \\
-COMPAS & 0{,}50 & 0{,}68 (0{,}00) & 0{,}70 (0{,}00) & 0{,}42 (0{,}01) & 1{,}00 (0{,}00) & 0{,}88 & 0{,}80 (0{,}00) & 0{,}68 (0{,}00) & 0{,}68 (0{,}00) & 1{,}00 (0{,}00) \\
-Taiwan & 0{,}13 & 0{,}10 (0{,}00) & 0{,}11 (0{,}01) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) & 0{,}49 & 0{,}10 (0{,}00) & 0{,}80 (0{,}02) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) \\
+Adult & 0{,}39 & 0{,}73 (0{,}09) & 0{,}77 (0{,}05) & 0{,}42 (0{,}01) & 0{,}31 (0{,}00) & 0{,}25 & 0{,}95 (0{,}07) & 0{,}73 (0{,}10) & 0{,}31 (0{,}00) & 0{,}95 (0{,}07) \\
+German & 0{,}27 & 0{,}24 (0{,}03) & 0{,}42 (0{,}07) & 0{,}18 (0{,}01) & 0{,}46 (0{,}00) & 0{,}15 & 0{,}36 (0{,}11) & 0{,}13 (0{,}02) & 0{,}36 (0{,}11) & 0{,}47 (0{,}01) \\
+COMPAS & 0{,}62 & 0{,}68 (0{,}00) & 0{,}70 (0{,}00) & 0{,}42 (0{,}01) & 1{,}00 (0{,}00) & 0{,}88 & 0{,}80 (0{,}00) & 0{,}68 (0{,}00) & 0{,}68 (0{,}00) & 1{,}00 (0{,}00) \\
+Taiwan & 0{,}24 & 0{,}10 (0{,}00) & 0{,}11 (0{,}01) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) & 0{,}49 & 0{,}10 (0{,}00) & 0{,}80 (0{,}02) & 0{,}09 (0{,}00) & 0{,}85 (0{,}02) \\
 \bottomrule
 \end{tabular}
 \\[2pt]
 \parbox{0.95\textwidth}{\footnotesize Lista de consenso; na base de Taiwan, a janela móvel
-(na lista do grupo, 21 de 23 atributos são da lista). Só grafo, só $R^2$ e só custo usam uma pontuação sozinha. Escolhido no Adult é o melhor peso
+(na lista do grupo, 21 de 23 atributos são da lista). Acaso é a precisão média esperada de
+uma ordem sorteada. A de uma ordem toda empatada, igual à fração de atributos da lista, é
+0,25, 0,15, 0,50 e 0,13. Só grafo, só $R^2$ e só custo usam uma pontuação sozinha. Escolhido no Adult é o melhor peso
 na lista de consenso do Adult (0,8 no grafo e 0,2 no custo), aplicado a todas as bases. Em Uma por base, os pesos são escolhidos na
 própria base, sem o atributo avaliado. No empate, vale o peso mais perto de pesos iguais pela
 distância euclidiana. Em Todas, são os de maior média nas listas principais das outras bases
@@ -738,8 +777,8 @@ atributo é pontuado com os pesos que melhor ordenam os outros atributos da mesm
 ele, numa grade de 66 combinações com passo de 0,1. No empate, vale o peso mais perto de
 pesos iguais. As pontuações dos atributos, cada uma calculada com seus próprios pesos, formam
 então uma única ordem.
-O resultado repete o do detector com pesos iguais no Adult e no COMPAS e cai abaixo do acaso
-no German Credit. No COMPAS, seis dos oito atributos recebem os pesos do oráculo, mas a
+O resultado repete o do detector com pesos iguais no Adult e no COMPAS e cai ainda mais no
+German Credit. No COMPAS, seis dos oito atributos recebem os pesos do oráculo, mas a
 idade e os antecedentes recebem outros, e juntar pontuações com pesos diferentes desfaz o
 acerto. Na base de Taiwan, sobe de 0,10 para 0,80, mas os pesos escolhidos ficam quase todos no
 custo. Como o custo separa os atributos pelo tipo, o que o treino aprende é o tipo do
@@ -780,7 +819,8 @@ conhecimento sobre o significado da coluna, que não aparece numa tabela de um �
 momento. Os resultados do Adult e do COMPAS sugerem um mecanismo. A busca do DiCE não considera as
 ligações entre atributos, só a perda do modelo e a distância da Eq.~\eqref{eq:dist}. Os atributos muito ligados aos outros tendem a pesar também no classificador, e, quando o detector os
 fixa, sobram para mudar a decisão os atributos livres de custo baixo na distância, como os
-de MAD zero. Daí os ganhos de capital do Adult e as infrações juvenis do COMPAS.
+de MAD zero. Esses atributos também ficam sem ligações no grafo, porque viram uma única faixa
+na discretização, e por isso o detector tende a deixá-los livres. Daí os ganhos de capital do Adult e as infrações juvenis do COMPAS.
 
 \textbf{O peso da idade.} A métrica premia não mexer em atributo imutável. Como o DiCE
 original muda a idade de muitos clientes (de todos, no German Credit), fixar apenas a idade
@@ -793,6 +833,10 @@ Ustun et al. fixam o histórico de atraso e o StEP não. É nele também que os 
 divergiram. E é dessa escolha que depende a resposta na base de Taiwan, de 0\% a 64\% dos
 clientes com saída no DiCE original. O detector temporal mede o que muda dentro da pessoa,
 mas não diz se é aceitável pedir que o cliente mude o histórico daqui para frente.
+Venkatasubramanian e Alfano~\cite{venkat2020} tratam o recurso como uma questão sobre o que
+se pode razoavelmente pedir a uma pessoa. Kasirzadeh e Smart~\cite{kasirzadeh2021}
+questionam tratar categorias sociais, como raça e sexo, como variáveis que um contrafactual
+pode mudar.
 
 \textbf{Por que os dados de um único momento não bastam.} Considere duas bases com a mesma distribuição conjunta. Na primeira, uma das colunas é o sexo. Na segunda, a coluna com
 a mesma distribuição e as mesmas relações com as outras é ``tem conta poupança''. Um detector que depende só da distribuição dos dados dá a mesma resposta nas duas bases, mas a coluna é imutável na primeira
@@ -840,7 +884,9 @@ em como a base foi montada, e o valor da fatura ficou muito próximo do limiar.
 método de busca principal. O \texttt{gradient} serviu apenas para verificar a robustez nas
 três primeiras bases. As quatro bases são de crédito e justiça criminal, com 8 a 23
 atributos, e o comportamento do detector em bases com muitos atributos ou de outros domínios
-não foi testado.
+não foi testado. A falha do \emph{ranking} não depende do gerador de contrafactuais. Já o
+mecanismo da geração, a busca que explora atributos de MAD zero, vem da distância do DiCE, e
+geradores que buscam contrafactuais perto dos dados reais podem se comportar de outro modo.
 
 % ------------------------------------------------------------------------------------
 \section{Conclusão}
@@ -913,15 +959,17 @@ O grafo, os postos e o limiar de 0,6 não mudam.
 
 \begin{table}[h]
 \centering
-\caption{Precisão média na base de Taiwan, média de 5 sementes, por lista.}
+\caption{Precisão média na base de Taiwan, média de 5 sementes, por lista. Na linha
+0,4/0,4/0,2, a versão corrigida usa pesos 0,4 no grafo, 0,4 no custo e 0,2 na
+previsibilidade invertida, como proposto por R.~Gorayeb, no lugar de pesos iguais.}
 \label{tab:v3ap}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
 \emph{Ranking} & Janela móvel & StEP & Ustun & Grupo \\
 \midrule
-Acaso & 0{,}13 & 0{,}17 & 0{,}39 & 0{,}91 \\
-Detector & 0{,}10 & 0{,}12 & 0{,}28 & 0{,}90 \\
+Acaso & 0{,}24 & 0{,}28 & 0{,}47 & 0{,}92 \\
+Detector & 0{,}10 & 0{,}13 & 0{,}28 & 0{,}90 \\
 Versão corrigida & 0{,}17 & 0{,}18 & 0{,}29 & 0{,}86 \\
 Corrigida, 0,4/0,4/0,2 & 0{,}13 & 0{,}15 & 0{,}28 & 0{,}87 \\
 Categórico primeiro & 0{,}49 & 0{,}79 & 0{,}45 & 0{,}89 \\
@@ -929,12 +977,14 @@ Categórico primeiro & 0{,}49 & 0{,}79 & 0{,}45 & 0{,}89 \\
 \end{tabular}
 \end{table}
 Na Tabela~\ref{tab:v3ap}, a versão corrigida supera o detector nas três listas informativas,
-mas por poucos centésimos e perto do acaso, e fica longe da regra ``categórico primeiro''. Com
+mas por poucos centésimos, e as duas ficam abaixo do acaso e longe da regra ``categórico
+primeiro''. Com
 o limiar de 0,6, ela nunca fixa o sexo e fixa a situação do último pagamento em 4 de 5
 sementes.
 
 As previsões foram escritas antes de rodar a versão corrigida na base de Taiwan. ``Melhor'' quer
-dizer maior precisão média que o detector avaliado no artigo, na mesma semente.
+dizer maior precisão média que o detector avaliado no artigo, na mesma semente. As diferenças
+são calculadas antes de arredondar.
 
 \begin{table}[h]
 \centering
@@ -1027,9 +1077,11 @@ COMPAS (teste) & $-6{,}4$ & $-65{,}2$ \\
 \end{table}
 Rodar o \texttt{genetic} na mesma rede PyTorch reproduz os resultados da rede do
 scikit-learn no Adult e no German Credit, então a diferença vem do método de busca. No
-COMPAS, a diferença entre as duas redes vem do teto. Na rede PyTorch, 220 clientes do
-detector atingem o limite de consultas, contra 115 na do scikit-learn, e o detector fica entre 2\% e 5\% por semente, enquanto o \texttt{age\_only} fica entre
-52\% e 79\%. No COMPAS,
+COMPAS, o detector cai de 46,6\% na rede do scikit-learn para 3,2\% na rede PyTorch, de 2\% a
+5\% por semente, enquanto o \texttt{age\_only} fica entre 52\% e 79\%. O teto explica parte
+da queda. Na rede PyTorch, 220 clientes do detector atingem o limite de consultas, contra 115
+na do scikit-learn, o que equivale a 21 dos 43 pontos. O restante vem da diferença entre as
+redes. No COMPAS,
 o \texttt{gradient} troca a raça em quase todos os contrafactuais do original e do detector,
 que deixa a raça livre.
 
@@ -1042,7 +1094,10 @@ T_\ell=\sum_{x}\deg_\ell(x)\binom{\deg_\ell(x)-1}{\ell}
 \end{equation}
 testes, com $\deg_\ell(x)$ o número de vizinhos de $x$ no início da profundidade. A conta usa
 pares ordenados, como a biblioteca, que testa $(x,y\mid S)$ e $(y,x\mid S)$, e a coluna
-``Testes'' da Tabela~\ref{tab:pccost} usa a mesma contagem. Se o grafo para de mudar, o
+``Testes'' da Tabela~\ref{tab:pccost} usa a mesma contagem. Na versão estável, a biblioteca
+não interrompe os testes de um par ao achar um conjunto separador, porque só retira as
+arestas no fim da profundidade. Por isso a Eq.~\eqref{eq:tests} dá o número exato de testes,
+e não um limite superior. Se o grafo para de mudar, o
 restante fica perto de $\sum_x\deg(x)\,2^{\deg(x)-1}$, exponencial no grau, como o limite
 $O(p^q)$ de Kalisch e Bühlmann~\cite{kalisch2007}. Na base de Taiwan, o maior grau sobe de
 9, com mil linhas, para 22, no treino completo. Na semente 42, a profundidade mais cara é a
@@ -1084,7 +1139,7 @@ Linhas & Maior & Testes & Paralelo$^*$ & Biblioteca \\
 2.000 & 11 & 108 mil & 9 s & 51 s \\
 4.000 & 13 & 366 mil & 45 s & 6,5 min \\
 8.000 & 17 & 2,0 milhões & 17 min & $>$1 h \\
-24.000 & 22 & 30,6 a 56,1 mi. & 3,7 a 7,1 h$^*$ & $>$12 h \\
+24.000 & 22 & 30,6 a 56,1 milhões & 3,7 a 7,1 h$^*$ & $>$12 h \\
 \bottomrule
 \end{tabular}
 \\[2pt]
@@ -1130,7 +1185,7 @@ $\ell$ & Maior & Arestas & Arestas & Testes & Testes & Minutos \\
 
 \begin{thebibliography}{99}
 \bibitem{mothilal2020} R.~K. Mothilal, A.~Sharma e C.~Tan, ``Explaining machine learning
-classifiers through diverse counterfactual explanations,'' em \emph{Proc. FAT*}, 2020.
+classifiers through diverse counterfactual explanations,'' em \emph{Proc. ACM FAT*}, 2020.
 \bibitem{mahajan2019} D.~Mahajan, C.~Tan e A.~Sharma, ``Preserving causal constraints in
 counterfactual explanations for machine learning classifiers,'' arXiv:1912.03277, 2019.
 \bibitem{cdice2022} H.~Afrabandpey e M.~Spranger, ``Feasible and desirable counterfactual
@@ -1145,17 +1200,26 @@ preclusion: Recourse verification with reachable sets,'' em \emph{Proc. ICLR}, 2
 arXiv:2308.12820.
 \bibitem{frpd2023} D.~Nguyen, N.~Bui e V.~A. Nguyen, ``Feasible recourse plan via diverse interpolation,'' arXiv:2302.11213, 2023.
 \bibitem{diceext2025} V.~Bakir, P.~Goktas e S.~Akyuz, ``DiCE-Extended: A robust approach to counterfactual explanations in machine learning,'' arXiv:2504.19027, 2025.
+\bibitem{mcce2021} A.~Redelmeier, M.~Jullum, K.~Aas e A.~Løland, ``MCCE: Monte Carlo
+sampling of valid and realistic counterfactual explanations for tabular data,''
+arXiv:2111.09790, 2021.
 \bibitem{yeh2009} I.-C. Yeh e C.-H. Lien, ``The comparisons of data mining techniques for the
 predictive accuracy of probability of default of credit card clients,'' \emph{Expert Systems
 with Applications}, vol.~36, n.~2, pp.~2473--2480, 2009.
+\bibitem{karimi2023survey} A.-H. Karimi, G.~Barthe, B.~Schölkopf e I.~Valera, ``A survey of
+algorithmic recourse: Contrastive explanations and consequential recommendations,''
+\emph{ACM Computing Surveys}, vol.~55, n.~5, art.~95, 2023.
 \bibitem{ustun2019} B.~Ustun, A.~Spangher e Y.~Liu, ``Actionable recourse in linear
-classification,'' em \emph{Proc. FAT*}, 2019.
+classification,'' em \emph{Proc. ACM FAT*}, 2019.
 \bibitem{hamer2024} J.~Hamer, N.~Perello, J.~Valladares, V.~Viswanathan e Y.~Zick, ``Simple
 steps to success: A method for step-based counterfactual explanations,'' \emph{Transactions on
 Machine Learning Research}, 2024. arXiv:2306.15557.
 \bibitem{karimi2020} A.-H. Karimi, G.~Barthe, B.~Balle e I.~Valera, ``Model-agnostic
 counterfactual explanations for consequential decisions,'' em \emph{Proc. AISTATS}, 2020.
 arXiv:1905.11190.
+\bibitem{wachter2018} S.~Wachter, B.~Mittelstadt e C.~Russell, ``Counterfactual explanations
+without opening the black box: Automated decisions and the GDPR,'' \emph{Harvard Journal of
+Law \& Technology}, vol.~31, n.~2, pp.~841--887, 2018.
 \bibitem{spirtes1991} P.~Spirtes e C.~Glymour, ``An algorithm for fast recovery of sparse
 causal graphs,'' \emph{Social Science Computer Review}, vol.~9, n.~1, pp.~62--72, 1991.
 \bibitem{colombo2014} D.~Colombo e M.~H. Maathuis, ``Order-independent constraint-based causal
@@ -1169,25 +1233,32 @@ behavior,'' em P.~Zarembka (ed.), \emph{Frontiers in Econometrics}. Nova York: A
 \bibitem{carla2021} M.~Pawelczyk, S.~Bielawski, J.~van den Heuvel, T.~Richter e G.~Kasneci,
 ``CARLA: A Python library to benchmark algorithmic recourse and counterfactual explanation
 algorithms,'' em \emph{Proc. NeurIPS Datasets and Benchmarks Track}, 2021. arXiv:2108.00783.
-\bibitem{ceocl2022} D.~Maragno, T.~E. Röber e I.~Birbil, ``Counterfactual explanations using
-optimization with constraint learning,'' arXiv:2209.10997, 2022.
 \bibitem{ensemble2024} I.~St\k{e}pka, M.~Lango e J.~Stefanowski, ``A multi-criteria approach
 for selecting an explanation from the set of counterfactuals produced by an ensemble of
 explainers,'' \emph{International Journal of Applied Mathematics and Computer Science},
 vol.~34, n.~1, pp.~119--133, 2024.
+\bibitem{ceocl2022} D.~Maragno, T.~E. Röber e I.~Birbil, ``Counterfactual explanations using
+optimization with constraint learning,'' arXiv:2209.10997, 2022.
 \bibitem{ellice2026} B.~Turbal, I.~Voitsitska e L.~Semenova, ``ElliCE: Efficient and provably
 robust algorithmic recourse via the Rashomon sets,'' em \emph{Proc. NeurIPS}, 2025.
 arXiv:2602.07674.
-\bibitem{mcce2021} A.~Redelmeier, M.~Jullum, K.~Aas e A.~Løland, ``MCCE: Monte Carlo
-sampling of valid and realistic counterfactual explanations for tabular data,''
-arXiv:2111.09790, 2021.
 \bibitem{fleiss1971} J.~L. Fleiss, ``Measuring nominal scale agreement among many raters,''
 \emph{Psychological Bulletin}, vol.~76, n.~5, pp.~378--382, 1971.
+\bibitem{adult1996} B.~Becker e R.~Kohavi, ``Adult,'' UCI Machine Learning Repository, 1996.
+doi:10.24432/C5XW20.
+\bibitem{german1994} H.~Hofmann, ``Statlog (German Credit Data),'' UCI Machine Learning
+Repository, 1994. doi:10.24432/C5NC77.
+\bibitem{compas2016} J.~Angwin, J.~Larson, S.~Mattu e L.~Kirchner, ``Machine bias,''
+ProPublica, 2016.
 \bibitem{gower1971} J.~C. Gower, ``A general coefficient of similarity and some of its
 properties,'' \emph{Biometrics}, vol.~27, n.~4, pp.~857--871, 1971.
 \bibitem{mcnemar1947} Q.~McNemar, ``Note on the sampling error of the difference between
 correlated proportions or percentages,'' \emph{Psychometrika}, vol.~12, n.~2, pp.~153--157,
 1947.
+\bibitem{venkat2020} S.~Venkatasubramanian e M.~Alfano, ``The philosophical basis of
+algorithmic recourse,'' em \emph{Proc. ACM FAT*}, 2020, pp.~284--293.
+\bibitem{kasirzadeh2021} A.~Kasirzadeh e A.~Smart, ``The use and misuse of counterfactuals in
+ethical machine learning,'' em \emph{Proc. ACM FAccT}, 2021, pp.~228--236.
 \bibitem{barocas2020} S.~Barocas, A.~D. Selbst e M.~Raghavan, ``The hidden assumptions behind
 counterfactual explanations and principal reasons,'' em \emph{Proc. ACM FAT*}, 2020.
 \bibitem{karimi2020imperfect} A.-H. Karimi, J.~von Kügelgen, B.~Schölkopf e I.~Valera,

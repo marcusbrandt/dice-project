@@ -128,7 +128,7 @@
         },
         "diferença": {
           "entre": ">=25 − <25",
-          "pontos": 15.7,
+          "pontos": 15.8,
           "mesmo_sinal": 5,
           "sementes": 5
         }
@@ -636,7 +636,7 @@
         },
         "diferença": {
           "entre": "white − non_white",
-          "pontos": 12.0,
+          "pontos": 12.1,
           "mesmo_sinal": 5,
           "sementes": 5
         }
@@ -852,7 +852,7 @@
         },
         "diferença": {
           "entre": ">=25 − <25",
-          "pontos": -29.9,
+          "pontos": -30.0,
           "mesmo_sinal": 4,
           "sementes": 5
         }
@@ -878,7 +878,7 @@
         },
         "diferença": {
           "entre": "no − yes",
-          "pontos": -62.5,
+          "pontos": -62.4,
           "mesmo_sinal": 1,
           "sementes": 1
         }

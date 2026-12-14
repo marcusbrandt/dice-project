@@ -159,6 +159,11 @@ acionável e plausível (consenso):
 | **Detector** | credit_history, credit_amount, employment_since, property, age, housing, job | **90%** | **94%** |
 | Detector + fundo | credit_amount, other_debtors, age, housing, existing_credits, foreign_worker | 75% | 90% |
 
+> Nota (14/12/2026, D62): Nas seções abaixo, "aleatório" é a fração de atributos da lista
+> (m/p). A precisão média esperada de uma ordem sorteada é maior: 0,39 (Adult), 0,27
+> (German), 0,62 (COMPAS) e 0,24 (Taiwan, janela móvel). Por ela, o detector fica abaixo do
+> acaso no German Credit e na base de Taiwan.
+
 **Leitura:** Como restrição, o detector melhora muito o DiCE, mas não por ter
 encontrado os atributos imutáveis. Do consenso, ele só fixa a idade (precisão média do
 ranking de 0,23, contra 0,15 do aleatório). A melhora vem de fixar a idade (o DiCE
