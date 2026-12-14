@@ -23,6 +23,7 @@ docs/relatorio/*.fdb_latexmk
 docs/relatorio/*.out
 docs/relatorio/*.synctex.gz
 docs/relatorio/*.pdf
+!docs/relatorio/relatorio.pdf
 docs/relatorio/template/conference/
 docs/relatorio/template/bst/
 
