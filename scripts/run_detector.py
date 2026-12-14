@@ -10,7 +10,7 @@ semente do baseline) e compara a lista de atributos difíceis com cada lista de
 - Precisão e recall para limiares de 0 a 1, e precisão média (average precision),
   que não depende de limiar.
 
-Protocolo (D11 no CHANGELOG): O Adult é a base de desenvolvimento. O German
+Protocolo (D11 em DECISOES.md): O Adult é a base de desenvolvimento. O German
 Credit é a base de teste e só roda com `--final`, uma única vez, com o detector
 congelado.
 

@@ -1,4 +1,4 @@
-"""Plausibilidade de contrafactuais a partir dos dados (D21 e D22 no CHANGELOG).
+"""Plausibilidade de contrafactuais a partir dos dados (D21 e D22 em DECISOES.md).
 
 Um contrafactual é implausível se cria um par de valores categóricos que quase não
 existe no treino (frequência abaixo de `min_frac`) e que a pessoa original não

@@ -23,7 +23,7 @@ class Dataset:
     subgroups: dict[str, Callable[[pd.DataFrame], pd.Series]] = field(default_factory=dict)
     # Atributos "de origem" (nascimento, demografia), que nada nos dados pode causar.
     # É conhecimento de especialista: Só a variante `background` do detector usa,
-    # para medir quanto esse conhecimento acrescenta (D13 no CHANGELOG).
+    # para medir quanto esse conhecimento acrescenta (D13 em DECISOES.md).
     background_roots: list[str] = field(default_factory=list)
     # Ordem das categorias de atributos categóricos ordinais (do menor para o maior),
     # usada para restrições do tipo "só aumenta" em categóricos.

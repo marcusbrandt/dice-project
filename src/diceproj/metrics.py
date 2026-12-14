@@ -3,12 +3,12 @@
 Todas são calculadas por pessoa e depois agregadas. Convenções:
 
 - Distâncias contínuas usam |a - b| / MAD, com a MAD calculada no treino. Como no
-  DiCE, MAD zero vira 1. As versões `*_std` (D12 no CHANGELOG) trocam MAD zero pelo
+  DiCE, MAD zero vira 1. As versões `*_std` (D12 em DECISOES.md) trocam MAD zero pelo
   desvio padrão: Em atributos com muitos zeros (`capital_gain` no Adult), uma única
   mudança grande dominaria a média.
 - Proximidade é reportada como distância (menor = mais próximo). O artigo usa o
   negativo dessa distância, então o sentido é o inverso, mas o valor é o mesmo.
-- Plausibilidade (D21 no CHANGELOG): Um contrafactual é implausível se cria um par
+- Plausibilidade (D21 em DECISOES.md): Um contrafactual é implausível se cria um par
   de valores categóricos que quase não existe no treino (frequência abaixo de
   `min_frac`) e que a pessoa original não tinha (ex.: sex = Male com relationship =
   Wife no Adult). Mede incoerências que a acionabilidade por lista não vê.

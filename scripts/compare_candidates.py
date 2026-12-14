@@ -1,8 +1,8 @@
 """Compara as bases candidatas a nova base de teste com o que os artigos descrevem.
 
 Só estatísticas descritivas (linhas, colunas, proporção de classes). Não treina modelo nem
-roda o detector. Os arquivos ficam em `data/candidates/` (fora do git); as fontes estão no
-`CHANGELOG.md`. Uso: python scripts/compare_candidates.py [data/candidates]
+roda o detector. Os arquivos ficam em `data/candidates/` (fora do git); a escolha está em D38
+(`DECISOES.md`). Uso: python scripts/compare_candidates.py [data/candidates]
 """
 
 from __future__ import annotations

@@ -7,7 +7,7 @@ Servem para dois fins:
 Cada lista tem `immutable` e `increase_only` (os dois contam como "difícil de
 mudar" na validação do detector). Campos extras são só documentação.
 
-Padrão-ouro (D15 no CHANGELOG): Painel de listas publicadas, cada uma conferida
+Padrão-ouro (D15 em DECISOES.md): Painel de listas publicadas, cada uma conferida
 no PDF (versão do arXiv e página no comentário), mais a lista `consensus`, com os
 atributos marcados por pelo menos metade das listas publicadas (ver `consensus`).
 `provisional` foi escrita pelo grupo e fica só como registro.
@@ -19,8 +19,8 @@ Taiwan ela é a referência principal, e `group_window` é a sensibilidade "jane
 
 As listas `provisional` foram montadas a partir do que é comum na literatura
 (atributos demográficos fixos, idade só aumenta). A lista `c_dice` foi conferida
-no PDF (ver abaixo) e NÃO tem atributos imutáveis, só "só aumenta" (D14 no
-CHANGELOG). As listas da literatura divergem entre si, e essa divergência deve
+no PDF (ver abaixo) e NÃO tem atributos imutáveis, só "só aumenta" (D14 em
+DECISOES.md). As listas da literatura divergem entre si, e essa divergência deve
 ser discutida no relatório.
 """
 

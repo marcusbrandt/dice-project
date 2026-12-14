@@ -4,7 +4,7 @@ Ideia: Calcular, só a partir dos dados, uma pontuação de dificuldade por atri
 e transformá-la nos parâmetros do DiCE (`explain.Constraints`).
 
 Pontuações:
-1. `causal` (grafo causal, algoritmo PC), em três modos (D13 no CHANGELOG):
+1. `causal` (grafo causal, algoritmo PC), em três modos (D13 em DECISOES.md):
    - `skeleton` (padrão, versão 2): Fração dos outros atributos ligados a este no
      grafo, sem considerar a direção. Mudar um atributo muito conectado tende a
      deixar a pessoa inconsistente com muitos outros. Usa só a parte do PC que é
@@ -265,7 +265,7 @@ def score_features(train: pd.DataFrame, features: list[str], continuous: list[st
     return scores.sort_values("difficulty", ascending=False)
 
 
-# Configuração congelada (D26 no CHANGELOG), escolhida só no Adult: Pontuação causal
+# Configuração congelada (D26 em DECISOES.md), escolhida só no Adult: Pontuação causal
 # `skeleton`, as três pontuações, limiar 0,6, sem peso extra nos contínuos, e filtro
 # de plausibilidade com fator 3 (`run_baseline.py --oversample 3`).
 FROZEN = {"causal_mode": "skeleton", "components": SCORES, "threshold": 0.6,
